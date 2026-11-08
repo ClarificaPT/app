@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <!-- Top-left green crescent shape -->
+    <path
+        android:fillColor="#0A5C36"
+        android:pathData="M 20,2 A 18,18 0 0,0 3.8,29 C 11.5,25.5 19.5,16.5 33.7,8.2 A 18,18 0 0,0 20,2 Z" />
+    <!-- Bottom-right yellow/gold crescent shape -->
+    <path
+        android:fillColor="#F3CA3E"
+        android:pathData="M 20,38 A 18,18 0 0,0 36.2,11 C 28.5,14.5 20.5,23.5 6.3,31.8 A 18,18 0 0,0 20,38 Z" />
+</vector>
