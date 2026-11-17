@@ -8,18 +8,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.clarifica.core.ui.components.AppleCard
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
 import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.theme.*
@@ -32,6 +31,8 @@ fun ProceduresScreen(
     viewModel: ProceduresViewModel = viewModel(),
     onNavigate: (String) -> Unit = {}
 ) {
+    val categories = listOf("Todos", "Exames de Imagem", "Análises Clínicas", "Consultas")
+
     Box(
         modifier = Modifier.fillMaxSize().background(BackgroundScreen)
     ) {
@@ -46,12 +47,11 @@ fun ProceduresScreen(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            // Header
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 24.dp)
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -61,108 +61,82 @@ fun ProceduresScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        UlsLogoBadge(modifier = Modifier.size(40.dp))
+                        UlsLogoBadge(modifier = Modifier.size(44.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Clínica & Cuidados",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            letterSpacing = (-0.3).sp
-                        )
+                        Column {
+                            Text(
+                                text = "ULS",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = "Barcelos/Esposende",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Normal,
+                                color = TextPrimary
+                            )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "🩺 Exames & Procedimentos",
-                    fontSize = 28.sp,
+                    text = "Procedimentos & Exames",
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
-                    color = GreenPrimary,
-                    letterSpacing = (-0.5).sp
+                    color = GreenPrimary
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Guias cronológicos de preparação para exames, cirurgias e análises.",
-                    fontSize = 14.sp,
-                    color = TextSecondary
+                    text = "Guias de preparação clínica e informações sobre exames.",
+                    fontSize = 15.sp,
+                    color = TextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
+            }
 
-                // Category Filter Chips
-                val categories = listOf(
-                    null to "Todos",
-                    "IMAGING_EXAM" to "Imagiologia",
-                    "ENDOSCOPY" to "Endoscopia",
-                    "SURGERY" to "Cirurgia",
-                    "LAB_TEST" to "Análises"
-                )
-
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BackgroundScreen)
+                    .padding(horizontal = 20.dp)
+            ) {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
-                    items(categories) { (catKey, catLabel) ->
-                        val isSelected = viewModel.selectedCategory == catKey
+                    items(categories) { category ->
+                        val isSelected = if (category == "Todos") viewModel.selectedCategory == null else viewModel.selectedCategory == category
                         FilterChip(
                             selected = isSelected,
-                            onClick = { viewModel.selectCategory(catKey) },
-                            label = { Text(catLabel) },
-                            shape = RoundedCornerShape(CornerRadius.badge),
+                            onClick = { viewModel.selectCategory(if (category == "Todos") null else category) },
+                            label = { Text(text = category, fontSize = 13.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = GreenPrimary,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color.White
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = isSelected,
-                                borderColor = BorderCard,
-                                selectedBorderColor = GreenPrimary
+                                containerColor = Color.White,
+                                labelColor = TextPrimary
                             )
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-            }
+                Spacer(modifier = Modifier.height(12.dp))
 
-            if (viewModel.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = GreenPrimary)
-                }
-            } else if (viewModel.procedures.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Nenhum exame ou procedimento encontrado.", color = TextSecondary, fontSize = 15.sp)
-                }
-            } else {
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = 20.dp)
+                    contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
-                    items(viewModel.procedures) { procedure ->
+                    items(viewModel.procedures, key = { it.slug }) { procedure ->
                         ProcedureCard(
                             procedure = procedure,
-                            onClick = {
-                                onNavigate(Screen.ProcedureDetail.createRoute(procedure.slug))
-                            }
+                            onClick = { onNavigate(Screen.CourseDetail.createRoute(procedure.slug)) }
                         )
-                    }
-                    item {
-                        Spacer(modifier = Modifier.height(80.dp))
                     }
                 }
             }
@@ -175,7 +149,14 @@ fun ProcedureCard(
     procedure: Procedure,
     onClick: () -> Unit
 ) {
-    AppleCard(onClick = onClick) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = CardDefaults.outlinedCardBorder().copy(
+            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+        )
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -184,32 +165,29 @@ fun ProcedureCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Surface(
-                    shape = RoundedCornerShape(CornerRadius.badge),
+                    shape = RoundedCornerShape(8.dp),
                     color = GreenContainer
                 ) {
                     Text(
-                        text = when (procedure.category) {
-                            "IMAGING_EXAM" -> "Imagiologia"
-                            "ENDOSCOPY" -> "Endoscopia"
-                            "SURGERY" -> "Cirurgia"
-                            "LAB_TEST" -> "Análises Clínicas"
-                            else -> "Procedimento"
-                        },
+                        text = procedure.category,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
+
                 Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
                     text = procedure.title,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    letterSpacing = (-0.3).sp
+                    color = TextPrimary
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
                     text = procedure.summary,
                     fontSize = 13.sp,
@@ -218,8 +196,6 @@ fun ProcedureCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-
-            Spacer(modifier = Modifier.width(12.dp))
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,

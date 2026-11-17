@@ -73,7 +73,7 @@ fun CourseProgressCard(
                 ) {
                     Text(
                         text = title,
-                        fontSize = 15.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
@@ -82,7 +82,7 @@ fun CourseProgressCard(
                         imageVector = Icons.Outlined.ChevronRight,
                         contentDescription = null,
                         tint = TextPrimary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
@@ -90,10 +90,10 @@ fun CourseProgressCard(
 
                 Text(
                     text = subtitle,
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Normal,
                     color = TextSecondary,
-                    lineHeight = 14.sp
+                    lineHeight = 17.sp
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -116,8 +116,8 @@ fun CourseProgressCard(
 
                     Text(
                         text = progressText,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Normal,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = TextSecondary
                     )
                 }

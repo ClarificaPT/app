@@ -13,11 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.clarifica.core.ui.components.AppleCard
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.PrepStep
@@ -35,15 +35,15 @@ fun ProcedureDetailScreen(
             ?: Procedure(
                 slug = procedureSlug,
                 title = "Procedimento Clínico",
-                category = "IMAGING_EXAM",
+                category = "Exame de Imagem",
+                tags = listOf("Exame de Imagem"),
                 summary = "Guia de preparação detalhado.",
                 description = "Informação validada para o utente.",
                 preparationTimeline = listOf(
                     PrepStep("Dia do Exame", "Seguir indicação clínica", "Comparecer no local com antecedência.")
                 ),
                 pros = listOf("Diagnóstico seguro"),
-                risks = listOf("Riscos mínimos"),
-                tags = listOf("exames")
+                risks = listOf("Riscos mínimos")
             )
     }
 
@@ -53,87 +53,68 @@ fun ProcedureDetailScreen(
         TopBackgroundHeader(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp)
+                .height(180.dp)
         )
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Top Bar
-            Surface(
-                color = Color.Transparent,
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = procedure.title,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Voltar",
+                                tint = GreenPrimary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                )
+            }
+        ) { paddingValues ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding())
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier
-                            .background(Color.White.copy(alpha = 0.9f), CircleShape)
-                            .size(40.dp)
+                // Header Category Badge & Title
+                Column {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = GreenContainer
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Voltar",
-                            tint = TextPrimary
+                        Text(
+                            text = procedure.category,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GreenPrimary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
 
+                    Spacer(modifier = Modifier.height(10.dp))
+
                     Text(
-                        text = "Guia de Preparação",
-                        fontSize = 18.sp,
+                        text = procedure.title,
+                        fontSize = 26.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
 
-                    Spacer(modifier = Modifier.size(40.dp))
-                }
-            }
+                    Spacer(modifier = Modifier.height(6.dp))
 
-            // Scrollable Content
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                // Header Info
-                Column {
-                    Surface(
-                        shape = RoundedCornerShape(CornerRadius.badge),
-                        color = GreenContainer
-                    ) {
-                        Text(
-                            text = when (procedure.category) {
-                                "IMAGING_EXAM" -> "Imagiologia"
-                                "ENDOSCOPY" -> "Endoscopia"
-                                "SURGERY" -> "Cirurgia"
-                                "LAB_TEST" -> "Análises Clínicas"
-                                else -> "Procedimento"
-                            },
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GreenPrimary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = procedure.title,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
-                        letterSpacing = (-0.5).sp
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = procedure.summary,
                         fontSize = 15.sp,
@@ -143,7 +124,13 @@ fun ProcedureDetailScreen(
                 }
 
                 // Description Card
-                AppleCard {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+                    )
+                ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Text(
                             text = "Sobre o Procedimento",
@@ -166,12 +153,17 @@ fun ProcedureDetailScreen(
                     text = "Linha Temporal de Preparação",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    letterSpacing = (-0.3).sp
+                    color = TextPrimary
                 )
 
                 procedure.preparationTimeline.forEachIndexed { index, step ->
-                    AppleCard {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = CardDefaults.outlinedCardBorder().copy(
+                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+                        )
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -222,7 +214,13 @@ fun ProcedureDetailScreen(
                 }
 
                 // Transparent Pros & Risks Card
-                AppleCard {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+                    )
+                ) {
                     Column(modifier = Modifier.padding(20.dp)) {
                         Text(
                             text = "Benefícios e Riscos Transparentes",
@@ -241,27 +239,21 @@ fun ProcedureDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         procedure.pros.forEach { pro ->
-                            Row(modifier = Modifier.padding(vertical = 3.dp)) {
-                                Text("• ", color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
-                                Text(pro, fontSize = 13.sp, color = TextSecondary)
-                            }
+                            Text(text = "• $pro", fontSize = 13.sp, color = TextSecondary)
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
 
                         // Risks
                         Text(
-                            text = "✕ Contrapartidas e Riscos",
+                            text = "⚠ Cuidados & Riscos Informados",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFFC62828)
+                            color = Color(0xFFD32F2F)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         procedure.risks.forEach { risk ->
-                            Row(modifier = Modifier.padding(vertical = 3.dp)) {
-                                Text("• ", color = Color(0xFFC62828), fontWeight = FontWeight.Bold)
-                                Text(risk, fontSize = 13.sp, color = TextSecondary)
-                            }
+                            Text(text = "• $risk", fontSize = 13.sp, color = TextSecondary)
                         }
                     }
                 }

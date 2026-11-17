@@ -48,7 +48,7 @@ fun ShortcutCard(
         )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -58,7 +58,7 @@ fun ShortcutCard(
                 // Circle icon container
                 Box(
                     modifier = Modifier
-                        .size(50.dp)
+                        .size(48.dp)
                         .background(Color(0xFFE4F2EB), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -70,27 +70,28 @@ fun ShortcutCard(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = null,
                     tint = TextPrimary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = title,
-                fontSize = 15.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = TextPrimary,
+                lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = subtitle,
-                fontSize = 11.sp,
+                fontSize = 13.5.sp,
                 fontWeight = FontWeight.Normal,
                 color = TextSecondary,
-                lineHeight = 14.sp
+                lineHeight = 18.sp
             )
         }
     }

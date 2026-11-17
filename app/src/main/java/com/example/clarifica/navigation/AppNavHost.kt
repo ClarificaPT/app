@@ -30,7 +30,8 @@ fun AppNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.Onboarding.route
+        //startDestination = Screen.Onboarding.route
+        startDestination = Screen.Home.route
     ) {
         composable(Screen.Onboarding.route) {
             OnboardingScreen(
@@ -63,7 +64,7 @@ fun AppNavHost(
             val learnViewModel: LearnViewModel = viewModel()
             LearnScreen(
                 innerPadding = innerPadding,
-                viewModel = learnViewModel,
+                //viewModel = learnViewModel,
                 onNavigate = { route -> navController.navigate(route) }
             )
         }

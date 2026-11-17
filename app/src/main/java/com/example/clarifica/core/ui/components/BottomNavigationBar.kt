@@ -15,11 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.core.ui.icons.BookOutlineIcon
+import com.example.clarifica.core.ui.icons.Book_5
+import com.example.clarifica.core.ui.icons.Pill
 import com.example.clarifica.core.ui.icons.PillOutlineIcon
 import com.example.clarifica.core.ui.icons.ThreeDotsIcon
+import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.core.ui.theme.GreenAccent
 import com.example.clarifica.core.ui.theme.TextSecondary
 
@@ -61,10 +65,13 @@ fun BottomNavigationBar(
                 BottomNavItem(
                     label = "Aprender",
                     iconContent = {
-                        BookOutlineIcon(
-                            color = if (selectedTab == 1) GreenAccent else TextSecondary,
-                            modifier = Modifier.size(22.dp)
+                        Icon(
+                            imageVector = Book_5,
+                            contentDescription = "Aprender",
+                            tint = if (selectedTab == 1) GreenAccent else TextSecondary,
+                            modifier = Modifier.size(24.dp)
                         )
+
                     },
                     isSelected = selectedTab == 1,
                     onClick = { onTabSelected(1) },
@@ -72,11 +79,13 @@ fun BottomNavigationBar(
                 )
 
                 BottomNavItem(
-                    label = "Medicamentos",
+                    label = "Medicação",
                     iconContent = {
-                        PillOutlineIcon(
-                            color = if (selectedTab == 2) GreenAccent else TextSecondary,
-                            modifier = Modifier.size(22.dp)
+                        Icon(
+                            imageVector = Pill,
+                            contentDescription = "Medicação",
+                            tint = if (selectedTab == 2) GreenAccent else TextSecondary,
+                            modifier = Modifier.size(24.dp)
                         )
                     },
                     isSelected = selectedTab == 2,
@@ -138,5 +147,13 @@ fun BottomNavItem(
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             color = if (isSelected) GreenAccent else TextSecondary
         )
+    }
+}
+
+@Composable
+@Preview
+fun BottomNavigationBarPreview() {
+    ClarificaTheme() {
+        BottomNavigationBar {  }
     }
 }

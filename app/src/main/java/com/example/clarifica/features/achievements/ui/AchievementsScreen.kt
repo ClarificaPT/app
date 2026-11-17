@@ -14,14 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.clarifica.core.ui.components.AppleCard
-import com.example.clarifica.core.ui.components.AppleSectionHeader
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
 import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.theme.*
@@ -52,12 +50,11 @@ fun AchievementsScreen(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            // Header
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 24.dp)
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -67,50 +64,59 @@ fun AchievementsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        UlsLogoBadge(modifier = Modifier.size(40.dp))
+                        UlsLogoBadge(modifier = Modifier.size(44.dp))
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Gamificação & Saúde",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary,
-                            letterSpacing = (-0.3).sp
-                        )
+                        Column {
+                            Text(
+                                text = "ULS",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = "Barcelos/Esposende",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Normal,
+                                color = TextPrimary
+                            )
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Text(
-                    text = "🏆 Conquistas & Medalhas",
-                    fontSize = 28.sp,
+                    text = "Conquistas",
+                    fontSize = 35.sp,
                     fontWeight = FontWeight.Bold,
-                    color = GreenPrimary,
-                    letterSpacing = (-0.5).sp
+                    color = GreenPrimary
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Evolua os seus conhecimentos respondendo a quizzes e lendo artigos.",
-                    fontSize = 14.sp,
-                    color = TextSecondary
+                    text = "Acompanhe o seu progresso e conquistas na aplicação.",
+                    fontSize = 15.sp,
+                    color = TextPrimary
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Scrollable Content
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 20.dp)
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp))
+                    .background(BackgroundScreen),
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // XP Summary Card
                 item {
-                    AppleCard(backgroundColor = GreenContainer, borderColor = GreenPrimary.copy(alpha = 0.2f)) {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = GreenContainer)
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -159,7 +165,13 @@ fun AchievementsScreen(
                 }
 
                 item {
-                    AppleSectionHeader(title = "Medalhas Disponíveis")
+                    Text(
+                        text = "Medalhas Disponíveis",
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    )
                 }
 
                 items(viewModel.badges, key = { it.id }) { badge ->
@@ -176,9 +188,19 @@ fun AchievementsScreen(
 
 @Composable
 fun BadgeItemCard(badge: Badge) {
-    AppleCard(
-        backgroundColor = if (badge.isUnlocked) Color.White else Color(0xFFFAFAFA),
-        borderColor = if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0)
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (badge.isUnlocked) Color.White else Color(0xFFFAFAFA)
+        ),
+        border = CardDefaults.outlinedCardBorder().copy(
+            brush = Brush.linearGradient(
+                listOf(
+                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0),
+                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0)
+                )
+            )
+        )
     ) {
         Row(
             modifier = Modifier
@@ -187,21 +209,24 @@ fun BadgeItemCard(badge: Badge) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = RoundedCornerShape(CornerRadius.input),
-                color = if (badge.isUnlocked) GreenContainer else Color(0xFFE2E8F0),
-                modifier = Modifier.size(50.dp)
+                shape = CircleShape,
+                color = if (badge.isUnlocked) GreenContainer else Color(0xFFEDF2F7),
+                modifier = Modifier.size(52.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
+                    val iconVector = when (badge.icon) {
+                        "check_circle" -> Icons.Filled.CheckCircle
+                        "menu_book" -> Icons.AutoMirrored.Filled.MenuBook
+                        "stars" -> Icons.Filled.Stars
+                        "local_fire_department" -> Icons.Filled.LocalFireDepartment
+                        "verified" -> Icons.Filled.Verified
+                        else -> Icons.Filled.WorkspacePremium
+                    }
                     Icon(
-                        imageVector = when (badge.icon) {
-                            "quiz" -> Icons.Filled.Quiz
-                            "book" -> Icons.AutoMirrored.Filled.MenuBook
-                            "star" -> Icons.Filled.Star
-                            else -> Icons.Filled.Shield
-                        },
+                        imageVector = iconVector,
                         contentDescription = null,
-                        tint = if (badge.isUnlocked) GreenPrimary else TextSecondary,
-                        modifier = Modifier.size(26.dp)
+                        tint = if (badge.isUnlocked) GreenPrimary else Color(0xFFA0AEC0),
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }
@@ -210,56 +235,30 @@ fun BadgeItemCard(badge: Badge) {
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = badge.title,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (badge.isUnlocked) TextPrimary else TextSecondary,
-                        letterSpacing = (-0.3).sp
+                        color = if (badge.isUnlocked) TextPrimary else Color(0xFF718096)
                     )
-                    Surface(
-                        shape = RoundedCornerShape(CornerRadius.badge),
-                        color = if (badge.isUnlocked) GreenPrimary.copy(alpha = 0.1f) else Color(0xFFE2E8F0)
-                    ) {
+                    if (badge.isUnlocked) {
                         Text(
                             text = "+${badge.xpReward} XP",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (badge.isUnlocked) GreenPrimary else TextSecondary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            color = GreenPrimary
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = badge.description,
                     fontSize = 13.sp,
                     color = TextSecondary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Progress
-                val progress = (badge.currentCount.toFloat() / badge.requiredCount.toFloat()).coerceIn(0f, 1f)
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = GreenPrimary,
-                    trackColor = Color(0xFFE2E8F0)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${badge.currentCount} / ${badge.requiredCount}",
-                    fontSize = 11.sp,
-                    color = TextSecondary,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

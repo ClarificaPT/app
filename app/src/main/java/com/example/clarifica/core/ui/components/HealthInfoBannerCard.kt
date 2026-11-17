@@ -96,7 +96,7 @@ fun HealthInfoBannerCard(modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Aprenda, previna e cuide melhor de si.",
-                    fontSize = 11.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Normal,
                     color = Color(0xFF17353D)
                 )
