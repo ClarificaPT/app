@@ -2,13 +2,24 @@ package com.example.clarifica.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.clarifica.features.achievements.ui.AchievementsScreen
+import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.home.ui.HomeScreen
+import com.example.clarifica.features.learn.ui.ArticleDetailScreen
 import com.example.clarifica.features.learn.ui.LearnScreen
+import com.example.clarifica.features.learn.ui.LearnViewModel
+import com.example.clarifica.features.learn.ui.TopicDetailScreen
+import com.example.clarifica.features.medications.ui.MedicationDetailScreen
 import com.example.clarifica.features.medications.ui.MedicationsScreen
+import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.more.ui.MoreScreen
+import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
+import com.example.clarifica.features.procedures.ui.ProceduresScreen
+import com.example.clarifica.features.procedures.ui.ProceduresViewModel
 import com.example.clarifica.features.onboarding.ui.CreatePinScreen
 import com.example.clarifica.features.onboarding.ui.OnboardingScreen
 
@@ -49,13 +60,75 @@ fun AppNavHost(
             )
         }
         composable(Screen.Learn.route) {
-            LearnScreen(innerPadding = innerPadding)
+            val learnViewModel: LearnViewModel = viewModel()
+            LearnScreen(
+                innerPadding = innerPadding,
+                viewModel = learnViewModel,
+                onNavigate = { route -> navController.navigate(route) }
+            )
+        }
+        composable(Screen.TopicDetail.route) { backStackEntry ->
+            val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
+            val learnViewModel: LearnViewModel = viewModel()
+            TopicDetailScreen(
+                topicSlug = topicSlug,
+                viewModel = learnViewModel,
+                onBackClick = { navController.popBackStack() },
+                onNavigate = { route -> navController.navigate(route) }
+            )
+        }
+        composable(Screen.ArticleDetail.route) { backStackEntry ->
+            val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
+            val subtopicSlug = backStackEntry.arguments?.getString("subtopicSlug") ?: ""
+            val learnViewModel: LearnViewModel = viewModel()
+            ArticleDetailScreen(
+                topicSlug = topicSlug,
+                subtopicSlug = subtopicSlug,
+                viewModel = learnViewModel,
+                onBackClick = { navController.popBackStack() }
+            )
         }
         composable(Screen.Medications.route) {
-            MedicationsScreen(innerPadding = innerPadding)
+            MedicationsScreen(
+                innerPadding = innerPadding,
+                onNavigate = { route -> navController.navigate(route) }
+            )
         }
         composable(Screen.More.route) {
             MoreScreen(innerPadding = innerPadding)
+        }
+        composable(Screen.MedicationDetail.route) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("medicationSlug") ?: ""
+            val viewModel: MedicationsViewModel = viewModel()
+            MedicationDetailScreen(
+                medicationSlug = slug,
+                viewModel = viewModel,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.Procedures.route) {
+            val proceduresViewModel: ProceduresViewModel = viewModel()
+            ProceduresScreen(
+                innerPadding = innerPadding,
+                viewModel = proceduresViewModel,
+                onNavigate = { route -> navController.navigate(route) }
+            )
+        }
+        composable(Screen.ProcedureDetail.route) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("procedureSlug") ?: ""
+            val proceduresViewModel: ProceduresViewModel = viewModel()
+            ProcedureDetailScreen(
+                procedureSlug = slug,
+                viewModel = proceduresViewModel,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.Achievements.route) {
+            val achievementsViewModel: AchievementsViewModel = viewModel()
+            AchievementsScreen(
+                innerPadding = innerPadding,
+                viewModel = achievementsViewModel
+            )
         }
     }
 }

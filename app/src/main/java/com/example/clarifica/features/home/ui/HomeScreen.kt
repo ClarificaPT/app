@@ -161,17 +161,17 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ShortcutCard(
-                            title = "Questionários",
-                            subtitle = "Teste os seus\nconhecimentos",
+                            title = "Conquistas",
+                            subtitle = "Medalhas e progresso\npor quizzes",
                             iconContent = { ClipboardCheckIcon(modifier = Modifier.size(26.dp)) },
-                            onClick = { onNavigate("quizzes") },
+                            onClick = { onNavigate("achievements") },
                             modifier = Modifier.weight(1f)
                         )
                         ShortcutCard(
-                            title = "Checklists",
-                            subtitle = "Não se esqueça\ndo essencial",
-                            iconContent = { CheckCircleIcon(modifier = Modifier.size(26.dp)) },
-                            onClick = { onNavigate("checklists") },
+                            title = "Exames",
+                            subtitle = "Guias e preparação\npara exames",
+                            iconContent = { HeartPlusIcon(modifier = Modifier.size(26.dp)) },
+                            onClick = { onNavigate("procedures") },
                             modifier = Modifier.weight(1f)
                         )
                     }

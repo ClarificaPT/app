@@ -4,8 +4,6 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -14,7 +12,11 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = GreenContainer,
     secondary = GreenAccent,
-    tertiary = GreenPrimary
+    tertiary = GreenPrimary,
+    outline = BorderCard,
+    outlineVariant = BorderCard,
+    surfaceVariant = BackgroundScreen,
+    onSecondaryContainer = GreenPrimary
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -25,7 +27,11 @@ private val LightColorScheme = lightColorScheme(
     background = BackgroundScreen,
     surface = Color.White,
     onBackground = TextPrimary,
-    onSurface = TextPrimary
+    onSurface = TextPrimary,
+    outline = BorderCard,
+    outlineVariant = BorderCard,
+    surfaceVariant = BackgroundScreen,
+    onSecondaryContainer = GreenPrimary
 )
 
 @Composable
@@ -36,10 +42,9 @@ fun ClarificaTheme(
 ) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            LocalContext.current
+            if (darkTheme) darkColorScheme() else lightColorScheme()
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
@@ -47,6 +52,7 @@ fun ClarificaTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
+        shapes = AppleShapes,
         content = content
     )
 }
