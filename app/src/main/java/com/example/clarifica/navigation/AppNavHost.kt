@@ -2,10 +2,15 @@ package com.example.clarifica.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.clarifica.core.ui.data.security.PinManager
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.home.ui.HomeScreen
@@ -17,11 +22,13 @@ import com.example.clarifica.features.medications.ui.MedicationDetailScreen
 import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.more.ui.MoreScreen
+import com.example.clarifica.features.onboarding.ui.CreatePinRoute
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProceduresScreen
 import com.example.clarifica.features.procedures.ui.ProceduresViewModel
 import com.example.clarifica.features.onboarding.ui.CreatePinScreen
 import com.example.clarifica.features.onboarding.ui.OnboardingScreen
+import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
 
 @Composable
 fun AppNavHost(
@@ -41,17 +48,27 @@ fun AppNavHost(
             )
         }
         composable(Screen.CreatePin.route) {
-            CreatePinScreen(
-                onPinCreated = { _ ->
+            val context = LocalContext.current
+            val pinManager = remember { PinManager(context) }
+
+            val viewModel: OnboardingViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return OnboardingViewModel(pinManager) as T
+                    }
+                }
+            )
+
+
+            CreatePinRoute(
+                viewModel = viewModel,
+                onNavigateToHome = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Onboarding.route) {
-                            inclusive = true
-                        }
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
                     }
                 },
-                onBackClick = {
-                    navController.popBackStack()
-                }
+                onBackClick = { navController.popBackStack() }
             )
         }
         composable(Screen.Home.route) {

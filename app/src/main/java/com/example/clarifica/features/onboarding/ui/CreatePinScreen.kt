@@ -32,6 +32,32 @@ import androidx.compose.ui.unit.sp
 import com.example.clarifica.R
 import com.example.clarifica.core.ui.theme.*
 
+
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
+
+@Composable
+fun CreatePinRoute(
+    viewModel: OnboardingViewModel = viewModel(),
+    onNavigateToHome: () -> Unit,
+    onBackClick: () -> Unit
+) {
+    val pinSavedSuccess by viewModel.pinSavedSuccess.collectAsState()
+
+    LaunchedEffect(pinSavedSuccess) {
+        if (pinSavedSuccess) {
+            onNavigateToHome()
+        }
+    }
+
+    CreatePinScreen(
+        onPinCreated = { finalPin ->
+            viewModel.savePin(finalPin)
+        },
+        onBackClick = onBackClick
+    )
+}
+
 @Composable
 fun CreatePinScreen(
     onPinCreated: (String) -> Unit = {},
