@@ -14,6 +14,8 @@ import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
 
+
+
 @Composable
 fun AppLayout(
     navController: NavController,
@@ -23,7 +25,7 @@ fun AppLayout(
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
 
-    val isBottomBarVisible = currentRoute != Screen.Onboarding.route && currentRoute != Screen.CreatePin.route
+    val isBottomBarVisible = currentRoute != Screen.Onboarding.route && currentRoute !=  Screen.Unlock.route
 
     val selectedTabIndex = bottomNavScreens.indexOfFirst { screen ->
         currentDestination?.hierarchy?.any { it.route == screen.route } == true

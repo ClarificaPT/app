@@ -2,10 +2,19 @@ package com.example.clarifica.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
+import com.example.clarifica.core.ui.data.security.PinManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.home.ui.HomeScreen
@@ -20,37 +29,63 @@ import com.example.clarifica.features.more.ui.MoreScreen
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProceduresScreen
 import com.example.clarifica.features.procedures.ui.ProceduresViewModel
-import com.example.clarifica.features.onboarding.ui.CreatePinScreen
 import com.example.clarifica.features.onboarding.ui.OnboardingScreen
+
+import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
+import com.example.clarifica.features.auth.ui.UnlockScreen
+
+import androidx.fragment.app.FragmentActivity
 
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    activity: FragmentActivity,
+    startDestination: String = Screen.Onboarding.route
 ) {
     NavHost(
         navController = navController,
-        //startDestination = Screen.Onboarding.route
-        startDestination = Screen.Home.route
+        startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
+            val context = LocalContext.current
+            val pinManager = remember { PinManager(context) }
+            val userPreferencesManager = remember { UserPreferencesManager(context) }
+
+            val viewModel: OnboardingViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return OnboardingViewModel(pinManager, userPreferencesManager) as T
+                    }
+                }
+            )
+
+            // Observamos o estado de sucesso (se as coisas já foram gravadas)
+            val isCompleted by viewModel.onboardingCompletedSuccess.collectAsState()
+
+            LaunchedEffect(isCompleted) {
+                if (isCompleted) {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            }
+
             OnboardingScreen(
-                onFinish = {
-                    navController.navigate(Screen.CreatePin.route)
+                activity = activity,
+                onFinish = { gender, age, finalPin, useBiometrics ->
+                    viewModel.completeOnboarding(gender, age, finalPin, useBiometrics)
                 }
             )
         }
-        composable(Screen.CreatePin.route) {
-            CreatePinScreen(
-                onPinCreated = { _ ->
+        composable(Screen.Unlock.route) {
+            UnlockScreen(
+                activity = activity,
+                onUnlockSuccess = {
                     navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Onboarding.route) {
-                            inclusive = true
-                        }
+                        popUpTo(Screen.Unlock.route) { inclusive = true }
                     }
-                },
-                onBackClick = {
-                    navController.popBackStack()
                 }
             )
         }
