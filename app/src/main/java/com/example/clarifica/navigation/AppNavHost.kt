@@ -10,7 +10,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
 import com.example.clarifica.core.ui.data.security.PinManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.home.ui.HomeScreen
@@ -22,53 +26,67 @@ import com.example.clarifica.features.medications.ui.MedicationDetailScreen
 import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.more.ui.MoreScreen
-import com.example.clarifica.features.onboarding.ui.CreatePinRoute
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProceduresScreen
 import com.example.clarifica.features.procedures.ui.ProceduresViewModel
-import com.example.clarifica.features.onboarding.ui.CreatePinScreen
 import com.example.clarifica.features.onboarding.ui.OnboardingScreen
+
 import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
+import com.example.clarifica.features.auth.ui.UnlockScreen
+
+import androidx.fragment.app.FragmentActivity
 
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    activity: FragmentActivity,
+    startDestination: String = Screen.Onboarding.route
 ) {
     NavHost(
         navController = navController,
-        //startDestination = Screen.Onboarding.route
-        startDestination = Screen.Home.route
+        startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
-            OnboardingScreen(
-                onFinish = {
-                    navController.navigate(Screen.CreatePin.route)
-                }
-            )
-        }
-        composable(Screen.CreatePin.route) {
             val context = LocalContext.current
             val pinManager = remember { PinManager(context) }
+            val userPreferencesManager = remember { UserPreferencesManager(context) }
 
             val viewModel: OnboardingViewModel = viewModel(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return OnboardingViewModel(pinManager) as T
+                        return OnboardingViewModel(pinManager, userPreferencesManager) as T
                     }
                 }
             )
 
+            // Observamos o estado de sucesso (se as coisas já foram gravadas)
+            val isCompleted by viewModel.onboardingCompletedSuccess.collectAsState()
 
-            CreatePinRoute(
-                viewModel = viewModel,
-                onNavigateToHome = {
+            LaunchedEffect(isCompleted) {
+                if (isCompleted) {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Onboarding.route) { inclusive = true }
                     }
-                },
-                onBackClick = { navController.popBackStack() }
+                }
+            }
+
+            OnboardingScreen(
+                activity = activity,
+                onFinish = { gender, age, finalPin, useBiometrics ->
+                    viewModel.completeOnboarding(gender, age, finalPin, useBiometrics)
+                }
+            )
+        }
+        composable(Screen.Unlock.route) {
+            UnlockScreen(
+                activity = activity,
+                onUnlockSuccess = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Unlock.route) { inclusive = true }
+                    }
+                }
             )
         }
         composable(Screen.Home.route) {

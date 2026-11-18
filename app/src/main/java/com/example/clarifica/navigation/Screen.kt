@@ -5,8 +5,8 @@ sealed class Screen(
     val title: String
 ) {
     data object Onboarding : Screen(route = "onboarding", title = "Onboarding")
-    data object CreatePin : Screen(route = "create_pin", title = "Criar PIN")
     data object Home : Screen(route = "home", title = "Início")
+    data object Unlock : Screen(route = "unlock", title = "Desbloquear")
     data object Learn : Screen(route = "learn", title = "Aprender")
     data object Medications : Screen(route = "medications", title = "Medicamentos")
     data object More : Screen(route = "more", title = "Mais")
