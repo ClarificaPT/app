@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
+import com.example.clarifica.core.data.auth.SessionManagerImpl
 import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
 import com.example.clarifica.core.ui.data.security.BiometricHelper
 import com.example.clarifica.core.ui.data.security.PinManager
@@ -38,6 +39,7 @@ fun UnlockScreen(
 ) {
     val context = LocalContext.current
     val pinManager = remember { PinManager(context) }
+    val sessionManager = remember { SessionManagerImpl(FirebaseAuth.getInstance()) }
     val userPreferencesManager = remember { UserPreferencesManager(context) }
     
     val useBiometrics by userPreferencesManager.useBiometrics.collectAsState(initial = null)
@@ -68,7 +70,7 @@ fun UnlockScreen(
     // Verify PIN when 6 digits are entered
     LaunchedEffect(enteredPin) {
         if (enteredPin.length == 6) {
-            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+            val uid = sessionManager.getCurrentUid() ?: ""
             val result = pinManager.verifyPin(uid, enteredPin)
             when (result) {
                 is PinVerificationResult.Success -> {

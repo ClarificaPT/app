@@ -22,17 +22,17 @@ interface AuthRepository {
 }
 
 class AuthRepositoryImpl @Inject constructor(
-    private val auth: FirebaseAuth,
+    private val sessionManager: SessionManager,
     private val db: FirebaseFirestore,
     @param:ApplicationContext private val context: Context,
     private val userPreferencesManager: UserPreferencesManager
 ) : AuthRepository {
 
     override val currentUserId: String?
-        get() = auth.currentUser?.uid
+        get() = sessionManager.getCurrentUid()
 
     override fun isAuthenticated(): Boolean {
-        return auth.currentUser != null
+        return sessionManager.isAuthenticated()
     }
 
     override suspend fun signInAndCreateProfileIfMissing(
@@ -42,6 +42,7 @@ class AuthRepositoryImpl @Inject constructor(
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val auth = FirebaseAuth.getInstance()
             val authResult = auth.signInWithCredential(credential).await()
             val user = authResult.user ?: throw IllegalStateException("Firebase User é nulo após autenticação com Google.")
 
@@ -49,7 +50,6 @@ class AuthRepositoryImpl @Inject constructor(
             val snapshot = userRef.get().await()
 
             if (snapshot.exists()) {
-                // Account already exists! Do not overwrite. Return failure so ViewModel can redirect to Login.
                 return@withContext Result.failure(IllegalStateException("Esta conta Google já tem um perfil Clarifica registado. Utilize 'Já tenho conta'."))
             }
 
@@ -75,6 +75,7 @@ class AuthRepositoryImpl @Inject constructor(
     ): Result<String> = withContext(Dispatchers.IO) {
         try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val auth = FirebaseAuth.getInstance()
             val authResult = auth.signInWithCredential(credential).await()
             val user = authResult.user ?: throw IllegalStateException("Firebase User é nulo após autenticação com Google.")
 
@@ -82,8 +83,7 @@ class AuthRepositoryImpl @Inject constructor(
             val snapshot = userRef.get().await()
 
             if (!snapshot.exists()) {
-                // Profile doesn't exist yet! Sign out and return failure.
-                auth.signOut()
+                sessionManager.signOut()
                 return@withContext Result.failure(IllegalStateException("Nenhuma conta Clarifica encontrada para esta conta Google. Por favor, crie uma conta."))
             }
 

@@ -2,16 +2,9 @@ package com.example.clarifica.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
-import com.example.clarifica.core.ui.data.security.PinManager
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -150,7 +143,14 @@ fun AppNavHost(
             )
         }
         composable(Screen.More.route) {
-            MoreScreen(innerPadding = innerPadding)
+            MoreScreen(
+                innerPadding = innerPadding,
+                onSignOut = {
+                    navController.navigate(Screen.Onboarding.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                }
+            )
         }
         composable(Screen.MedicationDetail.route) { backStackEntry ->
             val slug = backStackEntry.arguments?.getString("medicationSlug") ?: ""

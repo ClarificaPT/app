@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,14 +23,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.ui.components.PageHeader
 import com.example.clarifica.core.ui.theme.*
 
 @Composable
 fun MoreScreen(
     innerPadding: PaddingValues = PaddingValues(),
-    viewModel: SettingsViewModel = viewModel()
+    viewModel: SettingsViewModel = hiltViewModel(),
+    onSignOut: () -> Unit = {}
 ) {
     var showFontDialog by remember { mutableStateOf(false) }
     var showEmergencyDialog by remember { mutableStateOf(false) }
@@ -156,6 +158,27 @@ fun MoreScreen(
                                 color = TextSecondary
                             )
                         }
+                    }
+
+                    // Section 4: Account / Sign Out
+                    SettingsSectionHeader(title = "Conta")
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = CardDefaults.outlinedCardBorder().copy(
+                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+                        )
+                    ) {
+                        SettingsClickableItem(
+                            icon = Icons.AutoMirrored.Filled.Logout,
+                            title = "Terminar Sessão",
+                            subtitle = "Terminar a sessão atual na aplicação",
+                            onClick = {
+                                viewModel.signOut {
+                                    onSignOut()
+                                }
+                            }
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(40.dp))
@@ -285,16 +308,7 @@ fun MoreScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        if (viewModel.verifyPin(oldPin)) {
-                            val success = viewModel.updatePin(newPin)
-                            if (success) {
-                                showPinDialog = false
-                            } else {
-                                pinMessage = "O novo PIN deve conter 6 dígitos."
-                            }
-                        } else {
-                            pinMessage = "PIN atual incorreto."
-                        }
+                        showPinDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
                 ) {

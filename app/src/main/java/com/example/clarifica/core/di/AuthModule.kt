@@ -2,6 +2,8 @@ package com.example.clarifica.core.di
 
 import com.example.clarifica.core.data.auth.AuthRepository
 import com.example.clarifica.core.data.auth.AuthRepositoryImpl
+import com.example.clarifica.core.data.auth.SessionManager
+import com.example.clarifica.core.data.auth.SessionManagerImpl
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Binds
@@ -20,6 +22,12 @@ abstract class AuthModule {
     abstract fun bindAuthRepository(
         impl: AuthRepositoryImpl
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSessionManager(
+        impl: SessionManagerImpl
+    ): SessionManager
 
     companion object {
         @Provides
