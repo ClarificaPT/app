@@ -90,10 +90,12 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun savePinForUser(uid: String, pin: String) {
-        pinManager.savePin(uid, pin)
+        viewModelScope.launch {
+            pinManager.savePin(uid, pin)
+        }
     }
 
-    fun verifyPinForUser(uid: String, pin: String): PinVerificationResult {
+    suspend fun verifyPinForUser(uid: String, pin: String): PinVerificationResult {
         return pinManager.verifyPin(uid, pin)
     }
 
