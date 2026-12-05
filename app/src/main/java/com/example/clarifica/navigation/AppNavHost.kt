@@ -18,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
+import com.example.clarifica.features.auth.ui.BiometricSetupScreen
+import com.example.clarifica.features.auth.ui.CreatePinScreen
 import com.example.clarifica.features.home.ui.HomeScreen
 import com.example.clarifica.features.learn.ui.ArticleDetailScreen
 import com.example.clarifica.features.learn.ui.LearnScreen
@@ -49,20 +51,9 @@ fun AppNavHost(
         startDestination = startDestination
     ) {
         composable(Screen.Onboarding.route) {
-            val context = LocalContext.current
-            val pinManager = remember { PinManager(context) }
-            val userPreferencesManager = remember { UserPreferencesManager(context) }
+            val viewModel: OnboardingViewModel = hiltViewModel()
 
-            val viewModel: OnboardingViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    @Suppress("UNCHECKED_CAST")
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return OnboardingViewModel(pinManager, userPreferencesManager) as T
-                    }
-                }
-            )
-
-            // Observamos o estado de sucesso (se as coisas já foram gravadas)
+            // Observamos o estado de sucesso
             val isCompleted by viewModel.onboardingCompletedSuccess.collectAsState()
 
             LaunchedEffect(isCompleted) {
@@ -75,8 +66,35 @@ fun AppNavHost(
 
             OnboardingScreen(
                 activity = activity,
-                onFinish = { gender, age, finalPin, useBiometrics ->
-                    viewModel.completeOnboarding(gender, age, finalPin, useBiometrics)
+                viewModel = viewModel,
+                onNavigate = { route -> navController.navigate(route) }
+            )
+        }
+        composable(Screen.CreatePin.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: ""
+            CreatePinScreen(
+                onPinCreated = { pin ->
+                    navController.navigate(Screen.BiometricSetup.createRoute(uid, pin)) {
+                        popUpTo(Screen.CreatePin.route) { inclusive = true }
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.BiometricSetup.route) { backStackEntry ->
+            val uid = backStackEntry.arguments?.getString("uid") ?: ""
+            val pin = backStackEntry.arguments?.getString("pin") ?: ""
+            val viewModel: OnboardingViewModel = hiltViewModel()
+            BiometricSetupScreen(
+                activity = activity,
+                uid = uid,
+                pin = pin,
+                onSetupComplete = { useBiometrics ->
+                    viewModel.savePinForUser(uid, pin)
+                    viewModel.finalizeOnboarding(uid, useBiometrics)
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
                 }
             )
         }

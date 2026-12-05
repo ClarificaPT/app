@@ -25,7 +25,10 @@ fun AppLayout(
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
 
-    val isBottomBarVisible = currentRoute != Screen.Onboarding.route && currentRoute !=  Screen.Unlock.route
+    val isBottomBarVisible = currentRoute != Screen.Onboarding.route && 
+                             currentRoute != Screen.Unlock.route &&
+                             currentRoute?.startsWith("create_pin") != true &&
+                             currentRoute?.startsWith("biometric_setup") != true
 
     val selectedTabIndex = bottomNavScreens.indexOfFirst { screen ->
         currentDestination?.hierarchy?.any { it.route == screen.route } == true

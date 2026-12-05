@@ -1,43 +1,50 @@
 package com.example.clarifica.features.onboarding.ui
 
+import android.util.Log
+import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import android.util.Log
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.CustomCredential
+import androidx.fragment.app.FragmentActivity
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.R
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.onboarding.ui.steps.AgeStepContent
 import com.example.clarifica.features.onboarding.ui.steps.GenderStepContent
-import com.example.clarifica.features.onboarding.ui.steps.PinStepContent
-import com.example.clarifica.features.onboarding.ui.steps.BiometricStepContent
-import com.example.clarifica.core.ui.data.security.BiometricHelper
-import androidx.compose.ui.platform.LocalContext
-import androidx.fragment.app.FragmentActivity
-
-import android.widget.Toast
+import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
+import com.example.clarifica.navigation.Screen
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.launch
 
 data class OnboardingPage(
     val topHeaderTitle: String,
@@ -77,48 +84,53 @@ val onboardingPages = listOf(
 @Composable
 fun OnboardingScreen(
     activity: FragmentActivity,
-    onFinish: (gender: String, age: Int, finalPin: String, useBiometrics: Boolean) -> Unit = { _, _, _, _ -> }
+    viewModel: OnboardingViewModel = hiltViewModel(),
+    onNavigate: (String) -> Unit = {}
 ) {
+    var flowMode by remember { mutableStateOf<String?>(null) }
     var currentStep by remember { mutableIntStateOf(0) }
-    
-    // State to hold user choices
+
     var selectedGender by remember { mutableStateOf<String?>(null) }
     var ageInput by remember { mutableStateOf("") }
 
-    // PIN State
-    var firstPin by remember { mutableStateOf("") }
-    var enteredPin by remember { mutableStateOf("") }
-    var isConfirmingPin by remember { mutableStateOf(false) }
-    var pinErrorMessage by remember { mutableStateOf<String?>(null) }
-    
-    // Context for Biometrics (O Activity agora vem injetado de cima)
     val context = LocalContext.current
-    
-    val totalSteps = 7 // 3 intro + 1 gender + 1 age + 1 PIN + 1 Biometrics
+    val coroutineScope = rememberCoroutineScope()
+    val totalSteps = 6 // 3 intro + gender + age + google signup
 
-    // Handle PIN input completion
-    LaunchedEffect(enteredPin) {
-        if (currentStep == 5 && enteredPin.length == 6) {
-            if (!isConfirmingPin) {
-                // Step 1 of PIN completed
-                firstPin = enteredPin
-                enteredPin = ""
-                isConfirmingPin = true
-                pinErrorMessage = null
-            } else {
-                // Step 2 of PIN completed
-                if (enteredPin == firstPin) {
-                    // SE ACERTOU O PIN, AVANÇA PARA A PERGUNTA DA BIOMETRIA (Passo 6)
-                    currentStep++
-                } else {
-                    // SE ERRAR O PIN, MOSTRA ERRO MAS VOLTA AO INÍCIO DA CRIAÇÃO DO PIN!
-                    pinErrorMessage = "Os PINs não coincidem. Tente novamente."
-                    // Pequeno delay ou reset imediato
-                    isConfirmingPin = false
-                    firstPin = ""
-                    enteredPin = ""
-                }
+    suspend fun getIdTokenFromGoogle(): String? {
+        return try {
+            val credentialManager = CredentialManager.create(context)
+            val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+            val serverClientId = if (resId != 0) context.resources.getString(resId) else ""
+
+            if (serverClientId.isBlank()) {
+                Toast.makeText(context, "Erro: Configuração do Google Sign-In em falta (default_web_client_id).", Toast.LENGTH_LONG).show()
+                return null
             }
+
+            val googleIdOption = GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(serverClientId)
+                .setAutoSelectEnabled(false)
+                .build()
+
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build()
+
+            val result = credentialManager.getCredential(request = request, context = context)
+            val credential = result.credential
+
+            if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                googleIdTokenCredential.idToken
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e("GoogleSignIn", "Erro no Google Sign-In: ${e.localizedMessage}", e)
+            Toast.makeText(context, "Erro de autenticação Google: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            null
         }
     }
 
@@ -131,29 +143,22 @@ fun OnboardingScreen(
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-                // Left side: Either Back Button or Top Header Title
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (currentStep > 0) {
+        if (flowMode != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(
                         onClick = {
-                            if (currentStep == 5 && isConfirmingPin) {
-                                isConfirmingPin = false
-                                firstPin = ""
-                                enteredPin = ""
-                                pinErrorMessage = null
-                            } else {
+                            if (currentStep > 0) {
                                 currentStep--
+                            } else {
+                                flowMode = null
                             }
                         },
-                        modifier = Modifier
-                            .size(24.dp)
-                            .padding(end = 8.dp)
+                        modifier = Modifier.size(24.dp).padding(end = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -161,125 +166,125 @@ fun OnboardingScreen(
                             tint = GreenPrimary
                         )
                     }
+
+                    Text(
+                        text = if (currentStep < 3) onboardingPages[currentStep].topHeaderTitle
+                        else if (currentStep == 5) "CONTA GOOGLE"
+                        else "PERFIL",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GreenPrimary
+                    )
                 }
-                
+
                 Text(
-                    text = if (currentStep < 3) onboardingPages[currentStep].topHeaderTitle else if (currentStep == 6) "BIOMETRIA" else "PERFIL",
+                    text = "${currentStep + 1} de $totalSteps",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GreenPrimary
+                    fontWeight = FontWeight.Medium,
+                    color = TextSecondary
                 )
             }
 
-            Text(
-                text = "${currentStep + 1} de 7",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                color = TextSecondary
-            )
-        }
+            Spacer(modifier = Modifier.height(8.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Progress Bar
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            for (i in 0 until 7) {
-                val isActive = i <= currentStep
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(4.dp)
-                        .background(
-                            color = if (isActive) GreenPrimary else Color(0xFFE2EBE6),
-                            shape = RoundedCornerShape(50)
-                        )
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for (i in 0 until totalSteps) {
+                    val isActive = i <= currentStep
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(4.dp)
+                            .background(
+                                color = if (isActive) GreenPrimary else Color(0xFFE2EBE6),
+                                shape = RoundedCornerShape(50)
+                            )
+                    )
+                }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Content Area with Animation
         Box(modifier = Modifier.weight(1f)) {
-            AnimatedContent(
-                targetState = currentStep,
-                transitionSpec = {
-                    if (targetState > initialState) {
-                        // Moving forward: slide in from right, slide out to left
-                        (slideInHorizontally(animationSpec = tween(300)) { width -> width } + fadeIn(tween(300))) togetherWith
-                        (slideOutHorizontally(animationSpec = tween(300)) { width -> -width } + fadeOut(tween(300)))
-                    } else {
-                        // Moving backward: slide in from left, slide out to right
-                        (slideInHorizontally(animationSpec = tween(300)) { width -> -width } + fadeIn(tween(300))) togetherWith
-                        (slideOutHorizontally(animationSpec = tween(300)) { width -> width } + fadeOut(tween(300)))
-                    }
-                },
-                label = "onboarding_step_animation"
-            ) { targetStep ->
-                when (targetStep) {
-                    0, 1, 2 -> IntroStepContent(page = onboardingPages[targetStep])
-                    3 -> GenderStepContent(
-                        selectedGender = selectedGender,
-                        onGenderSelect = { selectedGender = it }
-                    )
-                    4 -> AgeStepContent(
-                        ageInput = ageInput,
-                        onAgeChange = { ageInput = it }
-                    )
-                    5 -> PinStepContent(
-                        enteredPin = enteredPin,
-                        isConfirmingStep = isConfirmingPin,
-                        errorMessage = pinErrorMessage,
-                        onDigitClick = { digit ->
-                            if (enteredPin.length < 6) enteredPin += digit
-                        },
-                        onDeleteClick = {
-                            if (enteredPin.isNotEmpty()) enteredPin = enteredPin.dropLast(1)
-                        }
-                    )
-                    6 -> BiometricStepContent(
-                        onAcceptBiometrics = {
-                            Log.d("BiometricHelper", "Botão 'Sim, usar biometria' clicado.")
-                            val canAuth = BiometricHelper.canAuthenticate(context)
-                            Log.d("BiometricHelper", "canAuthenticate result: $canAuth")
-                            
-                            if (canAuth) {
-                                Log.d("BiometricHelper", "Vai chamar showBiometricPrompt()")
-                                BiometricHelper.showBiometricPrompt(
-                                    activity = activity,
-                                    onSuccess = {
-                                        Log.d("BiometricHelper", "showBiometricPrompt: onSuccess()")
-                                        Toast.makeText(context, "Biometria ativada com sucesso!", Toast.LENGTH_SHORT).show()
-                                        onFinish(selectedGender!!, ageInput.toInt(), firstPin, true)
+            if (flowMode == null) {
+                WelcomeChoiceScreen(
+                    onExistingAccountClick = {
+                        coroutineScope.launch {
+                            val token = getIdTokenFromGoogle()
+                            if (token != null) {
+                                viewModel.signInExistingWithGoogle(
+                                    idToken = token,
+                                    onSuccess = { uid, hasPin ->
+                                        if (hasPin) {
+                                            onNavigate(Screen.Unlock.route)
+                                        } else {
+                                            onNavigate(Screen.CreatePin.createRoute(uid))
+                                        }
                                     },
-                                    onError = { err ->
-                                        Log.e("BiometricHelper", "showBiometricPrompt: onError() -> $err")
-                                        Toast.makeText(context, "Falha na biometria: $err", Toast.LENGTH_LONG).show()
-                                        onFinish(selectedGender!!, ageInput.toInt(), firstPin, false)
+                                    onError = { msg ->
+                                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                                     }
                                 )
-                            } else {
-                                Log.e("BiometricHelper", "Abortou. Hardware ou permissão falharam.")
-                                Toast.makeText(context, "Biometria indisponível no dispositivo.", Toast.LENGTH_LONG).show()
-                                onFinish(selectedGender!!, ageInput.toInt(), firstPin, false)
                             }
-                        },
-                        onSkipBiometrics = {
-                            Log.d("BiometricHelper", "Botão 'Não, usar apenas PIN' clicado.")
-                            onFinish(selectedGender!!, ageInput.toInt(), firstPin, false)
                         }
-                    )
+                    },
+                    onCreateAccountClick = {
+                        flowMode = "SIGN_UP"
+                        currentStep = 0
+                    }
+                )
+            } else {
+                AnimatedContent(
+                    targetState = currentStep,
+                    transitionSpec = {
+                        (slideInHorizontally(animationSpec = tween(300)) { width -> width } + fadeIn(tween(300))) togetherWith
+                                (slideOutHorizontally(animationSpec = tween(300)) { width -> -width } + fadeOut(tween(300)))
+                    },
+                    label = "onboarding_step_animation"
+                ) { targetStep ->
+                    when (targetStep) {
+                        0, 1, 2 -> IntroStepContent(page = onboardingPages[targetStep])
+                        3 -> GenderStepContent(
+                            selectedGender = selectedGender,
+                            onGenderSelect = { selectedGender = it }
+                        )
+                        4 -> AgeStepContent(
+                            ageInput = ageInput,
+                            onAgeChange = { ageInput = it }
+                        )
+                        5 -> GoogleSignUpStepContent(
+                            isAuthenticating = viewModel.isAuthenticating,
+                            errorMessage = viewModel.authErrorMessage,
+                            onGoogleClick = {
+                                coroutineScope.launch {
+                                    val token = getIdTokenFromGoogle()
+                                    if (token != null) {
+                                        viewModel.signUpWithGoogle(
+                                            idToken = token,
+                                            gender = selectedGender ?: "Outro",
+                                            age = ageInput.toIntOrNull() ?: 25,
+                                            onSuccess = { uid ->
+                                                onNavigate(Screen.CreatePin.createRoute(uid))
+                                            },
+                                            onError = { msg ->
+                                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Action Button (Hidden on PIN screen and Biometric Screen as they have custom buttons)
-        if (currentStep < 5) {
+        if (flowMode == "SIGN_UP" && currentStep < 5) {
             val isNextEnabled = when (currentStep) {
                 3 -> selectedGender != null
                 4 -> ageInput.toIntOrNull()?.let { it in 1..120 } ?: false
@@ -287,14 +292,14 @@ fun OnboardingScreen(
             }
 
             Button(
-                onClick = { currentStep++ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = GreenPrimary,
-                    disabledContainerColor = GreenAccent
-                ),
+                onClick = {
+                    if (currentStep == 4) {
+                        viewModel.saveStepProfileData(selectedGender ?: "Outro", ageInput.toIntOrNull() ?: 25)
+                    }
+                    currentStep++
+                },
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = isNextEnabled
             ) {
@@ -305,25 +310,100 @@ fun OnboardingScreen(
                     color = Color.White
                 )
             }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
 
-            // Footer Text (only for intro pages)
-            if (currentStep < 3 && onboardingPages[currentStep].bottomFooterText != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = onboardingPages[currentStep].bottomFooterText!!,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 18.sp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                Spacer(modifier = Modifier.height(30.dp)) // Maintain height if no footer
+@Composable
+fun WelcomeChoiceScreen(
+    onExistingAccountClick: () -> Unit,
+    onCreateAccountClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Bem-vindo à Clarifica",
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextPrimary,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Como deseja prosseguir?",
+            fontSize = 16.sp,
+            color = TextSecondary,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(40.dp))
+
+        Button(
+            onClick = onExistingAccountClick,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Icon(imageVector = Icons.AutoMirrored.Filled.Login, contentDescription = null, tint = Color.White)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Já tenho conta", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedButton(
+            onClick = onCreateAccountClick,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+        ) {
+            Icon(imageVector = Icons.Filled.PersonAdd, contentDescription = null, tint = GreenPrimary)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = "Quero criar conta", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+        }
+    }
+}
+
+@Composable
+fun GoogleSignUpStepContent(
+    isAuthenticating: Boolean,
+    errorMessage: String?,
+    onGoogleClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(72.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = "Criar Conta na Clarifica", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = "Autentique-se com o Google para registar o seu perfil.", fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center)
+        Spacer(modifier = Modifier.height(32.dp))
+
+        if (isAuthenticating) {
+            CircularProgressIndicator(color = GreenPrimary)
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(text = "A criar conta...", fontSize = 14.sp, color = TextSecondary)
+        } else {
+            Button(
+                onClick = onGoogleClick,
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Text(text = "Continuar com o Google", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            if (!errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = errorMessage, color = Color.Red, fontSize = 13.sp, textAlign = TextAlign.Center)
             }
         }
-        
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -333,57 +413,15 @@ fun IntroStepContent(page: OnboardingPage) {
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = page.title,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary,
-            textAlign = TextAlign.Center,
-            lineHeight = 34.sp
-        )
-
+        Text(text = page.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, lineHeight = 34.sp)
         Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = page.subtitle,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Normal,
-            color = TextSecondary,
-            textAlign = TextAlign.Center,
-            lineHeight = 22.sp
-        )
-
+        Text(text = page.subtitle, fontSize = 16.sp, fontWeight = FontWeight.Normal, color = TextSecondary, textAlign = TextAlign.Center, lineHeight = 22.sp)
         Spacer(modifier = Modifier.height(16.dp))
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.fillMaxSize(0.85f)) {
                 drawOval(color = GreenContainer.copy(alpha = 0.75f))
             }
-            Image(
-                painter = painterResource(id = page.imageResId),
-                contentDescription = null,
-                modifier = Modifier.fillMaxHeight(0.92f),
-                contentScale = ContentScale.Fit
-            )
+            Image(painter = painterResource(id = page.imageResId), contentDescription = null, modifier = Modifier.fillMaxHeight(0.92f), contentScale = ContentScale.Fit)
         }
     }
 }
-
-
-
-
-
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun OnboardingScreenPreview() {
-    // ClarificaTheme {
-    //    OnboardingScreen()
-    // }
-}
-

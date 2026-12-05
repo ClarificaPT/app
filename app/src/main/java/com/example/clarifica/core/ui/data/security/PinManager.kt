@@ -1,38 +1,107 @@
 package com.example.clarifica.core.ui.data.security
 
 import android.content.Context
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import android.content.SharedPreferences
+import android.util.Base64
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class PinManager(context: Context) {
+@Singleton
+class PinManager @Inject constructor(
+    @ApplicationContext context: Context
+) {
+    private val prefs: SharedPreferences = context.getSharedPreferences("secure_pin_storage", Context.MODE_PRIVATE)
 
-    // Create Master Key in Android KeyStore
-    private val masterKey = MasterKey.Builder(context)
-        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-        .build()
+    companion object {
+        private const val ITERATIONS = 600_000
+        private const val KEY_LENGTH = 256
+        private const val MAX_ATTEMPTS = 5
+        private const val LOCKOUT_DURATION_MS = 30_000L // 30 seconds
+    }
 
-    // init  EncryptedSharedPreferences
-    private val sharedPreferences = EncryptedSharedPreferences.create(
-        context,
-        "secure_app_prefs",
-        masterKey,
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    )
+    fun savePin(uid: String, pin: String) {
+        val saltBytes = ByteArray(16)
+        SecureRandom().nextBytes(saltBytes)
+        val salt = Base64.encodeToString(saltBytes, Base64.NO_WRAP)
 
-    fun savePin(pin: String) {
-        sharedPreferences.edit()
-            .putString("USER_PIN", pin)
+        val hashBytes = pbkdf2(pin.toCharArray(), saltBytes, ITERATIONS, KEY_LENGTH)
+        val hash = Base64.encodeToString(hashBytes, Base64.NO_WRAP)
+
+        prefs.edit()
+            .putString("pin_hash_$uid", hash)
+            .putString("pin_salt_$uid", salt)
+            .putInt("failed_attempts_$uid", 0)
+            .putLong("lockout_until_$uid", 0L)
             .apply()
     }
 
-    fun getPin(): String? {
-        return sharedPreferences.getString("USER_PIN", null)
+    fun verifyPin(uid: String, pin: String): PinVerificationResult {
+        val lockoutUntil = prefs.getLong("lockout_until_$uid", 0L)
+        val currentTime = System.currentTimeMillis()
+        if (currentTime < lockoutUntil) {
+            val remainingSecs = ((lockoutUntil - currentTime) / 1000).coerceAtLeast(1)
+            return PinVerificationResult.LockedOut(remainingSecs)
+        }
+
+        val storedHash = prefs.getString("pin_hash_$uid", null) ?: return PinVerificationResult.NoPinFound
+        val storedSalt = prefs.getString("pin_salt_$uid", null) ?: return PinVerificationResult.NoPinFound
+
+        val saltBytes = Base64.decode(storedSalt, Base64.NO_WRAP)
+        val inputHashBytes = pbkdf2(pin.toCharArray(), saltBytes, ITERATIONS, KEY_LENGTH)
+
+        val storedHashBytes = Base64.decode(storedHash, Base64.NO_WRAP)
+
+        val isValid = MessageDigest.isEqual(inputHashBytes, storedHashBytes)
+
+        if (isValid) {
+            prefs.edit()
+                .putInt("failed_attempts_$uid", 0)
+                .putLong("lockout_until_$uid", 0L)
+                .apply()
+            return PinVerificationResult.Success
+        } else {
+            val attempts = prefs.getInt("failed_attempts_$uid", 0) + 1
+            val editor = prefs.edit().putInt("failed_attempts_$uid", attempts)
+            if (attempts >= MAX_ATTEMPTS) {
+                val lockoutTime = currentTime + LOCKOUT_DURATION_MS
+                editor.putLong("lockout_until_$uid", lockoutTime)
+                editor.apply()
+                return PinVerificationResult.LockedOut(LOCKOUT_DURATION_MS / 1000)
+            } else {
+                editor.apply()
+                return PinVerificationResult.InvalidPin(MAX_ATTEMPTS - attempts)
+            }
+        }
     }
 
-    fun clearPin() {
-        sharedPreferences.edit()
-            .remove("USER_PIN")
+    fun hasPin(uid: String): Boolean {
+        return prefs.contains("pin_hash_$uid")
+    }
+
+    fun clearPin(uid: String) {
+        prefs.edit()
+            .remove("pin_hash_$uid")
+            .remove("pin_salt_$uid")
+            .remove("failed_attempts_$uid")
+            .remove("lockout_until_$uid")
             .apply()
     }
+
+    private fun pbkdf2(password: CharArray, salt: ByteArray, iterations: Int, keyLength: Int): ByteArray {
+        val spec = PBEKeySpec(password, salt, iterations, keyLength)
+        val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        return factory.generateSecret(spec).encoded
+    }
+}
+
+sealed class PinVerificationResult {
+    object Success : PinVerificationResult()
+    data class InvalidPin(val remainingAttempts: Int) : PinVerificationResult()
+    data class LockedOut(val remainingSeconds: Long) : PinVerificationResult()
+    object NoPinFound : PinVerificationResult()
 }
