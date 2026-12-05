@@ -20,7 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.ui.components.PageHeader
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.medications.data.Medication
@@ -29,7 +29,7 @@ import com.example.clarifica.navigation.Screen
 @Composable
 fun MedicationsScreen(
     innerPadding: PaddingValues = PaddingValues(),
-    viewModel: MedicationsViewModel = viewModel(),
+    viewModel: MedicationsViewModel = hiltViewModel(),
     onNavigate: (String) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -81,10 +81,11 @@ fun MedicationsScreen(
                     modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
                 )
             }
-        ) { _ ->
+        ) { scaffoldPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(scaffoldPadding)
                     .padding(bottom = innerPadding.calculateBottomPadding())
             ) {
                 Spacer(modifier = Modifier.height(200.dp))

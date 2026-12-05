@@ -11,7 +11,9 @@ import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
 import com.example.clarifica.navigation.AppNavHost
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.ui.AppLayout
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

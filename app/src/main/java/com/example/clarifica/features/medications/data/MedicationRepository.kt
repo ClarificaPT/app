@@ -2,130 +2,61 @@ package com.example.clarifica.features.medications.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.clarifica.core.result.Resource
+import com.example.clarifica.features.medications.data.datasource.MedicationDataSource
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import javax.inject.Inject
 
-class MedicationRepository(context: Context) {
+interface MedicationRepository {
+    suspend fun getMedications(search: String? = null, tag: String? = null): Resource<List<Medication>>
+    suspend fun getMedicationByBarcode(barcode: String): Resource<Medication?>
+    suspend fun getMedicationBySlug(slug: String): Resource<Medication?>
+    fun getSavedMedications(): List<Medication>
+    fun saveMedication(medication: Medication)
+    fun removeSavedMedication(slug: String)
+    fun updateLastTaken(slug: String, timestamp: Long)
+    fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String)
+}
+
+class MedicationRepositoryImpl @Inject constructor(
+    private val dataSource: MedicationDataSource,
+    @param:ApplicationContext private val context: Context
+) : MedicationRepository {
+
     private val prefs: SharedPreferences = context.getSharedPreferences("clarifica_meds_prefs", Context.MODE_PRIVATE)
-    private val baseUrl = "http://10.0.2.2:3000/api"
 
-    private val mockCatalog = listOf(
-        Medication(
-            slug = "ben-u-ron-paracetamol",
-            name = "Ben-u-ron",
-            activeSubstance = "Paracetamol",
-            description = "Antipirético e analgésico de uso comum para alívio de dores ligeiras a moderadas e febre.",
-            maxDailyDose = "4000mg para adultos (máx. 8 comprimidos de 500mg)",
-            barcode = "5601145001234",
-            tags = listOf("dor-e-febre", "analgesicos"),
-            presentations = listOf("Comprimidos 500mg (20 un)", "Xarope Infantil 24mg/ml", "Supositórios 250mg"),
-            dos = listOf("Tomar com um copo de água", "Respeitar o intervalo mínimo de 4 a 6 horas entre tomas", "Manter fora do alcance das crianças"),
-            donts = listOf("Não exceder a dose máxima diária", "Não tomar em simultâneo com outros medicamentos contendo paracetamol", "Evitar o consumo excessivo de álcool durante o tratamento")
-        ),
-        Medication(
-            slug = "brufen-ibuprofeno",
-            name = "Brufen",
-            activeSubstance = "Ibuprofeno",
-            description = "Anti-inflamatório não esteroide (AINE) indicado para dores musculares, articulares, dentes e febre.",
-            maxDailyDose = "1200mg a 2400mg para adultos, repartido por tomas",
-            barcode = "5601145005678",
-            tags = listOf("dor-e-febre", "anti-inflamatorios"),
-            presentations = listOf("Comprimidos revestidos 400mg (20 un)", "Suspensão oral 20mg/ml"),
-            dos = listOf("Tomar preferencialmente às refeições para proteger o estômago", "Usar a menor dose eficaz pelo menor tempo necessário"),
-            donts = listOf("Não tomar se tiver úlcera gástrica ativa", "Evitar o uso prolongado sem supervisão médica", "Não recomendado em caso de insuficiência renal grave")
-        ),
-        Medication(
-            slug = "clamoxyl-amoxicilina",
-            name = "Clamoxyl",
-            activeSubstance = "Amoxicilina",
-            description = "Antibiótico do grupo das penicilinas indicado para infeções bacterianas respiratórias, ouvido e garganta.",
-            maxDailyDose = "Conforme prescrição médica estrita (geralmente 750mg a 3g/dia)",
-            barcode = "5601145009012",
-            tags = listOf("antibioticos", "infeccoes"),
-            presentations = listOf("Cápsulas 500mg (16 un)", "Suspensão oral 250mg/5ml"),
-            dos = listOf("Completar todo o ciclo de antibiótico prescrito mesmo que os sintomas desapareçam", "Tomar a horas certas"),
-            donts = listOf("Não interromper o tratamento por iniciativa própria", "Nunca reutilizar sobras de antibiótico de tratamentos anteriores")
-        )
-    )
-
-    suspend fun getMedications(search: String? = null, tag: String? = null): List<Medication> = withContext(Dispatchers.IO) {
+    override suspend fun getMedications(search: String?, tag: String?): Resource<List<Medication>> = withContext(Dispatchers.IO) {
         try {
-            var urlString = "$baseUrl/medications"
-            val params = mutableListOf<String>()
-            if (!search.isNullOrBlank()) params.add("search=${URLEncoder.encode(search, "UTF-8")}")
-            if (!tag.isNullOrBlank()) params.add("tag=${URLEncoder.encode(tag, "UTF-8")}")
-            if (params.isNotEmpty()) {
-                urlString += "?" + params.joinToString("&")
-            }
-
-            val connection = URL(urlString).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 400
-            connection.readTimeout = 400
-
-            if (connection.responseCode == 200) {
-                val reader = BufferedReader(InputStreamReader(connection.inputStream))
-                val responseStr = reader.readText()
-                reader.close()
-                parseMedicationsJson(responseStr)
-            } else {
-                filterMockCatalog(search, tag)
-            }
+            val list = dataSource.getMedications(search, tag)
+            Resource.Success(list)
         } catch (e: Exception) {
-            filterMockCatalog(search, tag)
+            Resource.Error("Erro ao carregar medicamentos.", e)
         }
     }
 
-    suspend fun getMedicationByBarcode(barcode: String): Medication? = withContext(Dispatchers.IO) {
+    override suspend fun getMedicationByBarcode(barcode: String): Resource<Medication?> = withContext(Dispatchers.IO) {
         try {
-            val urlString = "$baseUrl/medications/barcode/$barcode"
-            val connection = URL(urlString).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 400
-            connection.readTimeout = 400
-
-            if (connection.responseCode == 200) {
-                val reader = BufferedReader(InputStreamReader(connection.inputStream))
-                val responseStr = reader.readText()
-                reader.close()
-                parseSingleMedicationJson(responseStr)
-            } else {
-                mockCatalog.find { it.barcode == barcode }
-            }
+            val med = dataSource.getMedicationByBarcode(barcode)
+            Resource.Success(med)
         } catch (e: Exception) {
-            mockCatalog.find { it.barcode == barcode }
+            Resource.Error("Erro ao obter medicamento por código de barras.", e)
         }
     }
 
-    suspend fun getMedicationBySlug(slug: String): Medication? = withContext(Dispatchers.IO) {
+    override suspend fun getMedicationBySlug(slug: String): Resource<Medication?> = withContext(Dispatchers.IO) {
         try {
-            val urlString = "$baseUrl/medications/$slug"
-            val connection = URL(urlString).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 400
-            connection.readTimeout = 400
-
-            if (connection.responseCode == 200) {
-                val reader = BufferedReader(InputStreamReader(connection.inputStream))
-                val responseStr = reader.readText()
-                reader.close()
-                parseSingleMedicationJson(responseStr)
-            } else {
-                mockCatalog.find { it.slug == slug }
-            }
+            val med = dataSource.getMedicationBySlug(slug)
+            Resource.Success(med)
         } catch (e: Exception) {
-            mockCatalog.find { it.slug == slug }
+            Resource.Error("Erro ao obter medicamento.", e)
         }
     }
 
-    fun getSavedMedications(): List<Medication> {
+    override fun getSavedMedications(): List<Medication> {
         val jsonStr = prefs.getString("saved_meds_list", null) ?: return emptyList()
         return try {
             val jsonArray = JSONArray(jsonStr)
@@ -140,7 +71,7 @@ class MedicationRepository(context: Context) {
         }
     }
 
-    fun saveMedication(medication: Medication) {
+    override fun saveMedication(medication: Medication) {
         val currentList = getSavedMedications().toMutableList()
         if (currentList.none { it.slug == medication.slug || it.barcode == medication.barcode }) {
             currentList.add(0, medication)
@@ -148,13 +79,13 @@ class MedicationRepository(context: Context) {
         }
     }
 
-    fun removeSavedMedication(slug: String) {
+    override fun removeSavedMedication(slug: String) {
         val currentList = getSavedMedications().toMutableList()
         currentList.removeAll { it.slug == slug }
         persistSavedMedications(currentList)
     }
 
-    fun updateLastTaken(slug: String, timestamp: Long) {
+    override fun updateLastTaken(slug: String, timestamp: Long) {
         val currentList = getSavedMedications().toMutableList()
         val index = currentList.indexOfFirst { it.slug == slug }
         if (index != -1) {
@@ -164,7 +95,7 @@ class MedicationRepository(context: Context) {
         }
     }
 
-    fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String) {
+    override fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String) {
         val currentList = getSavedMedications().toMutableList()
         val index = currentList.indexOfFirst { it.slug == slug }
         if (index != -1) {
@@ -201,41 +132,6 @@ class MedicationRepository(context: Context) {
         }
     }
 
-    private fun filterMockCatalog(search: String?, tag: String?): List<Medication> {
-        return mockCatalog.filter { med ->
-            val matchesSearch = search.isNullOrBlank() ||
-                med.name.contains(search, ignoreCase = true) ||
-                med.activeSubstance.contains(search, ignoreCase = true) ||
-                med.description.contains(search, ignoreCase = true)
-            val matchesTag = tag.isNullOrBlank() || med.tags.contains(tag)
-            matchesSearch && matchesTag
-        }
-    }
-
-    private fun parseMedicationsJson(jsonStr: String): List<Medication> {
-        val list = mutableListOf<Medication>()
-        try {
-            val jsonArray = if (jsonStr.trim().startsWith("[")) {
-                JSONArray(jsonStr)
-            } else {
-                val root = JSONObject(jsonStr)
-                root.optJSONArray("data") ?: root.optJSONArray("items") ?: JSONArray()
-            }
-            for (i in 0 until jsonArray.length()) {
-                val obj = jsonArray.getJSONObject(i)
-                list.add(jsonObjToMedication(obj))
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return if (list.isEmpty()) mockCatalog else list
-    }
-
-    private fun parseSingleMedicationJson(jsonStr: String): Medication {
-        val obj = JSONObject(jsonStr)
-        return jsonObjToMedication(obj)
-    }
-
     private fun jsonObjToMedication(obj: JSONObject): Medication {
         val tagsArr = obj.optJSONArray("tags")
         val tags = mutableListOf<String>()
@@ -261,14 +157,12 @@ class MedicationRepository(context: Context) {
         if (dosArr != null) {
             for (i in 0 until dosArr.length()) dos.add(dosArr.optString(i))
         }
-        if (dos.isEmpty()) dos.add("Seguir rigorosamente a indicação médica ou posologia do folheto.")
 
         val dontsArr = obj.optJSONArray("donts")
         val donts = mutableListOf<String>()
         if (dontsArr != null) {
             for (i in 0 until dontsArr.length()) donts.add(dontsArr.optString(i))
         }
-        if (donts.isEmpty()) donts.add("Não exceder a dose recomendada sem aconselhamento clínico.")
 
         return Medication(
             slug = obj.optString("slug", "med-${System.currentTimeMillis()}"),

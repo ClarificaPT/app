@@ -11,6 +11,8 @@ import androidx.compose.material.icons.outlined.MedicalInformation
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,7 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.*
 import com.example.clarifica.core.ui.icons.*
 import com.example.clarifica.core.ui.theme.*
@@ -27,173 +31,202 @@ import com.example.clarifica.ui.AppLayout
 @Composable
 fun LearnScreen(
     innerPadding: PaddingValues = PaddingValues(),
+    viewModel: LearnViewModel = hiltViewModel(),
     onNavigate: (String) -> Unit = {}
 ) {
+    val uiStateResource by viewModel.uiState.collectAsState()
+
     MainPageLayout(
         title = "Aprender",
         subtitle = "Explore conteúdos para cuidar\nmelhor da sua saúde.",
         innerPadding = innerPadding,
         onNotificationClick = { }
     ) {
-        // Search Bar
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .clickable { },
-            shape = RoundedCornerShape(25.dp),
-            color = Color(0xFFF0F4F2)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = "Pesquisar",
-                    tint = TextSecondary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
+        when (val resource = uiStateResource) {
+            is Resource.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = GreenPrimary)
+                }
+            }
+            is Resource.Error -> {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                ) {
+                    Text(
+                        text = resource.message,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
+            is Resource.Success -> {
+                // Search Bar
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                        .clickable { },
+                    shape = RoundedCornerShape(25.dp),
+                    color = Color(0xFFF0F4F2)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = "Pesquisar",
+                            tint = TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "O que pretende aprender?",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = TextSecondary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Section: Explorar por tema
                 Text(
-                    text = "O que pretende aprender?",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = TextSecondary
+                    text = "Explorar por tema",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
                 )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // 2x2 Grid of Topic Cards
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ShortcutCard(
+                        title = "Segurança\ndo doente",
+                        subtitle = "Identificação, comunicação\ne prevenção de erros.",
+                        iconContent = {
+                            Icon(
+                                imageVector = Icons.Outlined.HealthAndSafety,
+                                contentDescription = "Segurança do doente",
+                                tint = GreenPrimary,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        },
+                        onClick = { onNavigate("topic/patient_safety") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    ShortcutCard(
+                        title = "Medicação\nsegura",
+                        subtitle = "Utilização e reconciliação\nda medicação.",
+                        iconContent = {
+                            Icon(
+                                imageVector = Icons.Outlined.MedicalInformation,
+                                contentDescription = "Medicação segura",
+                                tint = GreenPrimary,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        },
+                        onClick = { onNavigate("topic/safe_medication") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ShortcutCard(
+                        title = "Cuidados seguros",
+                        subtitle = "Infeções, cirurgia e\nprevenção de quedas.",
+                        iconContent = {
+                            Icon(
+                                imageVector = Cardiology,
+                                contentDescription = "Cuidados seguros",
+                                tint = GreenPrimary,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        },
+                        onClick = { onNavigate("topic/safe_care") },
+                        modifier = Modifier.weight(1f)
+                    )
+                    ShortcutCard(
+                        title = "Cuidados específicos",
+                        subtitle = "Crianças hospitalizadas\ne vacinação.",
+                        iconContent = {
+                            Icon(
+                                imageVector = Icons.Outlined.Groups,
+                                contentDescription = "Cuidados específicos",
+                                tint = GreenPrimary,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        },
+                        onClick = { onNavigate("topic/specific_care") },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // Section Header: Conteúdos em destaque
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Conteúdos em destaque",
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { }
+                    ) {
+                        Text(
+                            text = "Ver todos",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = GreenAccent
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.ChevronRight,
+                            contentDescription = null,
+                            tint = GreenAccent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Course Progress Card: Prevenção de quedas
+                CourseProgressCard(
+                    title = "Prevenção de quedas",
+                    subtitle = "Aprenda a identificar e prevenir\nsituações de risco.",
+                    progress = 0.60f,
+                    progressText = "60%",
+                    onClick = { onNavigate("course/falls_prevention") }
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Section: Explorar por tema
-        Text(
-            text = "Explorar por tema",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // 2x2 Grid of Topic Cards
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ShortcutCard(
-                title = "Segurança\ndo doente",
-                subtitle = "Identificação, comunicação\ne prevenção de erros.",
-                iconContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.HealthAndSafety,
-                        contentDescription = "Segurança do doente",
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                },
-                onClick = { onNavigate("topic/patient_safety") },
-                modifier = Modifier.weight(1f)
-            )
-            ShortcutCard(
-                title = "Medicação\nsegura",
-                subtitle = "Utilização e reconciliação\nda medicação.",
-                iconContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.MedicalInformation,
-                        contentDescription = "Medicação segura",
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                },
-                onClick = { onNavigate("topic/safe_medication") },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ShortcutCard(
-                title = "Cuidados seguros",
-                subtitle = "Infeções, cirurgia e\nprevenção de quedas.",
-                iconContent = {
-                    Icon(
-                        imageVector = Cardiology,
-                        contentDescription = "Cuidados seguros",
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                },
-                onClick = { onNavigate("topic/safe_care") },
-                modifier = Modifier.weight(1f)
-            )
-            ShortcutCard(
-                title = "Cuidados específicos",
-                subtitle = "Crianças hospitalizadas\ne vacinação.",
-                iconContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.Groups,
-                        contentDescription = "Cuidados específicos",
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(26.dp)
-                    )
-                },
-                onClick = { onNavigate("topic/specific_care") },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Section Header: Conteúdos em destaque
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Conteúdos em destaque",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { }
-            ) {
-                Text(
-                    text = "Ver todos",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GreenAccent
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = GreenAccent,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Course Progress Card: Prevenção de quedas
-        CourseProgressCard(
-            title = "Prevenção de quedas",
-            subtitle = "Aprenda a identificar e prevenir\nsituações de risco.",
-            progress = 0.60f,
-            progressText = "60%",
-            onClick = { onNavigate("course/falls_prevention") }
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 

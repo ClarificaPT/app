@@ -18,7 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
 import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.theme.*
@@ -28,10 +29,11 @@ import com.example.clarifica.navigation.Screen
 @Composable
 fun ProceduresScreen(
     innerPadding: PaddingValues = PaddingValues(),
-    viewModel: ProceduresViewModel = viewModel(),
+    viewModel: ProceduresViewModel = hiltViewModel(),
     onNavigate: (String) -> Unit = {}
 ) {
     val categories = listOf("Todos", "Exames de Imagem", "Análises Clínicas", "Consultas")
+    val proceduresResource by viewModel.proceduresState.collectAsState()
 
     Box(
         modifier = Modifier.fillMaxSize().background(BackgroundScreen)
@@ -128,15 +130,39 @@ fun ProceduresScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
-                ) {
-                    items(viewModel.procedures, key = { it.slug }) { procedure ->
-                        ProcedureCard(
-                            procedure = procedure,
-                            onClick = { onNavigate(Screen.CourseDetail.createRoute(procedure.slug)) }
-                        )
+                when (val resource = proceduresResource) {
+                    is Resource.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(150.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = GreenPrimary)
+                        }
+                    }
+                    is Resource.Error -> {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                        ) {
+                            Text(
+                                text = resource.message,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+                    is Resource.Success -> {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 80.dp)
+                        ) {
+                            items(resource.data, key = { it.slug }) { procedure ->
+                                ProcedureCard(
+                                    procedure = procedure,
+                                    onClick = { onNavigate(Screen.CourseDetail.createRoute(procedure.slug)) }
+                                )
+                            }
+                        }
                     }
                 }
             }

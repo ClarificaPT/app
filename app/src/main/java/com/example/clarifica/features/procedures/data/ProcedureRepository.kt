@@ -1,18 +1,16 @@
 package com.example.clarifica.features.procedures.data
 
-import android.content.Context
+import com.example.clarifica.core.result.Resource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
+import javax.inject.Inject
 
-class ProcedureRepository(context: Context) {
-    private val baseUrl = "http://10.0.2.2:3000/api"
+interface ProcedureRepository {
+    suspend fun getProcedures(category: String? = null, tag: String? = null): Resource<List<Procedure>>
+    suspend fun getProcedureBySlug(slug: String): Resource<Procedure?>
+}
+
+class ProcedureRepositoryImpl @Inject constructor() : ProcedureRepository {
 
     private val mockProcedures = listOf(
         Procedure(
@@ -62,120 +60,25 @@ class ProcedureRepository(context: Context) {
         )
     )
 
-    suspend fun getProcedures(category: String? = null, tag: String? = null): List<Procedure> = withContext(Dispatchers.IO) {
+    override suspend fun getProcedures(category: String?, tag: String?): Resource<List<Procedure>> = withContext(Dispatchers.IO) {
         try {
-            var urlString = "$baseUrl/procedures"
-            val params = mutableListOf<String>()
-            if (!category.isNullOrBlank()) params.add("category=${URLEncoder.encode(category, "UTF-8")}")
-            if (!tag.isNullOrBlank()) params.add("tag=${URLEncoder.encode(tag, "UTF-8")}")
-            if (params.isNotEmpty()) {
-                urlString += "?" + params.joinToString("&")
+            val filtered = mockProcedures.filter { proc ->
+                val matchesCategory = category.isNullOrBlank() || proc.category.equals(category, ignoreCase = true)
+                val matchesTag = tag.isNullOrBlank() || proc.tags.contains(tag)
+                matchesCategory && matchesTag
             }
-
-            val connection = URL(urlString).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 400
-            connection.readTimeout = 400
-
-            if (connection.responseCode == 200) {
-                val jsonStr = BufferedReader(InputStreamReader(connection.inputStream)).readText()
-                parseProceduresJson(jsonStr)
-            } else {
-                filterMockProcedures(category, tag)
-            }
+            Resource.Success(filtered)
         } catch (e: Exception) {
-            filterMockProcedures(category, tag)
+            Resource.Error("Erro ao carregar procedimentos.", e)
         }
     }
 
-    suspend fun getProcedureBySlug(slug: String): Procedure? = withContext(Dispatchers.IO) {
+    override suspend fun getProcedureBySlug(slug: String): Resource<Procedure?> = withContext(Dispatchers.IO) {
         try {
-            val connection = URL("$baseUrl/procedures/$slug").openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.connectTimeout = 400
-            connection.readTimeout = 400
-
-            if (connection.responseCode == 200) {
-                val jsonStr = BufferedReader(InputStreamReader(connection.inputStream)).readText()
-                parseSingleProcedureJson(jsonStr)
-            } else {
-                mockProcedures.find { it.slug == slug }
-            }
+            val procedure = mockProcedures.find { it.slug == slug }
+            Resource.Success(procedure)
         } catch (e: Exception) {
-            mockProcedures.find { it.slug == slug }
+            Resource.Error("Erro ao obter procedimento.", e)
         }
-    }
-
-    private fun filterMockProcedures(category: String?, tag: String?): List<Procedure> {
-        return mockProcedures.filter { proc ->
-            val matchesCategory = category.isNullOrBlank() || proc.category.equals(category, ignoreCase = true)
-            val matchesTag = tag.isNullOrBlank() || proc.tags.contains(tag)
-            matchesCategory && matchesTag
-        }
-    }
-
-    private fun parseProceduresJson(jsonStr: String): List<Procedure> {
-        val list = mutableListOf<Procedure>()
-        try {
-            val jsonArray = JSONArray(jsonStr)
-            for (i in 0 until jsonArray.length()) {
-                list.add(jsonObjToProcedure(jsonArray.getJSONObject(i)))
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return if (list.isEmpty()) mockProcedures else list
-    }
-
-    private fun parseSingleProcedureJson(jsonStr: String): Procedure {
-        val obj = JSONObject(jsonStr)
-        return jsonObjToProcedure(obj)
-    }
-
-    private fun jsonObjToProcedure(obj: JSONObject): Procedure {
-        val timelineArr = obj.optJSONArray("preparationTimeline") ?: obj.optJSONArray("timeline")
-        val timeline = mutableListOf<PrepStep>()
-        if (timelineArr != null) {
-            for (i in 0 until timelineArr.length()) {
-                val stepObj = timelineArr.getJSONObject(i)
-                timeline.add(
-                    PrepStep(
-                        phase = stepObj.optString("phase", "Preparação"),
-                        instruction = stepObj.optString("instruction", ""),
-                        details = stepObj.optString("details", "")
-                    )
-                )
-            }
-        }
-
-        val prosArr = obj.optJSONArray("pros")
-        val pros = mutableListOf<String>()
-        if (prosArr != null) {
-            for (i in 0 until prosArr.length()) pros.add(prosArr.optString(i))
-        }
-
-        val risksArr = obj.optJSONArray("risks")
-        val risks = mutableListOf<String>()
-        if (risksArr != null) {
-            for (i in 0 until risksArr.length()) risks.add(risksArr.optString(i))
-        }
-
-        val tagsArr = obj.optJSONArray("tags")
-        val tags = mutableListOf<String>()
-        if (tagsArr != null) {
-            for (i in 0 until tagsArr.length()) tags.add(tagsArr.optString(i))
-        }
-
-        return Procedure(
-            slug = obj.optString("slug", "proc-${System.currentTimeMillis()}"),
-            title = obj.optString("title", "Procedimento Clínico"),
-            category = obj.optString("category", "IMAGING_EXAM"),
-            summary = obj.optString("summary", "Resumo do exame."),
-            description = obj.optString("description", "Descrição detalhada."),
-            preparationTimeline = timeline.ifEmpty { listOf(PrepStep("Dia do Exame", "Seguir indicações médicas", "")) },
-            pros = pros.ifEmpty { listOf("Diagnóstico seguro") },
-            risks = risks.ifEmpty { listOf("Riscos mínimos") },
-            tags = tags.ifEmpty { listOf("exames") }
-        )
     }
 }

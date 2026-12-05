@@ -19,7 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
 import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.theme.*
@@ -28,13 +29,13 @@ import com.example.clarifica.features.achievements.data.Badge
 @Composable
 fun AchievementsScreen(
     innerPadding: PaddingValues = PaddingValues(),
-    viewModel: AchievementsViewModel = viewModel()
+    viewModel: AchievementsViewModel = hiltViewModel()
 ) {
     LaunchedEffect(Unit) {
         viewModel.refresh()
     }
 
-    val unlockedCount = viewModel.badges.count { it.isUnlocked }
+    val badgesResource by viewModel.badgesState.collectAsState()
 
     Box(
         modifier = Modifier.fillMaxSize().background(BackgroundScreen)
@@ -113,6 +114,9 @@ fun AchievementsScreen(
             ) {
                 // XP Summary Card
                 item {
+                    val badgesList = (badgesResource as? Resource.Success)?.data ?: emptyList()
+                    val unlockedCount = badgesList.count { it.isUnlocked }
+
                     Card(
                         shape = RoundedCornerShape(18.dp),
                         colors = CardDefaults.cardColors(containerColor = GreenContainer)
@@ -140,7 +144,7 @@ fun AchievementsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "$unlockedCount de ${viewModel.badges.size} medalhas desbloqueadas",
+                                    text = "$unlockedCount de ${badgesList.size} medalhas desbloqueadas",
                                     fontSize = 13.sp,
                                     color = TextSecondary
                                 )
@@ -174,8 +178,36 @@ fun AchievementsScreen(
                     )
                 }
 
-                items(viewModel.badges, key = { it.id }) { badge ->
-                    BadgeItemCard(badge = badge)
+                when (val resource = badgesResource) {
+                    is Resource.Loading -> {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().height(150.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = GreenPrimary)
+                            }
+                        }
+                    }
+                    is Resource.Error -> {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                            ) {
+                                Text(
+                                    text = resource.message,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+                    }
+                    is Resource.Success -> {
+                        items(resource.data, key = { it.id }) { badge ->
+                            BadgeItemCard(badge = badge)
+                        }
+                    }
                 }
 
                 item {

@@ -1,17 +1,24 @@
 package com.example.clarifica.features.medications.ui
 
-import android.app.Application
 import androidx.compose.runtime.*
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.clarifica.core.result.Resource
 import com.example.clarifica.features.medications.data.Medication
 import com.example.clarifica.features.medications.data.MedicationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class MedicationsViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = MedicationRepository(application)
+@HiltViewModel
+class MedicationsViewModel @Inject constructor(
+    private val repository: MedicationRepository
+) : ViewModel() {
 
-    var selectedTab by mutableStateOf(0) // 0: Catálogo, 1: Minha Medicação
+    var selectedTab by mutableStateOf(0)
         private set
 
     var searchQuery by mutableStateOf("")
@@ -23,13 +30,10 @@ class MedicationsViewModel(application: Application) : AndroidViewModel(applicat
     var medications by mutableStateOf<List<Medication>>(emptyList())
         private set
 
+    private val _medicationsState = MutableStateFlow<Resource<List<Medication>>>(Resource.Loading)
+    val medicationsState: StateFlow<Resource<List<Medication>>> = _medicationsState.asStateFlow()
+
     var savedMedications by mutableStateOf<List<Medication>>(emptyList())
-        private set
-
-    var isLoading by mutableStateOf(false)
-        private set
-
-    var errorMessage by mutableStateOf<String?>(null)
         private set
 
     var selectedMedicationDetail by mutableStateOf<Medication?>(null)
@@ -39,10 +43,12 @@ class MedicationsViewModel(application: Application) : AndroidViewModel(applicat
         private set
 
     private var _isScannerOpen by mutableStateOf(false)
-    val isScannerOpen: Boolean
-        get() = _isScannerOpen
+    val isScannerOpen: Boolean get() = _isScannerOpen
 
     var scanResultSuccessMessage by mutableStateOf<String?>(null)
+        private set
+
+    var errorMessage by mutableStateOf<String?>(null)
         private set
 
     init {
@@ -66,15 +72,12 @@ class MedicationsViewModel(application: Application) : AndroidViewModel(applicat
 
     fun loadCatalog() {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
-            try {
-                medications = repository.getMedications(search = searchQuery, tag = selectedTag)
-            } catch (e: Exception) {
-                errorMessage = "Erro ao carregar medicamentos. A verificar ligação..."
-            } finally {
-                isLoading = false
+            _medicationsState.value = Resource.Loading
+            val result = repository.getMedications(search = searchQuery, tag = selectedTag)
+            if (result is Resource.Success) {
+                medications = result.data
             }
+            _medicationsState.value = result
         }
     }
 
@@ -84,22 +87,15 @@ class MedicationsViewModel(application: Application) : AndroidViewModel(applicat
 
     fun scanBarcode(barcode: String) {
         viewModelScope.launch {
-            isLoading = true
             errorMessage = null
-            try {
-                val med = repository.getMedicationByBarcode(barcode.trim())
-                if (med != null) {
-                    configuringMedication = med
-                    scanResultSuccessMessage = "Medicamento '${med.name}' encontrado! Configure o plano de toma."
-                } else {
-                    errorMessage = "Nenhum medicamento encontrado para o código de barras: $barcode"
-                }
-            } catch (e: Exception) {
-                errorMessage = "Erro ao procurar código de barras."
-            } finally {
-                isLoading = false
-                setScannerOpen(false)
+            val result = repository.getMedicationByBarcode(barcode.trim())
+            if (result is Resource.Success && result.data != null) {
+                configuringMedication = result.data
+                scanResultSuccessMessage = "Medicamento '${result.data.name}' encontrado! Configure o plano de toma."
+            } else {
+                errorMessage = "Nenhum medicamento encontrado para o código de barras: $barcode"
             }
+            setScannerOpen(false)
         }
     }
 
@@ -129,7 +125,7 @@ class MedicationsViewModel(application: Application) : AndroidViewModel(applicat
         repository.updateLastTaken(slug, now)
         refreshSavedMedications()
         selectedMedicationDetail = savedMedications.find { it.slug == slug } ?: selectedMedicationDetail?.copy(lastTakenTimestamp = now)
-        scanResultSuccessMessage = "Toma registada com sucesso! Bom trabalho."
+        scanResultSuccessMessage = "Toma registada com sucesso!"
     }
 
     fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String) {

@@ -15,6 +15,7 @@ import com.example.clarifica.core.ui.data.security.PinManager
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.home.ui.HomeScreen
@@ -96,16 +97,16 @@ fun AppNavHost(
             )
         }
         composable(Screen.Learn.route) {
-            val learnViewModel: LearnViewModel = viewModel()
+            val learnViewModel: LearnViewModel = hiltViewModel()
             LearnScreen(
                 innerPadding = innerPadding,
-                //viewModel = learnViewModel,
+                viewModel = learnViewModel,
                 onNavigate = { route -> navController.navigate(route) }
             )
         }
         composable(Screen.TopicDetail.route) { backStackEntry ->
             val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
-            val learnViewModel: LearnViewModel = viewModel()
+            val learnViewModel: LearnViewModel = hiltViewModel()
             TopicDetailScreen(
                 topicSlug = topicSlug,
                 viewModel = learnViewModel,
@@ -116,7 +117,7 @@ fun AppNavHost(
         composable(Screen.ArticleDetail.route) { backStackEntry ->
             val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
             val subtopicSlug = backStackEntry.arguments?.getString("subtopicSlug") ?: ""
-            val learnViewModel: LearnViewModel = viewModel()
+            val learnViewModel: LearnViewModel = hiltViewModel()
             ArticleDetailScreen(
                 topicSlug = topicSlug,
                 subtopicSlug = subtopicSlug,
@@ -135,7 +136,7 @@ fun AppNavHost(
         }
         composable(Screen.MedicationDetail.route) { backStackEntry ->
             val slug = backStackEntry.arguments?.getString("medicationSlug") ?: ""
-            val viewModel: MedicationsViewModel = viewModel()
+            val viewModel: MedicationsViewModel = hiltViewModel()
             MedicationDetailScreen(
                 medicationSlug = slug,
                 viewModel = viewModel,
@@ -143,7 +144,7 @@ fun AppNavHost(
             )
         }
         composable(Screen.Procedures.route) {
-            val proceduresViewModel: ProceduresViewModel = viewModel()
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel()
             ProceduresScreen(
                 innerPadding = innerPadding,
                 viewModel = proceduresViewModel,
@@ -152,7 +153,7 @@ fun AppNavHost(
         }
         composable(Screen.ProcedureDetail.route) { backStackEntry ->
             val slug = backStackEntry.arguments?.getString("procedureSlug") ?: ""
-            val proceduresViewModel: ProceduresViewModel = viewModel()
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel()
             ProcedureDetailScreen(
                 procedureSlug = slug,
                 viewModel = proceduresViewModel,
@@ -160,7 +161,7 @@ fun AppNavHost(
             )
         }
         composable(Screen.Achievements.route) {
-            val achievementsViewModel: AchievementsViewModel = viewModel()
+            val achievementsViewModel: AchievementsViewModel = hiltViewModel()
             AchievementsScreen(
                 innerPadding = innerPadding,
                 viewModel = achievementsViewModel

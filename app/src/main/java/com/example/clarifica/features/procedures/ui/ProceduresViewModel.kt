@@ -1,26 +1,30 @@
 package com.example.clarifica.features.procedures.ui
 
-import android.app.Application
 import androidx.compose.runtime.*
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.clarifica.core.result.Resource
 import com.example.clarifica.features.procedures.data.Procedure
 import com.example.clarifica.features.procedures.data.ProcedureRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ProceduresViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = ProcedureRepository(application)
+@HiltViewModel
+class ProceduresViewModel @Inject constructor(
+    private val repository: ProcedureRepository
+) : ViewModel() {
 
     var procedures by mutableStateOf<List<Procedure>>(emptyList())
         private set
 
+    private val _proceduresState = MutableStateFlow<Resource<List<Procedure>>>(Resource.Loading)
+    val proceduresState: StateFlow<Resource<List<Procedure>>> = _proceduresState.asStateFlow()
+
     var selectedCategory by mutableStateOf<String?>(null)
-        private set
-
-    var isLoading by mutableStateOf(false)
-        private set
-
-    var errorMessage by mutableStateOf<String?>(null)
         private set
 
     init {
@@ -34,15 +38,12 @@ class ProceduresViewModel(application: Application) : AndroidViewModel(applicati
 
     fun loadProcedures() {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
-            try {
-                procedures = repository.getProcedures(category = selectedCategory)
-            } catch (e: Exception) {
-                errorMessage = "Erro ao carregar exames e procedimentos."
-            } finally {
-                isLoading = false
+            _proceduresState.value = Resource.Loading
+            val result = repository.getProcedures(category = selectedCategory)
+            if (result is Resource.Success) {
+                procedures = result.data
             }
+            _proceduresState.value = result
         }
     }
 }
