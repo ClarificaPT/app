@@ -20,10 +20,12 @@ import androidx.fragment.app.FragmentActivity
 import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
 import com.example.clarifica.core.ui.data.security.BiometricHelper
 import com.example.clarifica.core.ui.data.security.PinManager
+import com.example.clarifica.core.ui.data.security.PinVerificationResult
 import com.example.clarifica.core.ui.theme.GreenAccent
 import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
 
 import android.util.Log
@@ -58,7 +60,6 @@ fun UnlockScreen(
                 },
                 onError = { err ->
                     Log.e("UnlockScreen", "showBiometricPrompt: onError() -> $err")
-                    // Fallback to PIN if error/cancelled
                 }
             )
         }
@@ -67,13 +68,27 @@ fun UnlockScreen(
     // Verify PIN when 6 digits are entered
     LaunchedEffect(enteredPin) {
         if (enteredPin.length == 6) {
-            val savedPin = pinManager.getPin()
-            if (enteredPin == savedPin) {
-                onUnlockSuccess()
-            } else {
-                pinErrorMessage = "PIN incorreto. Tente novamente."
-                delay(500.milliseconds)
-                enteredPin = ""
+            val uid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+            val result = pinManager.verifyPin(uid, enteredPin)
+            when (result) {
+                is PinVerificationResult.Success -> {
+                    onUnlockSuccess()
+                }
+                is PinVerificationResult.InvalidPin -> {
+                    pinErrorMessage = "PIN incorreto. Restam ${result.remainingAttempts} tentativas."
+                    delay(500.milliseconds)
+                    enteredPin = ""
+                }
+                is PinVerificationResult.LockedOut -> {
+                    pinErrorMessage = "Demasiadas tentativas. Aguarde ${result.remainingSeconds}s."
+                    delay(1000.milliseconds)
+                    enteredPin = ""
+                }
+                is PinVerificationResult.NoPinFound -> {
+                    pinErrorMessage = "Nenhum PIN configurado."
+                    delay(500.milliseconds)
+                    enteredPin = ""
+                }
             }
         }
     }
