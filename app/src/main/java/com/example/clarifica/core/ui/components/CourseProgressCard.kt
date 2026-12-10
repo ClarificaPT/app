@@ -80,7 +80,7 @@ fun CourseProgressCard(
 
                     Icon(
                         imageVector = Icons.Outlined.ChevronRight,
-                        contentDescription = null,
+                        contentDescription = "Ver detalhes do progresso",
                         tint = TextPrimary,
                         modifier = Modifier.size(20.dp)
                     )

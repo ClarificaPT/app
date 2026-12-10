@@ -68,7 +68,7 @@ fun ShortcutCard(
                 // Chevron Right
                 Icon(
                     imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
+                    contentDescription = "Abrir atalho",
                     tint = TextPrimary,
                     modifier = Modifier.size(20.dp)
                 )
