@@ -46,7 +46,7 @@ fun UnlockScreen(
     
     var enteredPin by remember { mutableStateOf("") }
     var pinErrorMessage by remember { mutableStateOf<String?>(null) }
-    var hasPromptedBiometrics by remember { mutableStateOf(false) }
+    var biometricErrorMessage by remember { mutableStateOf<String?>(null) }
 
     // Trigger biometrics automatically if enabled
     LaunchedEffect(useBiometrics, hasPromptedBiometrics) {
@@ -62,6 +62,7 @@ fun UnlockScreen(
                 },
                 onError = { err ->
                     Log.e("UnlockScreen", "showBiometricPrompt: onError() -> $err")
+                    biometricErrorMessage = "Biometria cancelada ou falhou. Introduza o PIN."
                 }
             )
         }
@@ -156,6 +157,16 @@ fun UnlockScreen(
                 text = pinErrorMessage!!,
                 color = Color.Red,
                 fontSize = 14.sp
+            )
+        }
+
+        if (biometricErrorMessage != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = biometricErrorMessage!!,
+                color = TextSecondary,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center
             )
         }
 
