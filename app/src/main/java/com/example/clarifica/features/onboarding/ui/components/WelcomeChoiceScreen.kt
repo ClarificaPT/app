@@ -1,0 +1,186 @@
+package com.example.clarifica.features.onboarding.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.clarifica.R
+import com.example.clarifica.core.ui.theme.*
+
+@Composable
+fun WelcomeChoiceScreen(
+    onExistingAccountClick: () -> Unit,
+    onCreateAccountClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // 1. Top Section: Header Tag + Title + Subtitle
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = GreenContainer.copy(alpha = 0.5f),
+                border = BorderStroke(1.dp, GreenPrimary.copy(alpha = 0.15f))
+            ) {
+                Text(
+                    text = "ULS BARCELOS / ESPOSENDE",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GreenPrimary,
+                    letterSpacing = 1.sp
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = "A sua saúde,\ncom toda a clareza.",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                textAlign = TextAlign.Center,
+                lineHeight = 34.sp
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Uma aplicação para aprender,\nprevenir e cuidar melhor de si.",
+                fontSize = 15.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 2. Center Section: Onboarding Illustration with Oval Background
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize(0.85f)) {
+                drawOval(color = GreenContainer.copy(alpha = 0.75f))
+            }
+            Image(
+                painter = painterResource(id = R.drawable.onboarding_elderly),
+                contentDescription = null,
+                modifier = Modifier.fillMaxHeight(0.92f),
+                contentScale = ContentScale.Fit
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // 3. Bottom Section: Side-by-Side Action Buttons ("Entrar" e "Criar Conta")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // "Entrar" Button (Secondary Outlined)
+            OutlinedButton(
+                onClick = onExistingAccountClick,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(54.dp),
+                shape = RoundedCornerShape(28.dp),
+                border = BorderStroke(1.5.dp, GreenPrimary.copy(alpha = 0.35f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.White,
+                    contentColor = GreenPrimary
+                ),
+                contentPadding = PaddingValues(horizontal = 12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Login,
+                    contentDescription = null,
+                    tint = GreenPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Entrar",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GreenPrimary
+                )
+            }
+
+            // "Criar Conta" Button (Primary Filled)
+            Button(
+                onClick = onCreateAccountClick,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(54.dp)
+                    .shadow(
+                        elevation = 6.dp,
+                        shape = RoundedCornerShape(28.dp),
+                        spotColor = GreenPrimary.copy(alpha = 0.35f)
+                    ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = GreenPrimary,
+                    contentColor = Color.White
+                ),
+                shape = RoundedCornerShape(28.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PersonAdd,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Criar Conta",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun WelcomeChoiceScreenPreview() {
+    ClarificaTheme {
+        WelcomeChoiceScreen(
+            onExistingAccountClick = {},
+            onCreateAccountClick = {}
+        )
+    }
+}
