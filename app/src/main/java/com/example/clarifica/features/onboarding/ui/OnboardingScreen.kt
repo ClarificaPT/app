@@ -9,26 +9,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
@@ -38,6 +30,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.R
 import com.example.clarifica.core.ui.theme.*
+import com.example.clarifica.features.onboarding.ui.components.GoogleSignUpStepContent
+import com.example.clarifica.features.onboarding.ui.components.IntroStepContent
+import com.example.clarifica.features.onboarding.ui.components.WelcomeChoiceScreen
 import com.example.clarifica.features.onboarding.ui.steps.AgeStepContent
 import com.example.clarifica.features.onboarding.ui.steps.GenderStepContent
 import com.example.clarifica.features.onboarding.ui.viewmodel.OnboardingViewModel
@@ -158,7 +153,9 @@ fun OnboardingScreen(
                                 flowMode = null
                             }
                         },
-                        modifier = Modifier.size(24.dp).padding(end = 8.dp)
+                        modifier = Modifier
+                            .size(24.dp)
+                            .padding(end = 8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -298,7 +295,9 @@ fun OnboardingScreen(
                     }
                     currentStep++
                 },
-                modifier = Modifier.fillMaxWidth().height(54.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = isNextEnabled
@@ -312,116 +311,5 @@ fun OnboardingScreen(
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-    }
-}
-
-@Composable
-fun WelcomeChoiceScreen(
-    onExistingAccountClick: () -> Unit,
-    onCreateAccountClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Bem-vindo à Clarifica",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Como deseja prosseguir?",
-            fontSize = 16.sp,
-            color = TextSecondary,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        Button(
-            onClick = onExistingAccountClick,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
-            shape = RoundedCornerShape(28.dp)
-        ) {
-            Icon(imageVector = Icons.AutoMirrored.Filled.Login, contentDescription = null, tint = Color.White)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Já tenho conta", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedButton(
-            onClick = onCreateAccountClick,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
-        ) {
-            Icon(imageVector = Icons.Filled.PersonAdd, contentDescription = null, tint = GreenPrimary)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Quero criar conta", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
-        }
-    }
-}
-
-@Composable
-fun GoogleSignUpStepContent(
-    isAuthenticating: Boolean,
-    errorMessage: String?,
-    onGoogleClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(72.dp))
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(text = "Criar Conta na Clarifica", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center)
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(text = "Autentique-se com o Google para registar o seu perfil.", fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center)
-        Spacer(modifier = Modifier.height(32.dp))
-
-        if (isAuthenticating) {
-            CircularProgressIndicator(color = GreenPrimary)
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(text = "A criar conta...", fontSize = 14.sp, color = TextSecondary)
-        } else {
-            Button(
-                onClick = onGoogleClick,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
-                shape = RoundedCornerShape(28.dp)
-            ) {
-                Text(text = "Continuar com o Google", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
-            if (!errorMessage.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(text = errorMessage, color = Color.Red, fontSize = 13.sp, textAlign = TextAlign.Center)
-            }
-        }
-    }
-}
-
-@Composable
-fun IntroStepContent(page: OnboardingPage) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(text = page.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center, lineHeight = 34.sp)
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = page.subtitle, fontSize = 16.sp, fontWeight = FontWeight.Normal, color = TextSecondary, textAlign = TextAlign.Center, lineHeight = 22.sp)
-        Spacer(modifier = Modifier.height(16.dp))
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Canvas(modifier = Modifier.fillMaxSize(0.85f)) {
-                drawOval(color = GreenContainer.copy(alpha = 0.75f))
-            }
-            Image(painter = painterResource(id = page.imageResId), contentDescription = null, modifier = Modifier.fillMaxHeight(0.92f), contentScale = ContentScale.Fit)
-        }
     }
 }

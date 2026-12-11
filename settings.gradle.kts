@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Clarifica"
+rootProject.name = "clarifica"
 include(":app")
