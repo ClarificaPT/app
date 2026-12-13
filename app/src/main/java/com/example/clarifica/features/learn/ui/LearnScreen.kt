@@ -15,7 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,7 +56,8 @@ fun LearnScreen(
             is Resource.Error -> {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = resource.message,
@@ -70,10 +71,15 @@ fun LearnScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .height(48.dp)
                         .clickable { },
-                    shape = RoundedCornerShape(25.dp),
-                    color = Color(0xFFF0F4F2)
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = SolidColor(MaterialTheme.colorScheme.outline)
+                    )
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -100,9 +106,9 @@ fun LearnScreen(
                 // Section: Explorar por tema
                 Text(
                     text = "Explorar por tema",
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -110,7 +116,7 @@ fun LearnScreen(
                 // 2x2 Grid of Topic Cards
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ShortcutCard(
                         title = "Segurança\ndo doente",
@@ -120,7 +126,7 @@ fun LearnScreen(
                                 imageVector = Icons.Outlined.HealthAndSafety,
                                 contentDescription = "Segurança do doente",
                                 tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         },
                         onClick = { onNavigate("topic/patient_safety") },
@@ -134,7 +140,7 @@ fun LearnScreen(
                                 imageVector = Icons.Outlined.MedicalInformation,
                                 contentDescription = "Medicação segura",
                                 tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         },
                         onClick = { onNavigate("topic/safe_medication") },
@@ -146,7 +152,7 @@ fun LearnScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ShortcutCard(
                         title = "Cuidados seguros",
@@ -156,7 +162,7 @@ fun LearnScreen(
                                 imageVector = Cardiology,
                                 contentDescription = "Cuidados seguros",
                                 tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         },
                         onClick = { onNavigate("topic/safe_care") },
@@ -170,7 +176,7 @@ fun LearnScreen(
                                 imageVector = Icons.Outlined.Groups,
                                 contentDescription = "Cuidados específicos",
                                 tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         },
                         onClick = { onNavigate("topic/specific_care") },
@@ -188,9 +194,9 @@ fun LearnScreen(
                 ) {
                     Text(
                         text = "Conteúdos em destaque",
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Row(
@@ -201,13 +207,13 @@ fun LearnScreen(
                             text = "Ver todos",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = GreenAccent
+                            color = GreenPrimary
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Icon(
                             imageVector = Icons.Outlined.ChevronRight,
                             contentDescription = null,
-                            tint = GreenAccent,
+                            tint = GreenPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }

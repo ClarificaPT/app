@@ -11,14 +11,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,30 +36,26 @@ fun CourseProgressCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .shadow(
-                elevation = 2.dp,
-                shape = RoundedCornerShape(18.dp),
-                spotColor = Color(0x1F243040)
-            ),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = CardDefaults.outlinedCardBorder().copy(
-            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+            brush = SolidColor(MaterialTheme.colorScheme.outline)
         )
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left Illustration Container
             Box(
                 modifier = Modifier
-                    .size(76.dp)
-                    .background(GreenContainer, RoundedCornerShape(14.dp)),
+                    .size(72.dp)
+                    .background(GreenContainer.copy(alpha = 0.8f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                ShieldLeafIcon(modifier = Modifier.size(46.dp))
+                ShieldLeafIcon(modifier = Modifier.size(42.dp))
             }
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -75,13 +70,13 @@ fun CourseProgressCard(
                         text = title,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Icon(
                         imageVector = Icons.Outlined.ChevronRight,
                         contentDescription = null,
-                        tint = TextPrimary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -106,10 +101,10 @@ fun CourseProgressCard(
                         progress = { progress },
                         modifier = Modifier
                             .weight(1f)
-                            .height(7.dp)
+                            .height(6.dp)
                             .clip(CircleShape),
                         color = GreenAccent,
-                        trackColor = Color(0xFFE6E8EB)
+                        trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
 
                     Spacer(modifier = Modifier.width(10.dp))

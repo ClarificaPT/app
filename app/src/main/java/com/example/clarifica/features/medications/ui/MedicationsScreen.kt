@@ -1,7 +1,6 @@
 package com.example.clarifica.features.medications.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,8 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,7 +47,9 @@ fun MedicationsScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         PageHeader(
             title = "Medicamentos",
@@ -64,7 +65,7 @@ fun MedicationsScreen(
                     onClick = { viewModel.setScannerOpen(true) },
                     containerColor = GreenPrimary,
                     contentColor = Color.White,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(16.dp),
                     elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                     icon = {
                         Icon(
@@ -92,21 +93,28 @@ fun MedicationsScreen(
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                    color = BackgroundScreen
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 20.dp)
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
                     ) {
                         // Search Bar
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(50.dp),
-                            shape = RoundedCornerShape(25.dp),
-                            color = Color(0xFFF0F4F2)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
+                            border = CardDefaults.outlinedCardBorder().copy(
+                                brush = SolidColor(MaterialTheme.colorScheme.outline)
+                            )
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +130,7 @@ fun MedicationsScreen(
                                 TextField(
                                     value = viewModel.searchQuery,
                                     onValueChange = { viewModel.updateSearchQuery(it) },
-                                    placeholder = { Text("Pesquisar medicamento ou substância...", fontSize = 14.sp, color = TextSecondary) },
+                                    placeholder = { Text("Pesquisar medicamento...", fontSize = 14.sp, color = TextSecondary) },
                                     colors = TextFieldDefaults.colors(
                                         focusedContainerColor = Color.Transparent,
                                         unfocusedContainerColor = Color.Transparent,
@@ -134,17 +142,17 @@ fun MedicationsScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(20.dp))
 
                         // Section Title
                         Text(
                             text = if (viewModel.searchQuery.isBlank()) "Minha Medicação & Guia" else "Resultados da Pesquisa",
-                            fontSize = 19.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         val medsList = viewModel.medications
 
@@ -209,10 +217,11 @@ fun MedicationCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = CardDefaults.outlinedCardBorder().copy(
-            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+            brush = SolidColor(MaterialTheme.colorScheme.outline)
         )
     ) {
         Row(
@@ -226,15 +235,15 @@ fun MedicationCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = medication.name,
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     medication.tags.firstOrNull()?.let { tag ->
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = GreenContainer
+                            shape = RoundedCornerShape(6.dp),
+                            color = GreenContainer.copy(alpha = 0.7f)
                         ) {
                             Text(
                                 text = tag,

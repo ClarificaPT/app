@@ -15,8 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,7 +39,9 @@ fun MoreScreen(
     var pinMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         PageHeader(
             title = "Mais",
@@ -55,133 +57,174 @@ fun MoreScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                color = BackgroundScreen
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.background,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                        .padding(horizontal = 16.dp, vertical = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     // Section 1: Appearance & Accessibility
-                    SettingsSectionHeader(title = "Aparência & Acessibilidade")
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = CardDefaults.outlinedCardBorder().copy(
-                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
-                        )
-                    ) {
-                        Column {
-                            SettingsSwitchItem(
-                                icon = Icons.Filled.DarkMode,
-                                title = "Modo Escuro",
-                                subtitle = "Tema escuro para poupar bateria e conforto visual",
-                                checked = viewModel.isDarkTheme,
-                                onCheckedChange = { viewModel.toggleDarkTheme(it) }
+                    Column {
+                        SettingsSectionHeader(title = "APARÊNCIA & ACESSIBILIDADE")
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = CardDefaults.outlinedCardBorder().copy(
+                                brush = SolidColor(MaterialTheme.colorScheme.outline)
                             )
-                            HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
-                            SettingsSwitchItem(
-                                icon = Icons.Filled.Visibility,
-                                title = "Modo Daltónico",
-                                subtitle = "Contraste otimizado e paleta acessível",
-                                checked = viewModel.isColorBlindMode,
-                                onCheckedChange = { viewModel.toggleColorBlindMode(it) }
-                            )
-                            HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
-                            SettingsClickableItem(
-                                icon = Icons.Filled.FormatSize,
-                                title = "Tamanho do Conteúdo",
-                                subtitle = when (viewModel.fontScale) {
-                                    1.15f -> "Grande (115%)"
-                                    1.3f -> "Muito Grande (130%)"
-                                    else -> "Normal (100%)"
-                                },
-                                onClick = { showFontDialog = true }
-                            )
+                        ) {
+                            Column {
+                                SettingsSwitchItem(
+                                    icon = Icons.Filled.DarkMode,
+                                    title = "Modo Escuro",
+                                    subtitle = "Tema escuro para poupar bateria e conforto visual",
+                                    checked = viewModel.isDarkTheme,
+                                    onCheckedChange = { viewModel.toggleDarkTheme(it) }
+                                )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    thickness = 0.5.dp,
+                                    modifier = Modifier.padding(start = 60.dp)
+                                )
+                                SettingsSwitchItem(
+                                    icon = Icons.Filled.Visibility,
+                                    title = "Modo Daltónico",
+                                    subtitle = "Contraste otimizado e paleta acessível",
+                                    checked = viewModel.isColorBlindMode,
+                                    onCheckedChange = { viewModel.toggleColorBlindMode(it) }
+                                )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    thickness = 0.5.dp,
+                                    modifier = Modifier.padding(start = 60.dp)
+                                )
+                                SettingsClickableItem(
+                                    icon = Icons.Filled.FormatSize,
+                                    title = "Tamanho do Conteúdo",
+                                    subtitle = when (viewModel.fontScale) {
+                                        1.15f -> "Grande (115%)"
+                                        1.3f -> "Muito Grande (130%)"
+                                        else -> "Normal (100%)"
+                                    },
+                                    onClick = { showFontDialog = true }
+                                )
+                            }
                         }
                     }
 
                     // Section 2: Security & Emergency
-                    SettingsSectionHeader(title = "Segurança & Emergência")
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = CardDefaults.outlinedCardBorder().copy(
-                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
-                        )
-                    ) {
-                        Column {
-                            SettingsClickableItem(
-                                icon = Icons.Filled.LockReset,
-                                title = "Alterar Código PIN",
-                                subtitle = "Atualize o seu código de acesso de 6 dígitos",
-                                onClick = {
-                                    pinMessage = null
-                                    showPinDialog = true
-                                }
+                    Column {
+                        SettingsSectionHeader(title = "SEGURANÇA & EMERGÊNCIA")
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = CardDefaults.outlinedCardBorder().copy(
+                                brush = SolidColor(MaterialTheme.colorScheme.outline)
                             )
-                            HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
-                            SettingsClickableItem(
-                                icon = Icons.Filled.LocalHospital,
-                                title = "Contacto de Emergência (ICE)",
-                                subtitle = viewModel.emergencyContact,
-                                onClick = { showEmergencyDialog = true }
-                            )
+                        ) {
+                            Column {
+                                SettingsClickableItem(
+                                    icon = Icons.Filled.LockReset,
+                                    title = "Alterar Código PIN",
+                                    subtitle = "Atualize o seu código de acesso de 6 dígitos",
+                                    onClick = {
+                                        pinMessage = null
+                                        showPinDialog = true
+                                    }
+                                )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    thickness = 0.5.dp,
+                                    modifier = Modifier.padding(start = 60.dp)
+                                )
+                                SettingsClickableItem(
+                                    icon = Icons.Filled.LocalHospital,
+                                    title = "Contacto de Emergência (ICE)",
+                                    subtitle = viewModel.emergencyContact,
+                                    onClick = { showEmergencyDialog = true }
+                                )
+                            }
                         }
                     }
 
                     // Section 3: About & Clinical Validation
-                    SettingsSectionHeader(title = "Sobre & Credenciação")
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = CardDefaults.outlinedCardBorder().copy(
-                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
-                        )
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(imageVector = Icons.Filled.Verified, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(text = "Clarifica - Centro de Saúde Digital", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                    Text(text = "Versão 1.0.0 • Validação ULS & SNS", fontSize = 13.sp, color = TextSecondary)
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = "Plataforma oficial de apoio ao cidadão, telemedicina preventiva e gestão farmacológica segura.",
-                                fontSize = 13.sp,
-                                color = TextSecondary
+                    Column {
+                        SettingsSectionHeader(title = "SOBRE & CREDENCIAÇÃO")
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = CardDefaults.outlinedCardBorder().copy(
+                                brush = SolidColor(MaterialTheme.colorScheme.outline)
                             )
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Verified,
+                                        contentDescription = null,
+                                        tint = GreenPrimary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = "Clarifica - Centro de Saúde Digital",
+                                            fontSize = 15.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = "Versão 1.0.0 • Validação ULS & SNS",
+                                            fontSize = 13.sp,
+                                            color = TextSecondary
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Plataforma oficial de apoio ao cidadão, telemedicina preventiva e gestão farmacológica segura.",
+                                    fontSize = 13.sp,
+                                    color = TextSecondary,
+                                    lineHeight = 18.sp
+                                )
+                            }
                         }
                     }
 
                     // Section 4: Account / Sign Out
-                    SettingsSectionHeader(title = "Conta")
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = CardDefaults.outlinedCardBorder().copy(
-                            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
-                        )
-                    ) {
-                        SettingsClickableItem(
-                            icon = Icons.AutoMirrored.Filled.Logout,
-                            title = "Terminar Sessão",
-                            subtitle = "Terminar a sessão atual na aplicação",
-                            onClick = {
-                                viewModel.signOut {
-                                    onSignOut()
+                    Column {
+                        SettingsSectionHeader(title = "CONTA")
+                        Card(
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            border = CardDefaults.outlinedCardBorder().copy(
+                                brush = SolidColor(MaterialTheme.colorScheme.outline)
+                            )
+                        ) {
+                            SettingsClickableItem(
+                                icon = Icons.AutoMirrored.Filled.Logout,
+                                title = "Terminar Sessão",
+                                subtitle = "Terminar a sessão atual na aplicação",
+                                onClick = {
+                                    viewModel.signOut {
+                                        onSignOut()
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
             }
         }
@@ -191,7 +234,7 @@ fun MoreScreen(
     if (showFontDialog) {
         AlertDialog(
             onDismissRequest = { showFontDialog = false },
-            title = { Text("Tamanho da Letra (Acessibilidade)") },
+            title = { Text("Tamanho da Letra") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Escolha a dimensão ideal para leitura confortável:")
@@ -199,30 +242,33 @@ fun MoreScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        ElevatedButton(
+                        OutlinedButton(
                             onClick = {
                                 viewModel.updateFontScale(1.0f)
                                 showFontDialog = false
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("100%")
                         }
-                        ElevatedButton(
+                        OutlinedButton(
                             onClick = {
                                 viewModel.updateFontScale(1.15f)
                                 showFontDialog = false
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("115%")
                         }
-                        ElevatedButton(
+                        OutlinedButton(
                             onClick = {
                                 viewModel.updateFontScale(1.3f)
                                 showFontDialog = false
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             Text("130%")
                         }
@@ -250,6 +296,7 @@ fun MoreScreen(
                         onValueChange = { tempContact = it },
                         label = { Text("Nome / Telefone") },
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -260,6 +307,7 @@ fun MoreScreen(
                         viewModel.updateEmergencyContact(tempContact)
                         showEmergencyDialog = false
                     },
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
                 ) {
                     Text("Guardar")
@@ -289,6 +337,7 @@ fun MoreScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -298,6 +347,7 @@ fun MoreScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
                     pinMessage?.let {
@@ -310,6 +360,7 @@ fun MoreScreen(
                     onClick = {
                         showPinDialog = false
                     },
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
                 ) {
                     Text("Atualizar PIN")
@@ -326,10 +377,11 @@ fun MoreScreen(
 fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
-        fontSize = 17.sp,
-        fontWeight = FontWeight.Bold,
-        color = TextPrimary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+        fontSize = 12.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = TextSecondary,
+        letterSpacing = 0.5.sp,
+        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp)
     )
 }
 
@@ -344,7 +396,7 @@ fun SettingsSwitchItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -354,7 +406,7 @@ fun SettingsSwitchItem(
         ) {
             Surface(
                 shape = CircleShape,
-                color = GreenContainer,
+                color = GreenContainer.copy(alpha = 0.6f),
                 modifier = Modifier.size(36.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -363,7 +415,12 @@ fun SettingsSwitchItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
             }
         }
@@ -389,7 +446,7 @@ fun SettingsClickableItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -399,7 +456,7 @@ fun SettingsClickableItem(
         ) {
             Surface(
                 shape = CircleShape,
-                color = GreenContainer,
+                color = GreenContainer.copy(alpha = 0.6f),
                 modifier = Modifier.size(36.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -408,10 +465,20 @@ fun SettingsClickableItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
             }
         }
-        Icon(imageVector = Icons.Filled.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+        Icon(
+            imageVector = Icons.Filled.ChevronRight,
+            contentDescription = null,
+            tint = TextSecondary,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -13,8 +12,6 @@ import com.example.clarifica.core.ui.components.BottomNavigationBar
 import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
-
-
 
 @Composable
 fun AppLayout(
@@ -62,7 +59,7 @@ fun AppLayout(
                     )
                 }
             },
-            containerColor = Color(0xFFF6F8F9),
+            containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0, 0, 0, 0)
         ) { innerPadding ->
             Box(

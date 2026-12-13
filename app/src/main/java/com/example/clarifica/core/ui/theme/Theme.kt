@@ -10,13 +10,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = GreenContainer,
+    primary = GreenPrimary,
+    onPrimary = Color.White,
+    primaryContainer = GreenAccent,
     secondary = GreenAccent,
-    tertiary = GreenPrimary,
-    outline = BorderCard,
-    outlineVariant = BorderCard,
-    surfaceVariant = BackgroundScreen,
-    onSecondaryContainer = GreenPrimary
+    background = DarkBackgroundScreen,
+    surface = DarkCardBackground,
+    surfaceVariant = DarkCardSecondary,
+    onBackground = DarkTextPrimary,
+    onSurface = DarkTextPrimary,
+    outline = DarkBorderCard,
+    outlineVariant = DarkBorderCard,
+    onSecondaryContainer = GreenContainer
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -25,12 +30,12 @@ private val LightColorScheme = lightColorScheme(
     primaryContainer = GreenContainer,
     secondary = GreenAccent,
     background = BackgroundScreen,
-    surface = Color.White,
+    surface = CardBackground,
+    surfaceVariant = BackgroundScreen,
     onBackground = TextPrimary,
     onSurface = TextPrimary,
     outline = BorderCard,
-    outlineVariant = BorderCard,
-    surfaceVariant = BackgroundScreen,
+    outlineVariant = DividerColor,
     onSecondaryContainer = GreenPrimary
 )
 

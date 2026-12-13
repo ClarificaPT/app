@@ -14,8 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,7 +38,9 @@ fun AchievementsScreen(
     val badgesResource by viewModel.badgesState.collectAsState()
 
     Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopBackgroundHeader(
             modifier = Modifier
@@ -55,7 +57,7 @@ fun AchievementsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -88,7 +90,7 @@ fun AchievementsScreen(
 
                 Text(
                     text = "Conquistas",
-                    fontSize = 35.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
@@ -107,9 +109,9 @@ fun AchievementsScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp))
-                    .background(BackgroundScreen),
-                contentPadding = PaddingValues(20.dp),
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(MaterialTheme.colorScheme.background),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // XP Summary Card
@@ -118,8 +120,9 @@ fun AchievementsScreen(
                     val unlockedCount = badgesList.count { it.isUnlocked }
 
                     Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = GreenContainer)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = GreenContainer.copy(alpha = 0.85f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                     ) {
                         Row(
                             modifier = Modifier
@@ -153,14 +156,14 @@ fun AchievementsScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = GreenPrimary,
-                                modifier = Modifier.size(60.dp)
+                                modifier = Modifier.size(56.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Filled.WorkspacePremium,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(30.dp)
                                     )
                                 }
                             }
@@ -171,9 +174,9 @@ fun AchievementsScreen(
                 item {
                     Text(
                         text = "Medalhas Disponíveis",
-                        fontSize = 19.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
                 }
@@ -182,7 +185,9 @@ fun AchievementsScreen(
                     is Resource.Loading -> {
                         item {
                             Box(
-                                modifier = Modifier.fillMaxWidth().height(150.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(150.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 CircularProgressIndicator(color = GreenPrimary)
@@ -193,7 +198,8 @@ fun AchievementsScreen(
                         item {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                                shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text(
                                     text = resource.message,
@@ -221,17 +227,13 @@ fun AchievementsScreen(
 @Composable
 fun BadgeItemCard(badge: Badge) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (badge.isUnlocked) Color.White else Color(0xFFFAFAFA)
+            containerColor = MaterialTheme.colorScheme.surface
         ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = CardDefaults.outlinedCardBorder().copy(
-            brush = Brush.linearGradient(
-                listOf(
-                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0),
-                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0)
-                )
-            )
+            brush = SolidColor(MaterialTheme.colorScheme.outline)
         )
     ) {
         Row(
@@ -242,8 +244,8 @@ fun BadgeItemCard(badge: Badge) {
         ) {
             Surface(
                 shape = CircleShape,
-                color = if (badge.isUnlocked) GreenContainer else Color(0xFFEDF2F7),
-                modifier = Modifier.size(52.dp)
+                color = if (badge.isUnlocked) GreenContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     val iconVector = when (badge.icon) {
@@ -257,8 +259,8 @@ fun BadgeItemCard(badge: Badge) {
                     Icon(
                         imageVector = iconVector,
                         contentDescription = null,
-                        tint = if (badge.isUnlocked) GreenPrimary else Color(0xFFA0AEC0),
-                        modifier = Modifier.size(28.dp)
+                        tint = if (badge.isUnlocked) GreenPrimary else TextSecondary,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }
@@ -275,7 +277,7 @@ fun BadgeItemCard(badge: Badge) {
                         text = badge.title,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (badge.isUnlocked) TextPrimary else Color(0xFF718096)
+                        color = if (badge.isUnlocked) MaterialTheme.colorScheme.onSurface else TextSecondary
                     )
                     if (badge.isUnlocked) {
                         Text(

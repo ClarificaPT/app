@@ -3,11 +3,8 @@ package com.example.clarifica.features.home.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.materialIcon
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.HealthAndSafety
-import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,34 +34,38 @@ fun HomeScreen(
         // Health Info Banner
         HealthInfoBannerCard()
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // 2x2 Shortcuts Grid
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ShortcutCard(
                 title = "Aprender",
                 subtitle = "Descubra conteúdos\nsobre saúde",
                 iconContent = {
                     Icon(
-                    imageVector = Book_5,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp)
-                ) },
+                        imageVector = Book_5,
+                        contentDescription = "Aprender",
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 onClick = { onNavigate("learn") },
                 modifier = Modifier.weight(1f)
             )
             ShortcutCard(
                 title = "Medicamentos",
                 subtitle = "Gerir a sua\nmedicação",
-                iconContent = {  Icon(
-                    imageVector = Pill,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp))},
+                iconContent = {
+                    Icon(
+                        imageVector = Pill,
+                        contentDescription = "Medicação",
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 onClick = { onNavigate("medications") },
                 modifier = Modifier.weight(1f)
             )
@@ -74,23 +75,26 @@ fun HomeScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ShortcutCard(
                 title = "Questionários",
                 subtitle = "Teste os seus\nconhecimentos",
-                iconContent = { ClipboardCheckIcon(modifier = Modifier.size(26.dp)) },
+                iconContent = { ClipboardCheckIcon(modifier = Modifier.size(24.dp)) },
                 onClick = { onNavigate("quizzes") },
                 modifier = Modifier.weight(1f)
             )
             ShortcutCard(
                 title = "Checklists",
                 subtitle = "Não se esqueça\ndo essencial",
-                iconContent = { Icon(
-                    imageVector = Icons.Outlined.Checklist,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp)) },
+                iconContent = {
+                    Icon(
+                        imageVector = Icons.Outlined.Checklist,
+                        contentDescription = "Checklists",
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 onClick = { onNavigate("checklists") },
                 modifier = Modifier.weight(1f)
             )
@@ -106,9 +110,9 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Continuar a aprender",
-                fontSize = 19.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Row(
@@ -119,13 +123,13 @@ fun HomeScreen(
                     text = "Ver todos",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = GreenAccent
+                    color = GreenPrimary
                 )
                 Spacer(modifier = Modifier.width(2.dp))
                 Icon(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = null,
-                    tint = GreenAccent,
+                    tint = GreenPrimary,
                     modifier = Modifier.size(16.dp)
                 )
             }

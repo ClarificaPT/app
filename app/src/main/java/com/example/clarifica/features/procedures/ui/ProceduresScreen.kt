@@ -12,8 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +36,9 @@ fun ProceduresScreen(
     val proceduresResource by viewModel.proceduresState.collectAsState()
 
     Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
     ) {
         TopBackgroundHeader(
             modifier = Modifier
@@ -53,7 +55,7 @@ fun ProceduresScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 20.dp)
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -86,7 +88,7 @@ fun ProceduresScreen(
 
                 Text(
                     text = "Procedimentos & Exames",
-                    fontSize = 32.sp,
+                    fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
@@ -105,8 +107,8 @@ fun ProceduresScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(BackgroundScreen)
-                    .padding(horizontal = 20.dp)
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 16.dp)
             ) {
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -117,11 +119,17 @@ fun ProceduresScreen(
                         FilterChip(
                             selected = isSelected,
                             onClick = { viewModel.selectCategory(if (category == "Todos") null else category) },
-                            label = { Text(text = category, fontSize = 13.sp) },
+                            label = { Text(text = category, fontSize = 13.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal) },
+                            shape = RoundedCornerShape(10.dp),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isSelected,
+                                borderColor = MaterialTheme.colorScheme.outline
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = GreenPrimary,
                                 selectedLabelColor = Color.White,
-                                containerColor = Color.White,
+                                containerColor = MaterialTheme.colorScheme.surface,
                                 labelColor = TextPrimary
                             )
                         )
@@ -133,7 +141,9 @@ fun ProceduresScreen(
                 when (val resource = proceduresResource) {
                     is Resource.Loading -> {
                         Box(
-                            modifier = Modifier.fillMaxWidth().height(150.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(150.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(color = GreenPrimary)
@@ -142,7 +152,8 @@ fun ProceduresScreen(
                     is Resource.Error -> {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
                                 text = resource.message,
@@ -177,29 +188,30 @@ fun ProcedureCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = CardDefaults.outlinedCardBorder().copy(
-            brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
+            brush = SolidColor(MaterialTheme.colorScheme.outline)
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = GreenContainer
+                    shape = RoundedCornerShape(6.dp),
+                    color = GreenContainer.copy(alpha = 0.7f)
                 ) {
                     Text(
                         text = procedure.category,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
 
@@ -209,7 +221,7 @@ fun ProcedureCard(
                     text = procedure.title,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -223,11 +235,13 @@ fun ProcedureCard(
                 )
             }
 
+            Spacer(modifier = Modifier.width(12.dp))
+
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.NavigateNext,
                 contentDescription = null,
                 tint = TextSecondary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }

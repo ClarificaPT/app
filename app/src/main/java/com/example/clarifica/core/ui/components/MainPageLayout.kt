@@ -22,7 +22,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
@@ -32,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.example.clarifica.R
-import com.example.clarifica.core.ui.theme.BackgroundScreen
 import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextPrimary
 
@@ -58,14 +56,14 @@ fun MainPageLayout(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Organic waves background
+        // Organic waves background header
         TopBackgroundHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(240.dp)
         )
 
-        // Invisible backdrop overlay to dismiss dropdown when clicking anywhere outside
+        // Invisible backdrop overlay
         if (isEmergencyExpanded) {
             Box(
                 modifier = Modifier
@@ -92,7 +90,7 @@ fun MainPageLayout(
             }
         }
 
-        // Compact Floating Dropdown Overlay (Anchored Top-Right right below the Emergency button)
+        // Compact Floating Dropdown Overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,12 +106,12 @@ fun MainPageLayout(
                 exit = fadeOut() + scaleOut(transformOrigin = TransformOrigin(0.85f, 0f))
             ) {
                 Surface(
-                    modifier = Modifier
-                        .width(250.dp)
-                        .shadow(12.dp, RoundedCornerShape(16.dp), spotColor = Color(0x22000000)),
+                    modifier = Modifier.width(250.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Column(
                         modifier = Modifier.padding(8.dp),
@@ -137,9 +135,12 @@ fun MainPageLayout(
                             }
                         )
 
-                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            thickness = 0.5.dp
+                        )
 
-                        // SNS 24 with official vector logo
+                        // SNS 24
                         CompactDropdownCallRow(
                             title = "Linha SNS 24",
                             iconContent = {
@@ -156,7 +157,10 @@ fun MainPageLayout(
                             }
                         )
 
-                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            thickness = 0.5.dp
+                        )
 
                         // ULS Barcelos
                         CompactDropdownCallRow(
@@ -262,7 +266,7 @@ fun MainPageLayout(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        fontSize = 35.sp,
+                        fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary
                     )
@@ -280,7 +284,7 @@ fun MainPageLayout(
                 // Subtitle
                 Text(
                     text = subtitle,
-                    fontSize = 18.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Normal,
                     color = TextPrimary,
                     modifier = Modifier.fillMaxWidth(if (headerIllustration != null) 0.68f else 1.0f)
@@ -292,8 +296,10 @@ fun MainPageLayout(
             // Content Surface Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                color = BackgroundScreen
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.background,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier

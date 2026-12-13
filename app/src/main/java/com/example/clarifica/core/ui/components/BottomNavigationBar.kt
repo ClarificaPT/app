@@ -1,16 +1,18 @@
 package com.example.clarifica.core.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,13 +20,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.clarifica.core.ui.icons.BookOutlineIcon
 import com.example.clarifica.core.ui.icons.Book_5
 import com.example.clarifica.core.ui.icons.Pill
-import com.example.clarifica.core.ui.icons.PillOutlineIcon
 import com.example.clarifica.core.ui.icons.ThreeDotsIcon
 import com.example.clarifica.core.ui.theme.ClarificaTheme
-import com.example.clarifica.core.ui.theme.GreenAccent
+import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
 
 @Composable
@@ -34,26 +34,32 @@ fun BottomNavigationBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.navigationBarsPadding()
         ) {
-            HorizontalDivider(color = Color(0xFFDCE2E5), thickness = 1.dp)
+            HorizontalDivider(
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                thickness = 0.5.dp
+            )
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp),
-                horizontalArrangement = Arrangement.SpaceAround
+                    .height(64.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 BottomNavItem(
                     label = "Início",
                     iconContent = {
                         Icon(
-                            imageVector = Icons.Filled.Home,
+                            imageVector = if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home,
                             contentDescription = "Início",
-                            tint = if (selectedTab == 0) GreenAccent else TextSecondary,
+                            tint = if (selectedTab == 0) GreenPrimary else TextSecondary,
                             modifier = Modifier.size(24.dp)
                         )
                     },
@@ -68,10 +74,9 @@ fun BottomNavigationBar(
                         Icon(
                             imageVector = Book_5,
                             contentDescription = "Aprender",
-                            tint = if (selectedTab == 1) GreenAccent else TextSecondary,
+                            tint = if (selectedTab == 1) GreenPrimary else TextSecondary,
                             modifier = Modifier.size(24.dp)
                         )
-
                     },
                     isSelected = selectedTab == 1,
                     onClick = { onTabSelected(1) },
@@ -84,7 +89,7 @@ fun BottomNavigationBar(
                         Icon(
                             imageVector = Pill,
                             contentDescription = "Medicação",
-                            tint = if (selectedTab == 2) GreenAccent else TextSecondary,
+                            tint = if (selectedTab == 2) GreenPrimary else TextSecondary,
                             modifier = Modifier.size(24.dp)
                         )
                     },
@@ -97,7 +102,7 @@ fun BottomNavigationBar(
                     label = "Mais",
                     iconContent = {
                         ThreeDotsIcon(
-                            color = if (selectedTab == 3) GreenAccent else TextSecondary,
+                            color = if (selectedTab == 3) GreenPrimary else TextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
                     },
@@ -120,32 +125,25 @@ fun BottomNavItem(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxHeight()
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+            .padding(vertical = 6.dp)
     ) {
-        // Active indicator line at top of selected tab
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
-                .background(
-                    if (isSelected) GreenAccent else Color.Transparent,
-                    RoundedCornerShape(bottomStart = 1.dp, bottomEnd = 1.dp)
-                )
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
         iconContent()
 
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = label,
-            fontSize = 13.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = if (isSelected) GreenAccent else TextSecondary
+            fontSize = 11.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (isSelected) GreenPrimary else TextSecondary
         )
     }
 }
@@ -153,7 +151,7 @@ fun BottomNavItem(
 @Composable
 @Preview
 fun BottomNavigationBarPreview() {
-    ClarificaTheme() {
-        BottomNavigationBar {  }
+    ClarificaTheme {
+        BottomNavigationBar {}
     }
 }
