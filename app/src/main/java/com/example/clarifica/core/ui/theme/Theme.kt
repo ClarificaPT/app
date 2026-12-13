@@ -52,7 +52,7 @@ fun ClarificaTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
-        shapes = AppleShapes,
+        shapes = ClarificaShapes,
         content = content
     )
 }

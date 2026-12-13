@@ -40,7 +40,7 @@ fun GoogleSignUpStepContent(
     onGoogleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Pressed / Hover Interaction state for Apple spring feel
+    // Pressed / Hover Interaction state for Material spring feel
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
@@ -67,7 +67,7 @@ fun GoogleSignUpStepContent(
     ) {
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 1. Header Section: Clean Apple Minimalist Badge & Title
+        // 1. Header Section: Clean Material Badge & Title
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
