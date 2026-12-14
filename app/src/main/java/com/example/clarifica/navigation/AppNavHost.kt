@@ -147,7 +147,8 @@ fun AppNavHost(
                 innerPadding = innerPadding,
                 onSignOut = {
                     navController.navigate(Screen.Onboarding.route) {
-                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             )

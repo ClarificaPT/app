@@ -47,6 +47,7 @@ fun UnlockScreen(
     var enteredPin by remember { mutableStateOf("") }
     var pinErrorMessage by remember { mutableStateOf<String?>(null) }
     var biometricErrorMessage by remember { mutableStateOf<String?>(null) }
+    var hasPromptedBiometrics by remember { mutableStateOf(false) }
 
     // Trigger biometrics automatically if enabled
     LaunchedEffect(useBiometrics, hasPromptedBiometrics) {

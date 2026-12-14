@@ -40,6 +40,9 @@ import com.example.clarifica.navigation.Screen
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 data class OnboardingPage(
     val topHeaderTitle: String,
@@ -75,6 +78,16 @@ val onboardingPages = listOf(
         bottomFooterText = "Pode explorar estas funcionalidades quando quiser."
     )
 )
+
+private fun isNetworkException(e: Throwable): Boolean {
+    val msg = e.localizedMessage?.lowercase() ?: ""
+    return e is UnknownHostException ||
+            e is SocketTimeoutException ||
+            e is IOException ||
+            msg.contains("network") ||
+            msg.contains("internet") ||
+            msg.contains("unable to resolve host")
+}
 
 @Composable
 fun OnboardingScreen(
@@ -124,7 +137,12 @@ fun OnboardingScreen(
             }
         } catch (e: Exception) {
             Log.e("GoogleSignIn", "Erro no Google Sign-In: ${e.localizedMessage}", e)
-            Toast.makeText(context, "Erro de autenticação Google: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            val msg = if (isNetworkException(e)) {
+                "Sem ligação à internet. Verifique a sua conexão Wi-Fi ou dados móveis e tente novamente."
+            } else {
+                "Erro de autenticação Google: ${e.localizedMessage}"
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
             null
         }
     }
