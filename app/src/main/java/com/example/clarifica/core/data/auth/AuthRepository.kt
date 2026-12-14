@@ -11,6 +11,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 interface AuthRepository {
@@ -66,7 +69,7 @@ class AuthRepositoryImpl @Inject constructor(
 
             Result.success(user.uid)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(toFriendlyException(e))
         }
     }
 
@@ -89,7 +92,7 @@ class AuthRepositoryImpl @Inject constructor(
 
             Result.success(user.uid)
         } catch (e: Exception) {
-            Result.failure(e)
+            Result.failure(toFriendlyException(e))
         }
     }
 
@@ -99,6 +102,24 @@ class AuthRepositoryImpl @Inject constructor(
             snapshot.exists()
         } catch (e: Exception) {
             false
+        }
+    }
+
+    private fun isNetworkException(e: Throwable): Boolean {
+        val msg = e.localizedMessage?.lowercase() ?: ""
+        return e is UnknownHostException ||
+                e is SocketTimeoutException ||
+                e is IOException ||
+                msg.contains("network") ||
+                msg.contains("internet") ||
+                msg.contains("unable to resolve host")
+    }
+
+    private fun toFriendlyException(e: Exception): Exception {
+        return if (isNetworkException(e)) {
+            Exception("Sem ligação à internet. Verifique a sua conexão Wi-Fi ou dados móveis e tente novamente.", e)
+        } else {
+            e
         }
     }
 
