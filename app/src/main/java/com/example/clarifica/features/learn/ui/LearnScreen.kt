@@ -1,18 +1,18 @@
 package com.example.clarifica.features.learn.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.outlined.HealthAndSafety
-import androidx.compose.material.icons.outlined.MedicalInformation
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,8 +24,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.*
-import com.example.clarifica.core.ui.icons.*
 import com.example.clarifica.core.ui.theme.*
+import com.example.clarifica.features.learn.data.ArticleProgress
+import com.example.clarifica.navigation.Screen
 import com.example.clarifica.ui.AppLayout
 
 @Composable
@@ -35,6 +36,8 @@ fun LearnScreen(
     onNavigate: (String) -> Unit = {}
 ) {
     val uiStateResource by viewModel.uiState.collectAsState()
+    var searchQuery by remember { mutableStateOf("") }
+    LaunchedEffect(viewModel) { viewModel.observeArticleProgress() }
 
     MainPageLayout(
         title = "Aprender",
@@ -43,188 +46,212 @@ fun LearnScreen(
         onNotificationClick = { }
     ) {
         when (val resource = uiStateResource) {
-            is Resource.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = GreenPrimary)
-                }
-            }
-            is Resource.Error -> {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-                ) {
-                    Text(
-                        text = resource.message,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
+            is Resource.Loading -> LearnLoadingSkeleton()
+            is Resource.Error -> Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Não foi possível carregar os conteúdos", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(resource.message, fontSize = 16.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                    TextButton(onClick = viewModel::loadLearnData) { Text("Tentar novamente", fontSize = 16.sp) }
                 }
             }
             is Resource.Success -> {
-                // Search Bar
+                val topics = resource.data.topics
+                val query = searchQuery.trim()
+                val filteredTopics = topics.filter {
+                    it.title.contains(query, ignoreCase = true) || it.description.contains(query, ignoreCase = true)
+                }
+                val matchingSubtopics = if (query.isBlank()) emptyList() else {
+                    topics.flatMap { topic ->
+                        topic.subtopics
+                            .filter { it.title.contains(query, ignoreCase = true) || it.summary.contains(query, ignoreCase = true) }
+                            .map { topic to it }
+                    }
+                }
+                val featured = resource.data.featuredSubtopics
+                val orderedFeatured = remember(featured, viewModel.articleProgress) {
+                    featured.sortedBy { viewModel.articleProgress[it.slug]?.isCompleted == true }
+                }
+                val subtopicsBySlug = remember(topics, featured) {
+                    (topics.flatMap { it.subtopics } + featured).associateBy { it.slug }
+                }
+                val continueItems = viewModel.incompleteArticleProgress.mapNotNull { progress ->
+                    subtopicsBySlug[progress.subtopicSlug]?.let { progress to it }
+                }
+
                 Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .clickable { },
-                    shape = RoundedCornerShape(25.dp),
-                    color = Color(0xFFF0F4F2)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = "Pesquisar",
-                            tint = TextSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "O que pretende aprender?",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = TextSecondary
-                        )
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Search, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Box(Modifier.weight(1f)) {
+                            if (searchQuery.isEmpty()) Text("Pesquisar temas e subtópicos", fontSize = 17.sp, color = TextSecondary)
+                            BasicTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, color = TextPrimary)
+                            )
+                        }
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(40.dp)) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Limpar pesquisa", tint = TextPrimary)
+                            }
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Section: Explorar por tema
-                Text(
-                    text = "Explorar por tema",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // 2x2 Grid of Topic Cards
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ShortcutCard(
-                        title = "Segurança\ndo doente",
-                        subtitle = "Identificação, comunicação\ne prevenção de erros.",
-                        iconContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.HealthAndSafety,
-                                contentDescription = "Segurança do doente",
-                                tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        },
-                        onClick = { onNavigate("topic/patient_safety") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ShortcutCard(
-                        title = "Medicação\nsegura",
-                        subtitle = "Utilização e reconciliação\nda medicação.",
-                        iconContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.MedicalInformation,
-                                contentDescription = "Medicação segura",
-                                tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        },
-                        onClick = { onNavigate("topic/safe_medication") },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ShortcutCard(
-                        title = "Cuidados seguros",
-                        subtitle = "Infeções, cirurgia e\nprevenção de quedas.",
-                        iconContent = {
-                            Icon(
-                                imageVector = Cardiology,
-                                contentDescription = "Cuidados seguros",
-                                tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        },
-                        onClick = { onNavigate("topic/safe_care") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ShortcutCard(
-                        title = "Cuidados específicos",
-                        subtitle = "Crianças hospitalizadas\ne vacinação.",
-                        iconContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Groups,
-                                contentDescription = "Cuidados específicos",
-                                tint = GreenPrimary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        },
-                        onClick = { onNavigate("topic/specific_care") },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                // Section Header: Conteúdos em destaque
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Conteúdos em destaque",
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { }
-                    ) {
+                if (query.isBlank() && continueItems.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Ver todos",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = GreenAccent
+                            text = "Continuar",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
                         )
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Icon(
-                            imageVector = Icons.Outlined.ChevronRight,
-                            contentDescription = null,
-                            tint = GreenAccent,
-                            modifier = Modifier.size(16.dp)
+                        TextButton(onClick = {
+                            onNavigate(Screen.LearnCollection.createRoute("continue"))
+                        }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
+                            Text("Ver todos", fontSize = 16.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    val (progress, item) = continueItems.first()
+                    val steps = remember(item) { buildArticleSteps(item) }
+                    val completed = steps.count { it.isComplete(progress) }
+                    ArticleCard(
+                        subtopic = item,
+                        progressLabel = "$completed/${steps.size} etapas concluídas",
+                        progressFraction = if (steps.isEmpty()) 0f else completed.toFloat() / steps.size,
+                        onClick = {
+                            onNavigate(Screen.ArticleDetail.createRoute(item.topicSlug, item.slug))
+                        }
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+
+                if (query.isBlank() || filteredTopics.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = if (query.isBlank()) "Explorar por tema" else "Temas encontrados (${filteredTopics.size})",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
                         )
+                        if (filteredTopics.isNotEmpty()) {
+                            TextButton(onClick = {
+                                onNavigate(Screen.LearnCollection.createRoute("topics", query))
+                            }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
+                                Text("Ver todos", fontSize = 16.sp)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+
+                    if (filteredTopics.isEmpty()) {
+                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Ainda não existem temas neste espaço.", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            }
+                        }
+                    } else {
+                        filteredTopics.take(4).chunked(2).forEach { rowTopics ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                rowTopics.forEach { topic ->
+                                    ShortcutCard(
+                                        title = topic.title,
+                                        subtitle = topic.description,
+                                        iconContent = { Icon(Icons.Outlined.HealthAndSafety, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(28.dp)) },
+                                        onClick = { onNavigate(Screen.TopicDetail.createRoute(topic.slug)) },
+                                        modifier = Modifier.weight(1f).heightIn(min = 178.dp)
+                                    )
+                                }
+                                if (rowTopics.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                if (query.isNotBlank()) {
+                    if (matchingSubtopics.isNotEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            text = "Subtópicos encontrados (${matchingSubtopics.size})",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        matchingSubtopics.forEach { (topic, subtopic) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable { onNavigate(Screen.ArticleDetail.createRoute(topic.slug, subtopic.slug)) }
+                                    .padding(vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(topic.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                                    Spacer(Modifier.height(3.dp))
+                                    Text(subtopic.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 23.sp)
+                                    if (subtopic.summary.isNotBlank()) {
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(subtopic.summary, fontSize = 15.sp, color = TextSecondary, lineHeight = 20.sp, maxLines = 2)
+                                    }
+                                }
+                                Spacer(Modifier.width(10.dp))
+                                Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = "Abrir ${subtopic.title}", tint = GreenPrimary, modifier = Modifier.size(18.dp))
+                            }
+                            HorizontalDivider(color = BorderCard)
+                        }
+                    }
 
-                // Course Progress Card: Prevenção de quedas
-                CourseProgressCard(
-                    title = "Prevenção de quedas",
-                    subtitle = "Aprenda a identificar e prevenir\nsituações de risco.",
-                    progress = 0.60f,
-                    progressText = "60%",
-                    onClick = { onNavigate("course/falls_prevention") }
-                )
+                    if (filteredTopics.isEmpty() && matchingSubtopics.isEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Não encontrámos esse conteúdo", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Spacer(Modifier.height(6.dp))
+                                Text("Experimente outro tema ou subtópico.", fontSize = 16.sp, color = TextSecondary)
+                            }
+                        }
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                if (query.isBlank() && orderedFeatured.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Conteúdos em destaque", modifier = Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        TextButton(onClick = {
+                            onNavigate(Screen.LearnCollection.createRoute("featured"))
+                        }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
+                            Text("Ver todos", fontSize = 16.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    orderedFeatured.take(2).forEach { item ->
+                        val progress = viewModel.articleProgress[item.slug] ?: ArticleProgress()
+                        val summary = remember(item, progress) { item.progressSummary(progress) }
+                        ArticleCard(
+                            subtopic = item,
+                            progressLabel = summary.label,
+                            progressFraction = summary.fraction,
+                            onClick = { onNavigate(Screen.ArticleDetail.createRoute(item.topicSlug, item.slug)) }
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
+                }
             }
         }
     }
@@ -235,8 +262,6 @@ fun LearnScreen(
 fun LearnScreenPreview() {
     ClarificaTheme {
         val navController = rememberNavController()
-        AppLayout(navController = navController) { innerPadding ->
-            LearnScreen(innerPadding = innerPadding)
-        }
+        AppLayout(navController = navController) { innerPadding -> LearnScreen(innerPadding = innerPadding) }
     }
 }
