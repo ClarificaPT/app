@@ -14,6 +14,10 @@ sealed class Screen(
     data object Home : Screen(route = "home", title = "Início")
     data object Unlock : Screen(route = "unlock", title = "Desbloquear")
     data object Learn : Screen(route = "learn", title = "Aprender")
+    data object LearnCollection : Screen(route = "learn_collection/{collectionType}?query={query}", title = "Conteúdos") {
+        fun createRoute(collectionType: String, query: String = "") =
+            "learn_collection/$collectionType?query=${android.net.Uri.encode(query)}"
+    }
     data object Medications : Screen(route = "medications", title = "Medicamentos")
     data object More : Screen(route = "more", title = "Mais")
 

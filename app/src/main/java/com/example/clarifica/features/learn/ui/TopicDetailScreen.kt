@@ -36,7 +36,10 @@ fun TopicDetailScreen(
     val topic = remember(topicSlug, viewModel.topics) {
         viewModel.topics.find { it.slug == topicSlug }
     }
-
+    val subtopicSlugs = topic?.subtopics?.map { it.slug }.orEmpty()
+    LaunchedEffect(subtopicSlugs) {
+        subtopicSlugs.forEach { slug -> viewModel.loadArticleProgress(slug) }
+    }
     Box(
         modifier = Modifier.fillMaxSize().background(BackgroundScreen)
     ) {
@@ -138,6 +141,8 @@ fun TopicDetailScreen(
                         items(topic.subtopics) { subtopic ->
                             TopicLearningRow(
                                 subtopic = subtopic,
+                                progress = viewModel.articleProgress[subtopic.slug],
+                                progressLoaded = subtopic.slug in viewModel.loadedArticleProgress,
                                 onClick = {
                                     onNavigate(Screen.ArticleDetail.createRoute(topic.slug, subtopic.slug))
                                 }
@@ -154,9 +159,14 @@ fun TopicDetailScreen(
 @Composable
 private fun TopicLearningRow(
     subtopic: Subtopic,
+    progress: com.example.clarifica.features.learn.data.ArticleProgress?,
+    progressLoaded: Boolean,
     onClick: () -> Unit
 ) {
     val hasQuiz = subtopic.quiz != null || subtopic.pageSections.any { it.type.equals("QUIZ", ignoreCase = true) }
+    val steps = remember(subtopic) { buildArticleSteps(subtopic) }
+    val completedCount = progress?.let { saved -> steps.count { it.isComplete(saved) } } ?: 0
+    val completion = if (steps.isEmpty()) 0f else completedCount.toFloat() / steps.size
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -176,110 +186,26 @@ private fun TopicLearningRow(
                 fontSize = 15.sp,
                 color = TextSecondary
             )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = when {
+                    !progressLoaded -> "A carregar progresso…"
+                    progress?.isCompleted == true -> "Concluído · ${steps.size}/${steps.size} etapas"
+                    else -> "$completedCount/${steps.size} etapas concluídas"
+                },
+                fontSize = 14.sp,
+                fontWeight = if (progress?.isCompleted == true) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (progress?.isCompleted == true) GreenPrimary else TextSecondary
+            )
+            Spacer(Modifier.height(4.dp))
+            LinearProgressIndicator(
+                progress = { if (progress?.isCompleted == true) 1f else completion },
+                modifier = Modifier.fillMaxWidth().height(5.dp),
+                color = GreenPrimary,
+                trackColor = GreenContainer
+            )
         }
         Spacer(Modifier.width(12.dp))
         Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = "Abrir ${subtopic.title}", tint = GreenAccent, modifier = Modifier.size(20.dp))
-    }
-}
-
-@Composable
-fun ArticleCard(
-    subtopic: Subtopic,
-    onClick: () -> Unit
-) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                // Top row with featured badge and read time
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (subtopic.isFeatured) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = GreenContainer
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Star,
-                                    contentDescription = null,
-                                    tint = GreenPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Destaque",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = GreenPrimary
-                                )
-                            }
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.width(1.dp))
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Filled.Schedule,
-                            contentDescription = null,
-                            tint = GreenPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Text(
-                            text = "${subtopic.readTimeMinutes} min",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = GreenPrimary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = subtopic.title,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = subtopic.summary,
-                    fontSize = 16.sp,
-                    lineHeight = 23.sp,
-                    color = TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                contentDescription = null,
-                tint = TextSecondary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
     }
 }

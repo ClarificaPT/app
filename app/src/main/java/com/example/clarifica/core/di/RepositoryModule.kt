@@ -6,6 +6,8 @@ import com.example.clarifica.features.learn.data.LearnRepository
 import com.example.clarifica.features.learn.data.LearnRepositoryImpl
 import com.example.clarifica.features.learn.data.datasource.LearnDataSource
 import com.example.clarifica.features.learn.data.datasource.LearnDataSourceImpl
+import com.example.clarifica.features.learn.data.datasource.ArticleProgressDataSource
+import com.example.clarifica.features.learn.data.datasource.ArticleProgressDataSourceImpl
 import com.example.clarifica.features.medications.data.MedicationRepository
 import com.example.clarifica.features.medications.data.MedicationRepositoryImpl
 import com.example.clarifica.features.medications.data.datasource.MedicationDataSource
@@ -21,6 +23,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindArticleProgressDataSource(
+        impl: ArticleProgressDataSourceImpl
+    ): ArticleProgressDataSource
 
     @Binds
     @Singleton

@@ -3,6 +3,8 @@ package com.example.clarifica.navigation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +18,7 @@ import com.example.clarifica.features.auth.ui.CreatePinScreen
 import com.example.clarifica.features.home.ui.HomeScreen
 import com.example.clarifica.features.learn.ui.ArticleDetailScreen
 import com.example.clarifica.features.learn.ui.LearnScreen
+import com.example.clarifica.features.learn.ui.LearnCollectionScreen
 import com.example.clarifica.features.learn.ui.LearnViewModel
 import com.example.clarifica.features.learn.ui.TopicDetailScreen
 import com.example.clarifica.features.medications.ui.MedicationDetailScreen
@@ -115,6 +118,25 @@ fun AppNavHost(
                 onNavigate = { route -> navController.navigate(route) }
             )
         }
+        composable(
+            route = Screen.LearnCollection.route,
+            arguments = listOf(
+                navArgument("collectionType") { type = NavType.StringType },
+                navArgument("query") { type = NavType.StringType; defaultValue = "" }
+            )
+        ) { backStackEntry ->
+            val collectionType = backStackEntry.arguments?.getString("collectionType") ?: "topics"
+            val query = backStackEntry.arguments?.getString("query").orEmpty()
+            val learnViewModel: LearnViewModel = hiltViewModel()
+            LearnCollectionScreen(
+                collectionType = collectionType,
+                query = query,
+                viewModel = learnViewModel,
+                innerPadding = innerPadding,
+                onBackClick = { navController.popBackStack() },
+                onNavigate = { route -> navController.navigate(route) }
+            )
+        }
         composable(Screen.TopicDetail.route) { backStackEntry ->
             val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
             val learnViewModel: LearnViewModel = hiltViewModel()
@@ -128,7 +150,12 @@ fun AppNavHost(
         composable(Screen.ArticleDetail.route) { backStackEntry ->
             val topicSlug = backStackEntry.arguments?.getString("topicSlug") ?: ""
             val subtopicSlug = backStackEntry.arguments?.getString("subtopicSlug") ?: ""
-            val learnViewModel: LearnViewModel = hiltViewModel()
+            val previousEntry = navController.previousBackStackEntry
+            val learnViewModel: LearnViewModel = if (previousEntry != null) {
+                hiltViewModel(previousEntry)
+            } else {
+                hiltViewModel()
+            }
             ArticleDetailScreen(
                 topicSlug = topicSlug,
                 subtopicSlug = subtopicSlug,
