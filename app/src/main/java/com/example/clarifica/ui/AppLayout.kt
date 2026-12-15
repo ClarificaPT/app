@@ -28,7 +28,9 @@ fun AppLayout(
     val isBottomBarVisible = currentRoute != Screen.Onboarding.route && 
                              currentRoute != Screen.Unlock.route &&
                              currentRoute?.startsWith("create_pin") != true &&
-                             currentRoute?.startsWith("biometric_setup") != true
+                             currentRoute?.startsWith("biometric_setup") != true &&
+                             currentRoute?.startsWith("topic_detail") != true &&
+                             currentRoute?.startsWith("article_detail") != true
 
     val selectedTabIndex = bottomNavScreens.indexOfFirst { screen ->
         currentDestination?.hierarchy?.any { it.route == screen.route } == true

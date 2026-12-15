@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -42,11 +43,11 @@ fun TopicDetailScreen(
         TopBackgroundHeader(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp)
+                .height(280.dp)
         )
 
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().navigationBarsPadding()
         ) {
             // Top Bar
             Surface(
@@ -65,7 +66,7 @@ fun TopicDetailScreen(
                         onClick = onBackClick,
                         modifier = Modifier
                             .background(Color.White.copy(alpha = 0.9f), CircleShape)
-                            .size(40.dp)
+                            .size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -74,14 +75,7 @@ fun TopicDetailScreen(
                         )
                     }
 
-                    Text(
-                        text = "Detalhes do Tópico",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    Spacer(modifier = Modifier.size(40.dp))
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
 
@@ -93,53 +87,98 @@ fun TopicDetailScreen(
                     CircularProgressIndicator(color = GreenPrimary)
                 }
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
-                        .padding(horizontal = 24.dp, vertical = 8.dp)
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 8.dp, bottom = 20.dp)
                 ) {
-                    item {
-                        Column {
+                    Text(
+                        text = topic.title,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GreenPrimary,
+                        lineHeight = 38.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = topic.description,
+                        fontSize = 18.sp,
+                        color = TextPrimary,
+                        lineHeight = 25.sp
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
+                    color = Color.White
+                ) {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        contentPadding = PaddingValues(start = 20.dp, top = 28.dp, end = 20.dp, bottom = 32.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        item {
                             Text(
-                                text = topic.title,
-                                fontSize = 26.sp,
+                                text = "Conteúdos  ·  ${topic.subtopics.size}",
+                                fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = topic.description,
-                                fontSize = 14.sp,
-                                color = TextSecondary,
-                                lineHeight = 20.sp
-                            )
+                            Spacer(Modifier.height(8.dp))
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Artigos Clínicos Disponíveis (${topic.subtopics.size})",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GreenPrimary
-                        )
-                    }
 
-                    items(topic.subtopics) { subtopic ->
-                        ArticleCard(
-                            subtopic = subtopic,
-                            onClick = {
-                                onNavigate(Screen.ArticleDetail.createRoute(topic.slug, subtopic.slug))
+                        if (topic.subtopics.isEmpty()) {
+                            item {
+                                Text("Ainda não existem conteúdos neste tema.", fontSize = 17.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 16.dp))
                             }
-                        )
-                    }
+                        }
 
-                    item {
-                        Spacer(modifier = Modifier.height(40.dp))
+                        items(topic.subtopics) { subtopic ->
+                            TopicLearningRow(
+                                subtopic = subtopic,
+                                onClick = {
+                                    onNavigate(Screen.ArticleDetail.createRoute(topic.slug, subtopic.slug))
+                                }
+                            )
+                            HorizontalDivider(color = BorderCard, thickness = 1.dp)
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TopicLearningRow(
+    subtopic: Subtopic,
+    onClick: () -> Unit
+) {
+    val hasQuiz = subtopic.quiz != null || subtopic.pageSections.any { it.type.equals("QUIZ", ignoreCase = true) }
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = if (hasQuiz) Icons.Filled.Quiz else Icons.AutoMirrored.Filled.MenuBook,
+            contentDescription = null,
+            tint = GreenPrimary,
+            modifier = Modifier.size(28.dp)
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(subtopic.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 24.sp)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = "${if (hasQuiz) "Quiz" else "Leitura"} · ${subtopic.readTimeMinutes} min",
+                fontSize = 15.sp,
+                color = TextSecondary
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = "Abrir ${subtopic.title}", tint = GreenAccent, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -159,55 +198,78 @@ fun ArticleCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
+                .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                if (subtopic.isFeatured) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = GreenContainer
-                    ) {
+                // Top row with featured badge and read time
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (subtopic.isFeatured) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = GreenContainer
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Star,
+                                    contentDescription = null,
+                                    tint = GreenPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "Destaque",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = GreenPrimary
+                                )
+                            }
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Filled.Schedule,
+                            contentDescription = null,
+                            tint = GreenPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
                         Text(
-                            text = "Destaque",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GreenPrimary,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            text = "${subtopic.readTimeMinutes} min",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = GreenPrimary
                         )
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
                     text = subtopic.title,
-                    fontSize = 16.sp,
+                    fontSize = 19.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtopic.summary,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 23.sp,
                     color = TextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "${subtopic.readTimeMinutes} min de leitura",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = GreenPrimary
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -216,7 +278,7 @@ fun ArticleCard(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                 contentDescription = null,
                 tint = TextSecondary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
     }
