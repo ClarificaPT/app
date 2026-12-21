@@ -166,7 +166,7 @@ fun MedicationDetailBottomSheet(
 
                         Button(
                             onClick = onRecordDose,
-                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {

@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.clarifica.core.ui.components.TopBackgroundHeader
+import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.learn.data.Subtopic
 import com.example.clarifica.navigation.Screen
@@ -40,48 +40,8 @@ fun TopicDetailScreen(
     LaunchedEffect(subtopicSlugs) {
         subtopicSlugs.forEach { slug -> viewModel.loadArticleProgress(slug) }
     }
-    Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
-    ) {
-        TopBackgroundHeader(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(280.dp)
-        )
-
-        Column(
-            modifier = Modifier.fillMaxSize().navigationBarsPadding()
-        ) {
-            // Top Bar
-            Surface(
-                color = Color.Transparent,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier
-                            .background(Color.White.copy(alpha = 0.9f), CircleShape)
-                            .size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Voltar",
-                            tint = TextPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-
+    SubpageLayout(title = null, onBackClick = onBackClick, contentPadding = PaddingValues(0.dp)) {
+        Column(Modifier.fillMaxSize()) {
             if (topic == null) {
                 Box(
                     modifier = Modifier.fillMaxWidth().weight(1f),

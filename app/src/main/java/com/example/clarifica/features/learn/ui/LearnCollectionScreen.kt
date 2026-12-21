@@ -1,8 +1,9 @@
 package com.example.clarifica.features.learn.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.core.result.Resource
-import com.example.clarifica.core.ui.components.MainPageLayout
+import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.components.ShortcutCard
 import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextPrimary
@@ -52,19 +53,9 @@ fun LearnCollectionScreen(
         else -> "Explore todos os temas de saúde."
     }
 
-    MainPageLayout(
-        title = pageTitle,
-        subtitle = pageSubtitle,
-        innerPadding = innerPadding,
-        onNotificationClick = { }
-    ) {
-        TextButton(onClick = onBackClick) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text("Voltar", fontSize = 16.sp)
-        }
-        Spacer(Modifier.height(8.dp))
-
+    SubpageLayout(title = pageTitle, onBackClick = onBackClick) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Text(pageSubtitle, fontSize = 16.sp, color = TextSecondary, modifier = Modifier.padding(bottom = 16.dp))
         when (val state = resource) {
             Resource.Loading -> LearnLoadingSkeleton()
             is Resource.Error -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -157,6 +148,7 @@ fun LearnCollectionScreen(
                     }
                 }
             }
+        }
         }
     }
 }

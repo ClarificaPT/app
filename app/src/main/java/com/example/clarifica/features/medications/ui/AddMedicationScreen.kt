@@ -1,0 +1,233 @@
+package com.example.clarifica.features.medications.ui
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.clarifica.core.result.Resource
+import com.example.clarifica.core.ui.components.SubpageLayout
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.GreenPrimary
+import com.example.clarifica.core.ui.theme.TextPrimary
+import com.example.clarifica.core.ui.theme.TextSecondary
+import com.example.clarifica.features.medications.data.Medication
+import com.example.clarifica.navigation.Screen
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@Composable
+fun AddMedicationScreen(
+    innerPadding: PaddingValues = PaddingValues(),
+    viewModel: MedicationsViewModel = hiltViewModel(),
+    onNavigate: (String) -> Unit = {},
+    onBackClick: () -> Unit = {}
+) {
+    val medicationState by viewModel.medicationsState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(viewModel.scanResultSuccessMessage) {
+        viewModel.scanResultSuccessMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.clearScanMessage()
+        }
+    }
+    LaunchedEffect(viewModel.errorMessage) {
+        viewModel.errorMessage?.let { message -> snackbarHostState.showSnackbar(message) }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = Color.Transparent,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
+    ) {
+        SubpageLayout(
+            title = "Adicionar medicação",
+            onBackClick = onBackClick,
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
+        ) {
+            Column(Modifier.fillMaxSize().imePadding()) {
+                MedicationSearchField(
+                    query = viewModel.searchQuery,
+                    onQueryChange = viewModel::updateSearchQuery,
+                    onScan = { viewModel.setScannerOpen(true) },
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+
+                when (val state = medicationState) {
+                    Resource.Loading -> CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 28.dp),
+                        color = GreenPrimary
+                    )
+                    is Resource.Error -> Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(state.message, fontSize = 16.sp, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = viewModel::loadCatalog) { Text("Tentar novamente", fontSize = 16.sp) }
+                    }
+                    is Resource.Success -> {
+                        if (viewModel.medications.isEmpty()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text("Não encontrámos medicamentos", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Text("Tenta outro nome ou princípio ativo.", fontSize = 16.sp, color = TextSecondary)
+                                if (viewModel.searchQuery.isNotBlank()) {
+                                    TextButton(onClick = { viewModel.updateSearchQuery("") }) {
+                                        Text("Limpar pesquisa", fontSize = 16.sp, color = GreenPrimary)
+                                    }
+                                }
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                contentPadding = PaddingValues(top = 8.dp, bottom = 20.dp)
+                            ) {
+                                items(viewModel.medications, key = { it.slug }) { medication ->
+                                    val isSaved = viewModel.savedMedications.any { it.slug == medication.slug }
+                                    MedicationRow(
+                                        medication = medication,
+                                        isSaved = isSaved,
+                                        onClick = { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (viewModel.isScannerOpen) {
+        BarcodeScannerDialog(
+            onDismiss = { viewModel.setScannerOpen(false) },
+            onBarcodeScanned = viewModel::scanBarcode
+        )
+    }
+    viewModel.configuringMedication?.let { medication ->
+        ConfigureMedicationScheduleSheet(
+            medication = medication,
+            onDismiss = viewModel::closeConfigureMedication,
+            onConfirm = { everyDay, days, iconKey, iconTint, iconBackground, displayName, notes ->
+                viewModel.saveMedicationWithSchedule(medication, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes)
+            }
+        )
+    }
+}
+
+@Composable
+private fun MedicationSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onScan: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(17.dp),
+        color = Color.White,
+        border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Search, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(12.dp))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, color = TextPrimary),
+                decorationBox = { innerTextField ->
+                    if (query.isBlank()) Text("Nome ou princípio ativo", fontSize = 16.sp, color = TextSecondary)
+                    innerTextField()
+                }
+            )
+            IconButton(onClick = onScan) {
+                Icon(Icons.Filled.QrCodeScanner, contentDescription = "Ler código de barras", tint = GreenPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MedicationRow(
+    medication: Medication,
+    isSaved: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(medication.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                val productDetails = listOf(medication.activeSubstance, medication.strength, medication.pharmaceuticalForm)
+                    .filter(String::isNotBlank)
+                    .joinToString(" · ")
+                if (productDetails.isNotBlank()) {
+                    Text(productDetails, fontSize = 15.sp, color = TextSecondary)
+                }
+                if (medication.requiresRx || isSaved) {
+                    Text(
+                        when {
+                            medication.requiresRx && isSaved -> "Sujeito a receita · Já adicionado"
+                            medication.requiresRx -> "Sujeito a receita médica"
+                            else -> "Já adicionado"
+                        },
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = GreenPrimary
+                    )
+                }
+            }
+            Icon(Icons.Filled.ChevronRight, contentDescription = "Ver detalhes", tint = TextSecondary)
+        }
+        androidx.compose.material3.HorizontalDivider(color = BorderCard)
+    }
+}

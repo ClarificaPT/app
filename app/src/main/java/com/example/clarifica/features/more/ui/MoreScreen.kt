@@ -260,7 +260,7 @@ fun MoreScreen(
                         viewModel.updateEmergencyContact(tempContact)
                         showEmergencyDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
                 ) {
                     Text("Guardar")
                 }
@@ -310,7 +310,7 @@ fun MoreScreen(
                     onClick = {
                         showPinDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
                 ) {
                     Text("Atualizar PIN")
                 }

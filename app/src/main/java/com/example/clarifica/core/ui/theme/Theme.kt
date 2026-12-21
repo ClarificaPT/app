@@ -10,7 +10,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = GreenContainer,
+    primary = GreenPrimary,
+    onPrimary = Color.White,
+    primaryContainer = GreenContainer,
+    onPrimaryContainer = TextPrimary,
     secondary = GreenAccent,
     tertiary = GreenPrimary,
     outline = BorderCard,

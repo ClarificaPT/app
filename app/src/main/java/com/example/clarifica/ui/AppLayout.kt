@@ -27,6 +27,7 @@ fun AppLayout(
 
     val isBottomBarVisible = currentRoute != Screen.Onboarding.route && 
                              currentRoute != Screen.Unlock.route &&
+                             currentRoute != Screen.AddMedication.route &&
                              currentRoute?.startsWith("create_pin") != true &&
                              currentRoute?.startsWith("biometric_setup") != true &&
                              currentRoute?.startsWith("topic_detail") != true &&

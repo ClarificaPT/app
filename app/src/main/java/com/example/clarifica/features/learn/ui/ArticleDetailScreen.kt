@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.clarifica.core.ui.components.TopBackgroundHeader
+import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.learn.data.PageSection
 import com.example.clarifica.features.learn.data.ContentModule
@@ -60,25 +60,8 @@ fun ArticleDetailScreen(
     val activeStep = steps.getOrNull(currentStep)
     val canAdvance = activeStep?.requiresAnswer != true || activeStep.isComplete(progress)
 
-    Box(Modifier.fillMaxSize().background(BackgroundScreen)) {
-        TopBackgroundHeader(Modifier.fillMaxWidth().height(200.dp))
-        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-            Surface(
-                color = Color.Transparent,
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier.background(Color.White.copy(alpha = 0.9f), CircleShape).size(48.dp)
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = TextPrimary)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.size(48.dp))
-                }
-            }
-
+    SubpageLayout(title = null, onBackClick = onBackClick, contentPadding = PaddingValues(0.dp)) {
+        Column(Modifier.fillMaxSize()) {
             if (!progressLoaded) {
                 Surface(
                     Modifier.fillMaxWidth().weight(1f),

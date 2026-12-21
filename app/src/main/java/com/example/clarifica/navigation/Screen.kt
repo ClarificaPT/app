@@ -19,6 +19,7 @@ sealed class Screen(
             "learn_collection/$collectionType?query=${android.net.Uri.encode(query)}"
     }
     data object Medications : Screen(route = "medications", title = "Medicamentos")
+    data object AddMedication : Screen(route = "add_medication", title = "Adicionar medicação")
     data object More : Screen(route = "more", title = "Mais")
 
     data object CourseDetail : Screen(route = "course_detail/{courseId}", title = "Detalhes do Curso") {

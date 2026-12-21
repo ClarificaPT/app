@@ -99,7 +99,7 @@ fun BiometricSetupScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
             shape = RoundedCornerShape(28.dp)
         ) {
             Text(

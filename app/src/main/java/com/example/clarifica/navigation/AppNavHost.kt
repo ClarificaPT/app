@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.features.achievements.ui.AchievementsScreen
 import com.example.clarifica.features.achievements.ui.AchievementsViewModel
@@ -22,6 +23,7 @@ import com.example.clarifica.features.learn.ui.LearnCollectionScreen
 import com.example.clarifica.features.learn.ui.LearnViewModel
 import com.example.clarifica.features.learn.ui.TopicDetailScreen
 import com.example.clarifica.features.medications.ui.MedicationDetailScreen
+import com.example.clarifica.features.medications.ui.AddMedicationScreen
 import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.more.ui.MoreScreen
@@ -169,6 +171,18 @@ fun AppNavHost(
                 onNavigate = { route -> navController.navigate(route) }
             )
         }
+        composable(Screen.AddMedication.route) { backStackEntry ->
+            val medicationListEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Screen.Medications.route)
+            }
+            val viewModel: MedicationsViewModel = hiltViewModel(medicationListEntry)
+            AddMedicationScreen(
+                innerPadding = innerPadding,
+                viewModel = viewModel,
+                onNavigate = { route -> navController.navigate(route) },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
         composable(Screen.More.route) {
             MoreScreen(
                 innerPadding = innerPadding,
@@ -182,7 +196,10 @@ fun AppNavHost(
         }
         composable(Screen.MedicationDetail.route) { backStackEntry ->
             val slug = backStackEntry.arguments?.getString("medicationSlug") ?: ""
-            val viewModel: MedicationsViewModel = hiltViewModel()
+            val medicationListEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Screen.Medications.route)
+            }
+            val viewModel: MedicationsViewModel = hiltViewModel(medicationListEntry)
             MedicationDetailScreen(
                 medicationSlug = slug,
                 viewModel = viewModel,

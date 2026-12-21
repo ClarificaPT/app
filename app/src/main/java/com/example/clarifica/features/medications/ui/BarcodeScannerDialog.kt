@@ -1,5 +1,6 @@
 package com.example.clarifica.features.medications.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.core.ui.theme.*
 
+@SuppressLint("UnrememberedMutableState")
 @Composable
 fun BarcodeScannerDialog(
     onDismiss: () -> Unit,
@@ -162,7 +164,7 @@ fun BarcodeScannerDialog(
                         onBarcodeScanned(manualBarcode)
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text("Pesquisar Código", color = Color.White)

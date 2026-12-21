@@ -3,6 +3,7 @@ package com.example.clarifica.features.medications.ui
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.clarifica.core.data.auth.AuthRepository
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.features.medications.data.Medication
 import com.example.clarifica.features.medications.data.MedicationRepository
@@ -10,13 +11,22 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.catch
 import javax.inject.Inject
 
 @HiltViewModel
 class MedicationsViewModel @Inject constructor(
-    private val repository: MedicationRepository
+    private val repository: MedicationRepository,
+    private val authRepository: AuthRepository
 ) : ViewModel() {
+
+    private var catalogJob: Job? = null
+    private var searchJob: Job? = null
+    private var savedMedicationsJob: Job? = null
 
     var selectedTab by mutableStateOf(0)
         private set
@@ -53,7 +63,7 @@ class MedicationsViewModel @Inject constructor(
 
     init {
         loadCatalog()
-        refreshSavedMedications()
+        observeSavedMedications()
     }
 
     fun selectTab(index: Int) {
@@ -62,7 +72,12 @@ class MedicationsViewModel @Inject constructor(
 
     fun updateSearchQuery(query: String) {
         searchQuery = query
-        loadCatalog()
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(300)
+            searchJob = null
+            loadCatalog()
+        }
     }
 
     fun selectTag(tag: String?) {
@@ -71,9 +86,12 @@ class MedicationsViewModel @Inject constructor(
     }
 
     fun loadCatalog() {
-        viewModelScope.launch {
+        catalogJob?.cancel()
+        val query = searchQuery
+        val tag = selectedTag
+        catalogJob = viewModelScope.launch {
             _medicationsState.value = Resource.Loading
-            val result = repository.getMedications(search = searchQuery, tag = selectedTag)
+            val result = repository.getMedications(search = query, tag = tag)
             if (result is Resource.Success) {
                 medications = result.data
             }
@@ -81,8 +99,18 @@ class MedicationsViewModel @Inject constructor(
         }
     }
 
-    fun refreshSavedMedications() {
-        savedMedications = repository.getSavedMedications()
+    private fun observeSavedMedications() {
+        val userId = authRepository.currentUserId
+        if (userId == null) {
+            savedMedications = emptyList()
+            return
+        }
+        savedMedicationsJob?.cancel()
+        savedMedicationsJob = viewModelScope.launch {
+            repository.observeSavedMedications(userId)
+                .catch { error -> errorMessage = "Não foi possível carregar as suas medicações." }
+                .collect { savedMedications = it }
+        }
     }
 
     fun scanBarcode(barcode: String) {
@@ -107,37 +135,87 @@ class MedicationsViewModel @Inject constructor(
         configuringMedication = null
     }
 
-    fun saveMedicationWithSchedule(medication: Medication, intervalHours: Int, dosageNote: String) {
+    fun saveMedicationWithSchedule(
+        medication: Medication,
+        everyDay: Boolean,
+        days: List<com.example.clarifica.features.medications.data.MedicationDaySchedule>,
+        iconKey: String,
+        iconTintHex: String,
+        iconBackgroundHex: String,
+        displayName: String,
+        notes: String
+    ) {
+        val userId = authRepository.currentUserId
+        if (userId == null) {
+            errorMessage = "Inicie sessão para guardar a medicação."
+            return
+        }
         val configured = medication.copy(
-            scheduleIntervalHours = intervalHours,
-            dosageNote = dosageNote,
-            lastTakenTimestamp = System.currentTimeMillis()
+            scheduleEveryDay = everyDay,
+            scheduleDays = days,
+            dosageNote = days.firstOrNull()?.doses?.firstOrNull()?.let { "${it.amount} ${it.unit}" } ?: medication.dosageNote,
+            lastTakenTimestamp = 0L,
+            iconKey = iconKey,
+            iconTintHex = iconTintHex,
+            iconBackgroundHex = iconBackgroundHex,
+            displayName = displayName,
+            notes = notes
         )
-        repository.saveMedication(configured)
-        refreshSavedMedications()
-        scanResultSuccessMessage = "Medicamento '${medication.name}' guardado com plano (${intervalHours}h)!"
-        configuringMedication = null
-        selectedMedicationDetail = configured
+        viewModelScope.launch {
+            try {
+                repository.saveMedication(userId, configured)
+                scanResultSuccessMessage = "Medicamento '${medication.name}' guardado com plano de toma!"
+                configuringMedication = null
+                selectedMedicationDetail = configured
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível guardar a medicação. Verifique a ligação e tente novamente."
+            }
+        }
     }
 
     fun recordDose(slug: String) {
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para registar uma toma."
+            return
+        }
         val now = System.currentTimeMillis()
-        repository.updateLastTaken(slug, now)
-        refreshSavedMedications()
-        selectedMedicationDetail = savedMedications.find { it.slug == slug } ?: selectedMedicationDetail?.copy(lastTakenTimestamp = now)
-        scanResultSuccessMessage = "Toma registada com sucesso!"
+        viewModelScope.launch {
+            try {
+                repository.updateLastTaken(userId, slug, now)
+                scanResultSuccessMessage = "Toma registada com sucesso!"
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível registar a toma. Tente novamente."
+            }
+        }
     }
 
-    fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String) {
-        repository.updateSchedule(slug, intervalHours, dosageNote)
-        refreshSavedMedications()
-        selectedMedicationDetail = savedMedications.find { it.slug == slug } ?: selectedMedicationDetail?.copy(scheduleIntervalHours = intervalHours, dosageNote = dosageNote)
-        scanResultSuccessMessage = "Plano de toma atualizado!"
+    fun updateSchedule(slug: String, everyDay: Boolean, days: List<com.example.clarifica.features.medications.data.MedicationDaySchedule>) {
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para atualizar o plano de toma."
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repository.updateSchedule(userId, slug, everyDay, days)
+                scanResultSuccessMessage = "Plano de toma atualizado!"
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível atualizar o plano de toma. Tente novamente."
+            }
+        }
     }
 
     fun removeSavedMedication(slug: String) {
-        repository.removeSavedMedication(slug)
-        refreshSavedMedications()
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para remover a medicação."
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repository.removeSavedMedication(userId, slug)
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível remover a medicação. Tente novamente."
+            }
+        }
     }
 
     fun selectMedication(medication: Medication) {
