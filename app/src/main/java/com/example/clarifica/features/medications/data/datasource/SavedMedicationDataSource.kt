@@ -17,6 +17,7 @@ interface SavedMedicationDataSource {
     fun observeSavedMedications(userId: String): Flow<List<Medication>>
     suspend fun saveMedication(userId: String, medication: Medication)
     suspend fun removeMedication(userId: String, slug: String)
+    suspend fun updateMedicationOrder(userId: String, slugs: List<String>)
     suspend fun updateLastTaken(userId: String, slug: String, timestamp: Long)
     suspend fun updateSchedule(userId: String, slug: String, everyDay: Boolean, days: List<MedicationDaySchedule>)
 }
@@ -37,8 +38,20 @@ class SavedMedicationDataSourceImpl @Inject constructor(
             }
             val saved = snapshot?.documents.orEmpty()
                 .mapNotNull { document -> document.toSavedMedication() }
-                .sortedByDescending { it.savedAtMillis }
-            trySend(saved)
+                .sortedWith(
+                    compareBy<Medication> { if (it.savedOrder >= 0) 0 else 1 }
+                        .thenBy { if (it.savedOrder >= 0) it.savedOrder.toLong() else -it.savedAtMillis }
+                )
+            if (saved.any { it.savedOrder < 0 }) {
+                val batch = firestore.batch()
+                saved.forEachIndexed { index, medication ->
+                    batch.update(medications(userId).document(medication.slug), "savedOrder", index)
+                }
+                batch.commit()
+                trySend(saved.mapIndexed { index, medication -> medication.copy(savedOrder = index) })
+            } else {
+                trySend(saved)
+            }
         }
         awaitClose { registration.remove() }
     }
@@ -51,6 +64,14 @@ class SavedMedicationDataSourceImpl @Inject constructor(
 
     override suspend fun removeMedication(userId: String, slug: String) {
         medications(userId).document(slug).delete().await()
+    }
+
+    override suspend fun updateMedicationOrder(userId: String, slugs: List<String>) {
+        val batch = firestore.batch()
+        slugs.forEachIndexed { index, slug ->
+            batch.update(medications(userId).document(slug), "savedOrder", index)
+        }
+        batch.commit().await()
     }
 
     override suspend fun updateLastTaken(userId: String, slug: String, timestamp: Long) {
@@ -102,7 +123,8 @@ class SavedMedicationDataSourceImpl @Inject constructor(
         "iconTintHex" to iconTintHex,
         "iconBackgroundHex" to iconBackgroundHex,
         "displayName" to displayName,
-        "notes" to notes
+        "notes" to notes,
+        "savedOrder" to savedOrder
     )
 
     private fun MedicationDaySchedule.toFirestoreMap(): Map<String, Any> = mapOf(
@@ -160,7 +182,8 @@ class SavedMedicationDataSourceImpl @Inject constructor(
             iconTintHex = getString("iconTintHex") ?: "#FFFFFF",
             iconBackgroundHex = getString("iconBackgroundHex") ?: "#005B3D",
             displayName = getString("displayName").orEmpty(),
-            notes = getString("notes").orEmpty()
+            notes = getString("notes").orEmpty(),
+            savedOrder = (getLong("savedOrder") ?: -1L).toInt()
         )
     }
 

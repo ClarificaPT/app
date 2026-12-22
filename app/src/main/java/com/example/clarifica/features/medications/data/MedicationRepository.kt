@@ -15,6 +15,7 @@ interface MedicationRepository {
     fun observeSavedMedications(userId: String): Flow<List<Medication>>
     suspend fun saveMedication(userId: String, medication: Medication)
     suspend fun removeSavedMedication(userId: String, slug: String)
+    suspend fun updateSavedMedicationOrder(userId: String, slugs: List<String>)
     suspend fun updateLastTaken(userId: String, slug: String, timestamp: Long)
     suspend fun updateSchedule(userId: String, slug: String, everyDay: Boolean, days: List<MedicationDaySchedule>)
 }
@@ -56,6 +57,9 @@ class MedicationRepositoryImpl @Inject constructor(
 
     override suspend fun removeSavedMedication(userId: String, slug: String) =
         savedMedicationDataSource.removeMedication(userId, slug)
+
+    override suspend fun updateSavedMedicationOrder(userId: String, slugs: List<String>) =
+        savedMedicationDataSource.updateMedicationOrder(userId, slugs)
 
     override suspend fun updateLastTaken(userId: String, slug: String, timestamp: Long) =
         savedMedicationDataSource.updateLastTaken(userId, slug, timestamp)

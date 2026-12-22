@@ -86,10 +86,15 @@ fun ConfigureMedicationScheduleSheet(
         dose.time.matches(Regex("^(?:[01]\\d|2[0-3]):[0-5]\\d$")) && (dose.amount.replace(',', '.').toDoubleOrNull() ?: 0.0) > 0.0
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = TextPrimary) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = Color.White,
+        contentColor = TextPrimary
+    ) {
         Column(
-            Modifier.fillMaxWidth().heightIn(max = 760.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            Modifier.fillMaxWidth().fillMaxHeight(0.92f).heightIn(max = 760.dp).padding(horizontal = 24.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -99,7 +104,11 @@ fun ConfigureMedicationScheduleSheet(
                 TextButton(onClick = onDismiss) { Text("Cancelar", color = TextSecondary) }
             }
             HorizontalDivider(color = BorderCard)
-            when (currentStep) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                when (currentStep) {
                 0 -> {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -167,7 +176,7 @@ fun ConfigureMedicationScheduleSheet(
                     Text("Plano de toma", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Surface(shape = RoundedCornerShape(16.dp), color = BackgroundScreen, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(if (everyDay) "Todos os dias" else "Dias específicos", fontWeight = FontWeight.Bold, color = TextPrimary)
+                            //Text(if (everyDay) "Todos os dias" else "Dias específicos", fontWeight = FontWeight.Bold, color = TextPrimary)
                             val reviewGroups = if (everyDay) listOf("Todos os dias" to (groups.firstOrNull()?.doses.orEmpty())) else groups.map { group ->
                                 weekdays.filter { it.first in group.days }.joinToString(", ") { it.second } to group.doses
                             }
@@ -181,6 +190,7 @@ fun ConfigureMedicationScheduleSheet(
                     OutlinedTextField(value = displayName, onValueChange = { displayName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nome a apresentar") }, singleLine = true)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Notas") }, minLines = 2)
                 }
+            }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (currentStep > 0) {
@@ -204,7 +214,7 @@ fun ConfigureMedicationScheduleSheet(
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
                 ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", maxLines = 1, softWrap = false, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

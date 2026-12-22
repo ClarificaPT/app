@@ -159,7 +159,9 @@ class MedicationsViewModel @Inject constructor(
             iconTintHex = iconTintHex,
             iconBackgroundHex = iconBackgroundHex,
             displayName = displayName,
-            notes = notes
+            notes = notes,
+            savedOrder = savedMedications.indexOfFirst { it.slug == medication.slug }
+                .takeIf { it >= 0 } ?: savedMedications.size
         )
         viewModelScope.launch {
             try {
@@ -209,11 +211,35 @@ class MedicationsViewModel @Inject constructor(
             errorMessage = "Inicie sessão para remover a medicação."
             return
         }
+        val remaining = savedMedications.filterNot { it.slug == slug }
+            .mapIndexed { index, medication -> medication.copy(savedOrder = index) }
+        savedMedications = remaining
         viewModelScope.launch {
             try {
                 repository.removeSavedMedication(userId, slug)
+                repository.updateSavedMedicationOrder(userId, remaining.map { it.slug })
             } catch (error: Exception) {
                 errorMessage = "Não foi possível remover a medicação. Tente novamente."
+            }
+        }
+    }
+
+    fun moveSavedMedication(fromIndex: Int, toIndex: Int) {
+        if (fromIndex !in savedMedications.indices || toIndex !in savedMedications.indices || fromIndex == toIndex) return
+        val reordered = savedMedications.toMutableList().apply {
+            add(toIndex, removeAt(fromIndex))
+        }.mapIndexed { index, medication -> medication.copy(savedOrder = index) }
+        savedMedications = reordered
+    }
+
+    fun persistSavedMedicationOrder() {
+        val userId = authRepository.currentUserId ?: return
+        val slugs = savedMedications.map { it.slug }
+        viewModelScope.launch {
+            try {
+                repository.updateSavedMedicationOrder(userId, slugs)
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível guardar a ordem das medicações. Tente novamente."
             }
         }
     }

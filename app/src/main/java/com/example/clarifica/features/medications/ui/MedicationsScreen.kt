@@ -2,6 +2,7 @@ package com.example.clarifica.features.medications.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,8 +10,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,9 +23,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SnackbarHost
@@ -31,18 +39,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.ui.components.MainPageLayout
 import com.example.clarifica.core.ui.theme.GreenPrimary
+import com.example.clarifica.core.ui.theme.BackgroundScreen
 import com.example.clarifica.core.ui.theme.TextPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
 import com.example.clarifica.features.medications.data.Medication
@@ -56,6 +72,12 @@ fun MedicationsScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var isEditing by remember { mutableStateOf(false) }
+    var draggedSlug by remember { mutableStateOf<String?>(null) }
+    var draggedOffsetY by remember { mutableStateOf(0f) }
+    var draggedPointerY by remember { mutableStateOf(0f) }
+    var draggedBaseCenterY by remember { mutableStateOf(0f) }
+    var medicationPendingRemoval by remember { mutableStateOf<Medication?>(null) }
+    val medicationCenters = remember { mutableStateMapOf<String, Float>() }
 
     LaunchedEffect(viewModel.scanResultSuccessMessage) {
         viewModel.scanResultSuccessMessage?.let { message ->
@@ -66,11 +88,13 @@ fun MedicationsScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = Color.Transparent
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { scaffoldPadding ->
         MainPageLayout(
             title = "Medicação",
             subtitle = "Acompanhe e registe as suas tomas.",
+            remainderBackground = BackgroundScreen,
             innerPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + scaffoldPadding.calculateTopPadding(),
                 bottom = innerPadding.calculateBottomPadding() + scaffoldPadding.calculateBottomPadding()
@@ -85,7 +109,10 @@ fun MedicationsScreen(
                     color = TextPrimary
                 )
                 if (viewModel.savedMedications.isNotEmpty()) {
-                    TextButton(onClick = { isEditing = !isEditing }) {
+                    TextButton(onClick = {
+                        if (isEditing) viewModel.persistSavedMedicationOrder()
+                        isEditing = !isEditing
+                    }) {
                         Text(if (isEditing) "Concluído" else "Editar", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     }
                 }
@@ -97,12 +124,60 @@ fun MedicationsScreen(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     viewModel.savedMedications.forEach { medication ->
-                        SavedMedicationRow(
-                            medication = medication,
-                            isEditing = isEditing,
-                            onOpen = { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) },
-                            onRemove = { viewModel.removeSavedMedication(medication.slug) }
-                        )
+                        key(medication.slug) {
+                            SavedMedicationRow(
+                                medication = medication,
+                                isEditing = isEditing,
+                                dragOffsetY = if (draggedSlug == medication.slug) draggedOffsetY else 0f,
+                                onPositioned = { medicationCenters[medication.slug] = it },
+                                onDragStart = {
+                                    draggedSlug = medication.slug
+                                    draggedBaseCenterY = medicationCenters[medication.slug] ?: 0f
+                                    draggedPointerY = draggedBaseCenterY
+                                    draggedOffsetY = 0f
+                                },
+                                onDrag = { deltaY ->
+                                    draggedSlug?.let { slug ->
+                                        val ordered = viewModel.savedMedications
+                                        val firstCenter = ordered.firstOrNull()?.let { medicationCenters[it.slug] }
+                                        val lastCenter = ordered.lastOrNull()?.let { medicationCenters[it.slug] }
+                                        val proposedPointerY = draggedPointerY + deltaY
+                                        draggedPointerY = if (firstCenter != null && lastCenter != null) {
+                                            proposedPointerY.coerceIn(firstCenter, lastCenter)
+                                        } else {
+                                            proposedPointerY
+                                        }
+                                        val from = ordered.indexOfFirst { it.slug == slug }
+                                        val nextIndex = when {
+                                            from < 0 -> from
+                                            draggedPointerY > draggedBaseCenterY && from < ordered.lastIndex -> from + 1
+                                            draggedPointerY < draggedBaseCenterY && from > 0 -> from - 1
+                                            else -> from
+                                        }
+                                        if (nextIndex != from && from >= 0) {
+                                            val nextCenter = medicationCenters[ordered[nextIndex].slug] ?: draggedBaseCenterY
+                                            val crossedBoundary = if (nextIndex > from) {
+                                                draggedPointerY > (draggedBaseCenterY + nextCenter) / 2f
+                                            } else {
+                                                draggedPointerY < (draggedBaseCenterY + nextCenter) / 2f
+                                            }
+                                            if (crossedBoundary) {
+                                                viewModel.moveSavedMedication(from, nextIndex)
+                                                draggedBaseCenterY = nextCenter
+                                            }
+                                        }
+                                        draggedOffsetY = draggedPointerY - draggedBaseCenterY
+                                    }
+                                },
+                                onDragEnd = {
+                                    if (draggedSlug != null) viewModel.persistSavedMedicationOrder()
+                                    draggedSlug = null
+                                    draggedOffsetY = 0f
+                                },
+                                onOpen = { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) },
+                                onRemove = { medicationPendingRemoval = medication }
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -115,6 +190,35 @@ fun MedicationsScreen(
                 }
             }
         }
+    }
+
+    medicationPendingRemoval?.let { medication ->
+        AlertDialog(
+            onDismissRequest = { medicationPendingRemoval = null },
+            title = { Text("Remover medicação", color = TextPrimary) },
+            text = {
+                Text(
+                    "Tem a certeza de que quer remover ${medication.displayName.ifBlank { medication.name }} da sua lista?",
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.removeSavedMedication(medication.slug)
+                        medicationPendingRemoval = null
+                    }
+                ) {
+                    Text("Remover", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { medicationPendingRemoval = null }) {
+                    Text("Cancelar", color = GreenPrimary)
+                }
+            },
+            containerColor = Color.White
+        )
     }
 }
 
@@ -147,40 +251,71 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
 private fun SavedMedicationRow(
     medication: Medication,
     isEditing: Boolean,
+    dragOffsetY: Float,
+    onPositioned: (Float) -> Unit,
+    onDragStart: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDragEnd: () -> Unit,
     onOpen: () -> Unit,
     onRemove: () -> Unit
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 142.dp).clickable(onClick = { if (isEditing) onRemove() else onOpen() }),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 124.dp)
+            .onGloballyPositioned { coordinates -> onPositioned(coordinates.boundsInRoot().center.y) }
+            .graphicsLayer {
+                translationY = dragOffsetY
+                shadowElevation = if (dragOffsetY != 0f) 18.dp.toPx() else 0f
+                scaleX = if (dragOffsetY != 0f) 1.015f else 1f
+                scaleY = if (dragOffsetY != 0f) 1.015f else 1f
+            }
+            .zIndex(if (dragOffsetY != 0f) 1f else 0f)
+            .clickable(enabled = !isEditing, onClick = onOpen),
         shape = RoundedCornerShape(20.dp),
         color = Color.White
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.width(96.dp).height(150.dp).background(medicationColor(medication.iconBackgroundHex, GreenPrimary)),
+                modifier = Modifier.width(96.dp).fillMaxHeight().background(medicationColor(medication.iconBackgroundHex, GreenPrimary)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(48.dp))
+                Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(44.dp))
             }
-            Column(modifier = Modifier.weight(1f).padding(start = 16.dp, top = 14.dp, bottom = 14.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(medication.displayName.ifBlank { medication.name }, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Column(modifier = Modifier.weight(1f).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(medication.displayName.ifBlank { medication.name }, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
                 val presentation = listOf(medication.pharmaceuticalForm, medication.strength).filter { it.isNotBlank() }.joinToString(" · ")
-                if (presentation.isNotBlank()) Text(presentation, fontSize = 16.sp, color = TextPrimary)
-                if (medication.activeSubstance.isNotBlank() && medication.activeSubstance != medication.name) {
-                    Text(medication.activeSubstance, fontSize = 14.sp, color = TextSecondary, maxLines = 1)
-                }
-                Spacer(Modifier.height(4.dp))
+                if (presentation.isNotBlank()) Text(presentation, fontSize = 14.sp, lineHeight = 18.sp, color = TextPrimary, maxLines = 1)
+                Spacer(Modifier.height(3.dp))
                 medicationScheduleLines(medication).forEach { line ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Icon(Icons.Filled.CalendarToday, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(16.dp))
-                        Text(line, fontSize = 14.sp, lineHeight = 18.sp, color = TextSecondary, maxLines = 2)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(Icons.Filled.CalendarToday, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
+                        Text(line, fontSize = 13.sp, lineHeight = 16.sp, color = TextSecondary, maxLines = 1)
                     }
                 }
             }
             if (isEditing) {
-                Icon(Icons.Filled.DeleteOutline, contentDescription = "Remover ${medication.name}", tint = TextSecondary, modifier = Modifier.padding(end = 14.dp).size(24.dp))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(onClick = onRemove, modifier = Modifier.size(42.dp)) {
+                        Icon(Icons.Filled.DeleteOutline, contentDescription = "Remover ${medication.name}", tint = TextSecondary)
+                    }
+                    Icon(
+                        Icons.Filled.DragHandle,
+                        contentDescription = "Arrastar para reordenar ${medication.name}",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(48.dp).pointerInput(medication.slug, isEditing) {
+                            detectDragGestures(
+                                onDragStart = { onDragStart() },
+                                onDragEnd = onDragEnd,
+                                onDragCancel = onDragEnd,
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    onDrag(dragAmount.y)
+                                }
+                            )
+                        }.padding(11.dp)
+                    )
+                }
             } else {
-                Icon(Icons.Filled.ChevronRight, contentDescription = "Abrir detalhes", tint = TextSecondary, modifier = Modifier.padding(end = 12.dp).size(24.dp))
+                Icon(Icons.Filled.ChevronRight, contentDescription = "Abrir detalhes", tint = TextSecondary, modifier = Modifier.padding(horizontal = 10.dp).size(22.dp))
             }
         }
     }
@@ -189,11 +324,14 @@ private fun SavedMedicationRow(
 private fun medicationScheduleLines(medication: Medication): List<String> {
     val schedules = medication.scheduleDays
     if (schedules.isEmpty()) return listOf("Horário por definir")
-    val grouped = schedules.groupBy { day -> day.doses.sortedBy { it.time }.joinToString(" · ") { "${it.time} (${it.amount} ${it.unit})" } }
-    return grouped.entries.take(2).map { (doseSummary, days) ->
+    val grouped = schedules.groupBy { day -> day.doses.sortedBy { it.time }.joinToString(", ") { it.time } }
+    val entries = grouped.entries.toList()
+    val visibleEntries = entries.take(2)
+    return visibleEntries.mapIndexed { index, (doseSummary, days) ->
         val dayLabel = if (medication.scheduleEveryDay) "Todos os dias" else days.mapNotNull { schedule ->
             listOf("", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom").getOrNull(schedule.dayOfWeek)
         }.distinct().joinToString(", ").ifBlank { "Dias específicos" }
-        if (doseSummary.isBlank()) dayLabel else "$dayLabel · $doseSummary"
+        val overflow = if (index == visibleEntries.lastIndex && entries.size > visibleEntries.size) " · +${entries.size - visibleEntries.size} horários" else ""
+        if (doseSummary.isBlank()) dayLabel else "$dayLabel · $doseSummary$overflow"
     }
 }

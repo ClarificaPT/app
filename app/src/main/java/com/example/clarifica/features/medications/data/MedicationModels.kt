@@ -45,5 +45,6 @@ data class Medication(
     val iconTintHex: String = "#FFFFFF",
     val iconBackgroundHex: String = "#005B3D",
     val displayName: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val savedOrder: Int = -1
 )
