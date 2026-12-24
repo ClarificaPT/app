@@ -56,6 +56,7 @@ class MedicationReminderReceiver : BroadcastReceiver() {
             .build())
         Log.i(TAG, "Notification posted id=${slug.hashCode()} channel=$CHANNEL_ID")
         MedicationReminderScheduler(context).scheduleNextFromSaved(slug)
+        MedicationScheduleWidgetProvider.refresh(context)
     }
 
     companion object {

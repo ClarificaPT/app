@@ -31,6 +31,7 @@ class MedicationReminderScheduler(private val context: Context) {
             Log.d(TAG, if (alarm == null) "No existing alarm for slug=${medication.slug}; scheduling next dose" else "Refreshing existing alarm for slug=${medication.slug}")
             scheduleNext(medication)
         }
+        MedicationScheduleWidgetProvider.refresh(context)
     }
 
     fun scheduleNext(medication: Medication, afterMillis: Long = System.currentTimeMillis()) {

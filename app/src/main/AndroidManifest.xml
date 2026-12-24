@@ -37,6 +37,21 @@
         </activity>
         <receiver android:name=".features.medications.ui.MedicationReminderReceiver" android:exported="false" />
         <receiver
+            android:name=".features.medications.ui.MedicationScheduleWidgetProvider"
+            android:exported="true"
+            android:label="Tomas de medicação">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/medication_schedule_widget_info" />
+        </receiver>
+        <service
+            android:name=".features.medications.ui.MedicationScheduleWidgetService"
+            android:exported="true"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <receiver
             android:name=".features.medications.ui.MedicationAlarmRescheduleReceiver"
             android:enabled="true"
             android:exported="true">
