@@ -3,6 +3,7 @@ package com.example.clarifica.features.medications.data.datasource
 import com.example.clarifica.features.medications.data.Medication
 import com.example.clarifica.features.medications.data.MedicationDaySchedule
 import com.example.clarifica.features.medications.data.MedicationDoseSchedule
+import com.example.clarifica.features.medications.data.MedicationDoseLog
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -15,6 +16,8 @@ import javax.inject.Inject
 
 interface SavedMedicationDataSource {
     fun observeSavedMedications(userId: String): Flow<List<Medication>>
+    fun observeDoseLogs(userId: String, startDateKey: String, endDateKey: String): Flow<List<MedicationDoseLog>>
+    suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog)
     suspend fun saveMedication(userId: String, medication: Medication)
     suspend fun removeMedication(userId: String, slug: String)
     suspend fun updateMedicationOrder(userId: String, slugs: List<String>)
@@ -28,6 +31,51 @@ class SavedMedicationDataSourceImpl @Inject constructor(
     private fun medications(userId: String) = firestore.collection("users")
         .document(userId)
         .collection("savedMedications")
+
+    private fun doseLogs(userId: String) = firestore.collection("users")
+        .document(userId)
+        .collection("medicationDoseLogs")
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeDoseLogs(userId: String, startDateKey: String, endDateKey: String): Flow<List<MedicationDoseLog>> = callbackFlow {
+        val registration = doseLogs(userId)
+            .whereGreaterThanOrEqualTo("dateKey", startDateKey)
+            .whereLessThanOrEqualTo("dateKey", endDateKey)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    close(error)
+                    return@addSnapshotListener
+                }
+                val logs = snapshot?.documents.orEmpty().mapNotNull { document ->
+                    MedicationDoseLog(
+                        id = document.id,
+                        dateKey = document.getString("dateKey") ?: return@mapNotNull null,
+                        medicationSlug = document.getString("medicationSlug") ?: return@mapNotNull null,
+                        doseTime = document.getString("doseTime") ?: return@mapNotNull null,
+                        doseIndex = (document.getLong("doseIndex") ?: 0L).toInt(),
+                        status = document.getString("status") ?: return@mapNotNull null,
+                        takenAtMillis = document.getLong("takenAtMillis") ?: 0L,
+                        updatedAtMillis = document.getLong("updatedAtMillis") ?: 0L
+                    )
+                }
+                trySend(logs)
+            }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog) {
+        doseLogs(userId).document(doseLog.id).set(
+            mapOf(
+                "dateKey" to doseLog.dateKey,
+                "medicationSlug" to doseLog.medicationSlug,
+                "doseTime" to doseLog.doseTime,
+                "doseIndex" to doseLog.doseIndex,
+                "status" to doseLog.status,
+                "takenAtMillis" to doseLog.takenAtMillis,
+                "updatedAtMillis" to doseLog.updatedAtMillis
+            )
+        ).await()
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeSavedMedications(userId: String): Flow<List<Medication>> = callbackFlow {

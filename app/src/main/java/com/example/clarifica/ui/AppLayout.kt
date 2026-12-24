@@ -13,6 +13,14 @@ import com.example.clarifica.core.ui.components.BottomNavigationBar
 import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
+import com.example.clarifica.features.medications.ui.MedicationReminderEvents
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import android.util.Log
+import androidx.compose.ui.text.font.FontWeight
 
 
 
@@ -24,10 +32,15 @@ fun AppLayout(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
+    val dueReminder by MedicationReminderEvents.dueReminder.collectAsState()
+    LaunchedEffect(dueReminder) {
+        dueReminder?.let { Log.i("MedicationReminder", "In-app reminder overlay received slug=${it.slug} name=${it.name}") }
+    }
 
     val isBottomBarVisible = currentRoute != Screen.Onboarding.route && 
                              currentRoute != Screen.Unlock.route &&
                              currentRoute != Screen.AddMedication.route &&
+                             currentRoute != Screen.MedicationDoses.route &&
                              currentRoute?.startsWith("create_pin") != true &&
                              currentRoute?.startsWith("biometric_setup") != true &&
                              currentRoute?.startsWith("topic_detail") != true &&
@@ -73,6 +86,30 @@ fun AppLayout(
             ) {
                 content(innerPadding)
             }
+        }
+        dueReminder?.let { reminder ->
+            AlertDialog(
+                onDismissRequest = {
+                    Log.i("MedicationReminder", "In-app reminder dismissed slug=${reminder.slug}")
+                    MedicationReminderEvents.clear()
+                },
+                title = { Text("Hora da medicação") },
+                text = { Text("${reminder.name}\n${reminder.dose}") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        Log.i("MedicationReminder", "In-app reminder marked taken slug=${reminder.slug}")
+                        MedicationReminderEvents.clear()
+                    }) {
+                        Text("Registar toma", fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        Log.i("MedicationReminder", "In-app reminder snoozed/dismissed slug=${reminder.slug}")
+                        MedicationReminderEvents.clear()
+                    }) { Text("Mais tarde") }
+                }
+            )
         }
     }
 }

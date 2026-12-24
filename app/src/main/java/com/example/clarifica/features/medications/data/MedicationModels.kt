@@ -12,6 +12,22 @@ data class MedicationDaySchedule(
     val doses: List<MedicationDoseSchedule>
 )
 
+data class MedicationDoseLog(
+    val id: String,
+    val dateKey: String,
+    val medicationSlug: String,
+    val doseTime: String,
+    val doseIndex: Int,
+    val status: String,
+    val takenAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L
+)
+
+object MedicationDoseStatus {
+    const val TAKEN = "taken"
+    const val SKIPPED = "skipped"
+}
+
 data class Medication(
     val slug: String,
     val name: String,

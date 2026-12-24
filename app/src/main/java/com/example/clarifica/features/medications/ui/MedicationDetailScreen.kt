@@ -106,7 +106,7 @@ fun MedicationDetailScreen(
                 if (isSaved) {
                     MedicationTodaySchedule(
                         medication = medication,
-                        onRecordDose = { viewModel.recordDose(medication.slug) }
+                        onEditPlan = { viewModel.promptConfigureMedication(medication) }
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -162,18 +162,19 @@ fun MedicationDetailScreen(
     }
 
     viewModel.configuringMedication?.takeIf { it.slug == medication.slug }?.let { configuringMedication ->
-        ConfigureMedicationScheduleSheet(
+        AddMedicationSheet(
             medication = configuringMedication,
+            startAt = MedicationSheetStart.SCHEDULE,
             onDismiss = viewModel::closeConfigureMedication,
-            onConfirm = { everyDay, days, iconKey, iconTint, iconBackground, displayName, notes ->
-                viewModel.saveMedicationWithSchedule(configuringMedication, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes)
+            onConfirm = { configured, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes ->
+                viewModel.saveMedicationWithSchedule(configured, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes)
             }
         )
     }
 }
 
 @Composable
-private fun MedicationTodaySchedule(medication: Medication, onRecordDose: () -> Unit) {
+private fun MedicationTodaySchedule(medication: Medication, onEditPlan: () -> Unit) {
     val calendar = java.util.Calendar.getInstance()
     val dayOfWeek = ((calendar.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7) + 1
     val todaySchedule = if (medication.scheduleEveryDay) medication.scheduleDays.firstOrNull { it.dayOfWeek == 0 }
@@ -195,14 +196,14 @@ private fun MedicationTodaySchedule(medication: Medication, onRecordDose: () -> 
             }
         }
         Button(
-            onClick = onRecordDose,
+            onClick = onEditPlan,
             colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
             shape = RoundedCornerShape(14.dp)
         ) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null)
+            Icon(Icons.Filled.Edit, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Registar toma", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("Editar plano", fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

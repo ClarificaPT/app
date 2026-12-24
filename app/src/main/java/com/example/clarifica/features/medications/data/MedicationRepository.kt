@@ -13,6 +13,8 @@ interface MedicationRepository {
     suspend fun getMedicationByBarcode(barcode: String): Resource<Medication?>
     suspend fun getMedicationBySlug(slug: String): Resource<Medication?>
     fun observeSavedMedications(userId: String): Flow<List<Medication>>
+    fun observeDoseLogs(userId: String, startDateKey: String, endDateKey: String): Flow<List<MedicationDoseLog>>
+    suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog)
     suspend fun saveMedication(userId: String, medication: Medication)
     suspend fun removeSavedMedication(userId: String, slug: String)
     suspend fun updateSavedMedicationOrder(userId: String, slugs: List<String>)
@@ -51,6 +53,12 @@ class MedicationRepositoryImpl @Inject constructor(
 
     override fun observeSavedMedications(userId: String): Flow<List<Medication>> =
         savedMedicationDataSource.observeSavedMedications(userId)
+
+    override fun observeDoseLogs(userId: String, startDateKey: String, endDateKey: String): Flow<List<MedicationDoseLog>> =
+        savedMedicationDataSource.observeDoseLogs(userId, startDateKey, endDateKey)
+
+    override suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog) =
+        savedMedicationDataSource.saveDoseLog(userId, doseLog)
 
     override suspend fun saveMedication(userId: String, medication: Medication) =
         savedMedicationDataSource.saveMedication(userId, medication)

@@ -117,7 +117,30 @@ fun MedicationsScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+
+            if (viewModel.savedMedications.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onNavigate(Screen.MedicationDoses.route) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.White
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Ver tomas",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = GreenPrimary
+                        )
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = GreenPrimary)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
 
             if (viewModel.savedMedications.isEmpty()) {
                 EmptyMedicationPlan(onAddMedication = { onNavigate(Screen.AddMedication.route) })

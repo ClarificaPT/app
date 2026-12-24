@@ -26,6 +26,7 @@ import com.example.clarifica.features.medications.ui.MedicationDetailScreen
 import com.example.clarifica.features.medications.ui.AddMedicationScreen
 import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
+import com.example.clarifica.features.medications.ui.MedicationDosesScreen
 import com.example.clarifica.features.more.ui.MoreScreen
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProceduresScreen
@@ -169,6 +170,16 @@ fun AppNavHost(
             MedicationsScreen(
                 innerPadding = innerPadding,
                 onNavigate = { route -> navController.navigate(route) }
+            )
+        }
+        composable(Screen.MedicationDoses.route) { backStackEntry ->
+            val medicationListEntry = remember(backStackEntry) {
+                navController.getBackStackEntry(Screen.Medications.route)
+            }
+            val viewModel: MedicationsViewModel = hiltViewModel(medicationListEntry)
+            MedicationDosesScreen(
+                viewModel = viewModel,
+                onBackClick = { navController.popBackStack() }
             )
         }
         composable(Screen.AddMedication.route) { backStackEntry ->

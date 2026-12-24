@@ -92,6 +92,15 @@ fun AddMedicationScreen(
                     onScan = { viewModel.setScannerOpen(true) },
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
+                TextButton(onClick = {
+                    viewModel.promptConfigureMedication(
+                        Medication(
+                            slug = "manual-${java.util.UUID.randomUUID()}", name = "", activeSubstance = "",
+                            description = "", maxDailyDose = "", barcode = "", tags = emptyList(),
+                            presentations = emptyList(), dos = emptyList(), donts = emptyList()
+                        )
+                    )
+                }) { Text("+  Adicionar manualmente", color = GreenPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
 
                 when (val state = medicationState) {
                     Resource.Loading -> CircularProgressIndicator(
@@ -147,11 +156,12 @@ fun AddMedicationScreen(
         )
     }
     viewModel.configuringMedication?.let { medication ->
-        ConfigureMedicationScheduleSheet(
+        AddMedicationSheet(
             medication = medication,
+            startAt = if (medication.slug.startsWith("manual-")) MedicationSheetStart.DETAILS else MedicationSheetStart.SCHEDULE,
             onDismiss = viewModel::closeConfigureMedication,
-            onConfirm = { everyDay, days, iconKey, iconTint, iconBackground, displayName, notes ->
-                viewModel.saveMedicationWithSchedule(medication, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes)
+            onConfirm = { configured, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes ->
+                viewModel.saveMedicationWithSchedule(configured, everyDay, days, iconKey, iconTint, iconBackground, displayName, notes)
             }
         )
     }
