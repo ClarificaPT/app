@@ -3,20 +3,39 @@ package com.example.clarifica.features.medications.ui
 import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.example.clarifica.core.data.auth.AuthRepository
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.features.medications.data.Medication
+import com.example.clarifica.features.medications.data.MedicationDoseLog
+import com.example.clarifica.features.medications.data.MedicationDoseStatus
 import com.example.clarifica.features.medications.data.MedicationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.catch
+import android.util.Log
 import javax.inject.Inject
 
 @HiltViewModel
 class MedicationsViewModel @Inject constructor(
-    private val repository: MedicationRepository
+    private val repository: MedicationRepository,
+    private val authRepository: AuthRepository,
+    @ApplicationContext context: Context
 ) : ViewModel() {
+    private val reminderScheduler = MedicationReminderScheduler(context)
+
+    private var catalogJob: Job? = null
+    private var searchJob: Job? = null
+    private var savedMedicationsJob: Job? = null
+    private var doseLogsJob: Job? = null
+    private var observedDoseLogsRange: Pair<String, String>? = null
 
     var selectedTab by mutableStateOf(0)
         private set
@@ -36,6 +55,9 @@ class MedicationsViewModel @Inject constructor(
     var savedMedications by mutableStateOf<List<Medication>>(emptyList())
         private set
 
+    var medicationDoseLogs by mutableStateOf<List<MedicationDoseLog>>(emptyList())
+        private set
+
     var selectedMedicationDetail by mutableStateOf<Medication?>(null)
         private set
 
@@ -53,7 +75,7 @@ class MedicationsViewModel @Inject constructor(
 
     init {
         loadCatalog()
-        refreshSavedMedications()
+        observeSavedMedications()
     }
 
     fun selectTab(index: Int) {
@@ -62,7 +84,12 @@ class MedicationsViewModel @Inject constructor(
 
     fun updateSearchQuery(query: String) {
         searchQuery = query
-        loadCatalog()
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(300)
+            searchJob = null
+            loadCatalog()
+        }
     }
 
     fun selectTag(tag: String?) {
@@ -71,9 +98,12 @@ class MedicationsViewModel @Inject constructor(
     }
 
     fun loadCatalog() {
-        viewModelScope.launch {
+        catalogJob?.cancel()
+        val query = searchQuery
+        val tag = selectedTag
+        catalogJob = viewModelScope.launch {
             _medicationsState.value = Resource.Loading
-            val result = repository.getMedications(search = searchQuery, tag = selectedTag)
+            val result = repository.getMedications(search = query, tag = tag)
             if (result is Resource.Success) {
                 medications = result.data
             }
@@ -81,8 +111,81 @@ class MedicationsViewModel @Inject constructor(
         }
     }
 
-    fun refreshSavedMedications() {
-        savedMedications = repository.getSavedMedications()
+    private fun observeSavedMedications() {
+        val userId = authRepository.currentUserId
+        if (userId == null) {
+            savedMedications = emptyList()
+            return
+        }
+        savedMedicationsJob?.cancel()
+        savedMedicationsJob = viewModelScope.launch {
+            repository.observeSavedMedications(userId)
+                .catch { error ->
+                    Log.e("MedicationReminder", "Failed observing saved medications; reminders cannot be synchronized", error)
+                    errorMessage = "Não foi possível carregar as suas medicações."
+                }
+                .collect {
+                    savedMedications = it
+                    Log.i("MedicationReminder", "Firestore emitted ${it.size} saved medication(s): ${it.joinToString { medication -> "${medication.slug}:${medication.scheduleDays}" }}")
+                    reminderScheduler.synchronize(it)
+                }
+        }
+    }
+
+    fun observeMedicationDoseLogs(startDateKey: String, endDateKey: String) {
+        val range = startDateKey to endDateKey
+        if (observedDoseLogsRange == range) return
+        observedDoseLogsRange = range
+        val userId = authRepository.currentUserId
+        if (userId == null) {
+            medicationDoseLogs = emptyList()
+            return
+        }
+        doseLogsJob?.cancel()
+        doseLogsJob = viewModelScope.launch {
+            repository.observeDoseLogs(userId, startDateKey, endDateKey)
+                .catch { error ->
+                    Log.e("MedicationDoses", "Failed observing dose logs for $startDateKey..$endDateKey", error)
+                    errorMessage = "Não foi possível carregar o registo das tomas."
+                }
+                .collect { medicationDoseLogs = it }
+        }
+    }
+
+    fun saveDoseStatus(
+        medicationSlug: String,
+        dateKey: String,
+        doseTime: String,
+        doseIndex: Int,
+        status: String
+    ) {
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para guardar o registo da toma."
+            return
+        }
+        if (status != MedicationDoseStatus.TAKEN && status != MedicationDoseStatus.SKIPPED) return
+        val id = "${dateKey}_${medicationSlug}_${doseTime.replace(":", "")}_$doseIndex"
+        val log = MedicationDoseLog(
+            id = id,
+            dateKey = dateKey,
+            medicationSlug = medicationSlug,
+            doseTime = doseTime,
+            doseIndex = doseIndex,
+            status = status,
+            takenAtMillis = if (status == MedicationDoseStatus.TAKEN) System.currentTimeMillis() else 0L,
+            updatedAtMillis = System.currentTimeMillis()
+        )
+        val previous = medicationDoseLogs.firstOrNull { it.id == id }
+        medicationDoseLogs = medicationDoseLogs.filterNot { it.id == id } + log
+        viewModelScope.launch {
+            try {
+                repository.saveDoseLog(userId, log)
+            } catch (error: Exception) {
+                Log.e("MedicationDoses", "Failed saving dose status id=$id", error)
+                medicationDoseLogs = medicationDoseLogs.filterNot { it.id == id } + listOfNotNull(previous)
+                errorMessage = "Não foi possível guardar o registo da toma. Tente novamente."
+            }
+        }
     }
 
     fun scanBarcode(barcode: String) {
@@ -107,37 +210,114 @@ class MedicationsViewModel @Inject constructor(
         configuringMedication = null
     }
 
-    fun saveMedicationWithSchedule(medication: Medication, intervalHours: Int, dosageNote: String) {
+    fun saveMedicationWithSchedule(
+        medication: Medication,
+        everyDay: Boolean,
+        days: List<com.example.clarifica.features.medications.data.MedicationDaySchedule>,
+        iconKey: String,
+        iconTintHex: String,
+        iconBackgroundHex: String,
+        displayName: String,
+        notes: String
+    ) {
+        val userId = authRepository.currentUserId
+        if (userId == null) {
+            errorMessage = "Inicie sessão para guardar a medicação."
+            return
+        }
         val configured = medication.copy(
-            scheduleIntervalHours = intervalHours,
-            dosageNote = dosageNote,
-            lastTakenTimestamp = System.currentTimeMillis()
+            scheduleEveryDay = everyDay,
+            scheduleDays = days,
+            dosageNote = days.firstOrNull()?.doses?.firstOrNull()?.let { "${it.amount} ${it.unit}" } ?: medication.dosageNote,
+            lastTakenTimestamp = 0L,
+            iconKey = iconKey,
+            iconTintHex = iconTintHex,
+            iconBackgroundHex = iconBackgroundHex,
+            displayName = displayName,
+            notes = notes,
+            savedOrder = savedMedications.indexOfFirst { it.slug == medication.slug }
+                .takeIf { it >= 0 } ?: savedMedications.size
         )
-        repository.saveMedication(configured)
-        refreshSavedMedications()
-        scanResultSuccessMessage = "Medicamento '${medication.name}' guardado com plano (${intervalHours}h)!"
-        configuringMedication = null
-        selectedMedicationDetail = configured
+        viewModelScope.launch {
+            try {
+                repository.saveMedication(userId, configured)
+                scanResultSuccessMessage = "Medicamento '${medication.name}' guardado com plano de toma!"
+                configuringMedication = null
+                selectedMedicationDetail = configured
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível guardar a medicação. Verifique a ligação e tente novamente."
+            }
+        }
     }
 
     fun recordDose(slug: String) {
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para registar uma toma."
+            return
+        }
         val now = System.currentTimeMillis()
-        repository.updateLastTaken(slug, now)
-        refreshSavedMedications()
-        selectedMedicationDetail = savedMedications.find { it.slug == slug } ?: selectedMedicationDetail?.copy(lastTakenTimestamp = now)
-        scanResultSuccessMessage = "Toma registada com sucesso!"
+        viewModelScope.launch {
+            try {
+                repository.updateLastTaken(userId, slug, now)
+                scanResultSuccessMessage = "Toma registada com sucesso!"
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível registar a toma. Tente novamente."
+            }
+        }
     }
 
-    fun updateSchedule(slug: String, intervalHours: Int, dosageNote: String) {
-        repository.updateSchedule(slug, intervalHours, dosageNote)
-        refreshSavedMedications()
-        selectedMedicationDetail = savedMedications.find { it.slug == slug } ?: selectedMedicationDetail?.copy(scheduleIntervalHours = intervalHours, dosageNote = dosageNote)
-        scanResultSuccessMessage = "Plano de toma atualizado!"
+    fun updateSchedule(slug: String, everyDay: Boolean, days: List<com.example.clarifica.features.medications.data.MedicationDaySchedule>) {
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para atualizar o plano de toma."
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repository.updateSchedule(userId, slug, everyDay, days)
+                scanResultSuccessMessage = "Plano de toma atualizado!"
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível atualizar o plano de toma. Tente novamente."
+            }
+        }
     }
 
     fun removeSavedMedication(slug: String) {
-        repository.removeSavedMedication(slug)
-        refreshSavedMedications()
+        val userId = authRepository.currentUserId ?: run {
+            errorMessage = "Inicie sessão para remover a medicação."
+            return
+        }
+        val remaining = savedMedications.filterNot { it.slug == slug }
+            .mapIndexed { index, medication -> medication.copy(savedOrder = index) }
+        savedMedications = remaining
+        viewModelScope.launch {
+            try {
+                repository.removeSavedMedication(userId, slug)
+                reminderScheduler.remove(slug)
+                repository.updateSavedMedicationOrder(userId, remaining.map { it.slug })
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível remover a medicação. Tente novamente."
+            }
+        }
+    }
+
+    fun moveSavedMedication(fromIndex: Int, toIndex: Int) {
+        if (fromIndex !in savedMedications.indices || toIndex !in savedMedications.indices || fromIndex == toIndex) return
+        val reordered = savedMedications.toMutableList().apply {
+            add(toIndex, removeAt(fromIndex))
+        }.mapIndexed { index, medication -> medication.copy(savedOrder = index) }
+        savedMedications = reordered
+    }
+
+    fun persistSavedMedicationOrder() {
+        val userId = authRepository.currentUserId ?: return
+        val slugs = savedMedications.map { it.slug }
+        viewModelScope.launch {
+            try {
+                repository.updateSavedMedicationOrder(userId, slugs)
+            } catch (error: Exception) {
+                errorMessage = "Não foi possível guardar a ordem das medicações. Tente novamente."
+            }
+        }
     }
 
     fun selectMedication(medication: Medication) {

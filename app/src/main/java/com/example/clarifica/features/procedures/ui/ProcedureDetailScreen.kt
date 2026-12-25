@@ -1,13 +1,11 @@
 package com.example.clarifica.features.procedures.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.clarifica.core.ui.components.TopBackgroundHeader
+import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.PrepStep
 import com.example.clarifica.features.procedures.data.Procedure
@@ -47,48 +45,11 @@ fun ProcedureDetailScreen(
             )
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
-    ) {
-        TopBackgroundHeader(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)
-        )
-
-        Scaffold(
-            containerColor = Color.Transparent,
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = procedure.title,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBackClick) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Voltar",
-                                tint = GreenPrimary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
-                )
-            }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = paddingValues.calculateTopPadding())
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+    SubpageLayout(title = "Detalhe do procedimento", onBackClick = onBackClick) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
                 // Header Category Badge & Title
                 Column {
                     Surface(
@@ -258,8 +219,7 @@ fun ProcedureDetailScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(40.dp))
-            }
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }

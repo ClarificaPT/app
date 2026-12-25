@@ -12,6 +12,8 @@ import com.example.clarifica.features.medications.data.MedicationRepository
 import com.example.clarifica.features.medications.data.MedicationRepositoryImpl
 import com.example.clarifica.features.medications.data.datasource.MedicationDataSource
 import com.example.clarifica.features.medications.data.datasource.MedicationDataSourceImpl
+import com.example.clarifica.features.medications.data.datasource.SavedMedicationDataSource
+import com.example.clarifica.features.medications.data.datasource.SavedMedicationDataSourceImpl
 import com.example.clarifica.features.procedures.data.ProcedureRepository
 import com.example.clarifica.features.procedures.data.ProcedureRepositoryImpl
 import dagger.Binds
@@ -47,6 +49,12 @@ abstract class RepositoryModule {
     abstract fun bindMedicationDataSource(
         impl: MedicationDataSourceImpl
     ): MedicationDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindSavedMedicationDataSource(
+        impl: SavedMedicationDataSourceImpl
+    ): SavedMedicationDataSource
 
     @Binds
     @Singleton

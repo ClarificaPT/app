@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -44,6 +45,7 @@ fun MainPageLayout(
     titleEmoji: String? = null,
     headerIllustration: @Composable (BoxScope.() -> Unit)? = null,
     onNotificationClick: () -> Unit = {},
+    remainderBackground: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val horizontalPadding = 16.dp
@@ -56,7 +58,7 @@ fun MainPageLayout(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().background(remainderBackground)
     ) {
         // Organic waves background
         TopBackgroundHeader(
