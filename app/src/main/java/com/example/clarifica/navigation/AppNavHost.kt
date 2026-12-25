@@ -29,6 +29,9 @@ import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.ui.MedicationDosesScreen
 import com.example.clarifica.features.more.ui.MoreScreen
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
+import com.example.clarifica.features.procedures.ui.ProcedureChecklistScreen
+import com.example.clarifica.features.procedures.ui.ProcedureChecklistsScreen
+import com.example.clarifica.features.procedures.ui.CreateProcedureInstanceScreen
 import com.example.clarifica.features.procedures.ui.ProceduresScreen
 import com.example.clarifica.features.procedures.ui.ProceduresViewModel
 import com.example.clarifica.features.onboarding.ui.OnboardingScreen
@@ -227,11 +230,43 @@ fun AppNavHost(
         }
         composable(Screen.ProcedureDetail.route) { backStackEntry ->
             val slug = backStackEntry.arguments?.getString("procedureSlug") ?: ""
-            val proceduresViewModel: ProceduresViewModel = hiltViewModel()
+            val proceduresEntry = remember(backStackEntry) { navController.getBackStackEntry(Screen.Procedures.route) }
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel(proceduresEntry)
             ProcedureDetailScreen(
                 procedureSlug = slug,
                 viewModel = proceduresViewModel,
+                onBackClick = { navController.popBackStack() },
+                onCreateInstance = { procedureSlug -> navController.navigate(Screen.ProcedureInstanceCreate.createRoute(procedureSlug)) }
+            )
+        }
+        composable(Screen.ProcedureInstanceCreate.route) { backStackEntry ->
+            val slug = backStackEntry.arguments?.getString("procedureSlug") ?: ""
+            val proceduresEntry = remember(backStackEntry) { navController.getBackStackEntry(Screen.Procedures.route) }
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel(proceduresEntry)
+            CreateProcedureInstanceScreen(
+                procedureSlug = slug,
+                viewModel = proceduresViewModel,
+                onBackClick = { navController.popBackStack() },
+                onCreated = { instanceId -> navController.navigate(Screen.ProcedureChecklist.createRoute(instanceId)) }
+            )
+        }
+        composable(Screen.ProcedureChecklist.route) { backStackEntry ->
+            val instanceId = backStackEntry.arguments?.getString("instanceId") ?: ""
+            val proceduresEntry = remember(backStackEntry) { navController.getBackStackEntry(Screen.Procedures.route) }
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel(proceduresEntry)
+            ProcedureChecklistScreen(
+                instanceId = instanceId,
+                viewModel = proceduresViewModel,
                 onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.ProcedureChecklists.route) { backStackEntry ->
+            val proceduresEntry = remember(backStackEntry) { navController.getBackStackEntry(Screen.Procedures.route) }
+            val proceduresViewModel: ProceduresViewModel = hiltViewModel(proceduresEntry)
+            ProcedureChecklistsScreen(
+                viewModel = proceduresViewModel,
+                onBackClick = { navController.popBackStack() },
+                onOpenChecklist = { instanceId -> navController.navigate(Screen.ProcedureChecklist.createRoute(instanceId)) }
             )
         }
         composable(Screen.Achievements.route) {

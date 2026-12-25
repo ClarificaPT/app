@@ -16,6 +16,10 @@ import com.example.clarifica.features.medications.data.datasource.SavedMedicatio
 import com.example.clarifica.features.medications.data.datasource.SavedMedicationDataSourceImpl
 import com.example.clarifica.features.procedures.data.ProcedureRepository
 import com.example.clarifica.features.procedures.data.ProcedureRepositoryImpl
+import com.example.clarifica.features.procedures.data.datasource.ProcedureDataSource
+import com.example.clarifica.features.procedures.data.datasource.ProcedureDataSourceImpl
+import com.example.clarifica.features.procedures.data.datasource.ProcedureChecklistProgressDataSource
+import com.example.clarifica.features.procedures.data.datasource.ProcedureChecklistProgressDataSourceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -67,6 +71,18 @@ abstract class RepositoryModule {
     abstract fun bindProcedureRepository(
         impl: ProcedureRepositoryImpl
     ): ProcedureRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindProcedureDataSource(
+        impl: ProcedureDataSourceImpl
+    ): ProcedureDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindProcedureChecklistProgressDataSource(
+        impl: ProcedureChecklistProgressDataSourceImpl
+    ): ProcedureChecklistProgressDataSource
 
     @Binds
     @Singleton
