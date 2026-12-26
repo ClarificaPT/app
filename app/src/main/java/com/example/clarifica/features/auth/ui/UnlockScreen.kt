@@ -1,15 +1,22 @@
 package com.example.clarifica.features.auth.ui
 
+import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -18,30 +25,34 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.example.clarifica.core.data.auth.SessionManagerImpl
+import com.example.clarifica.core.ui.components.ClarificaLogo
+import com.example.clarifica.core.ui.components.UlsHeaderBadge
+import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.data.preferences.UserPreferencesManager
 import com.example.clarifica.core.ui.data.security.BiometricHelper
 import com.example.clarifica.core.ui.data.security.PinManager
 import com.example.clarifica.core.ui.data.security.PinVerificationResult
-import com.example.clarifica.core.ui.theme.GreenAccent
-import com.example.clarifica.core.ui.theme.GreenPrimary
-import com.example.clarifica.core.ui.theme.TextPrimary
-import com.example.clarifica.core.ui.theme.TextSecondary
+import com.example.clarifica.core.ui.theme.*
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.delay
-
-import android.util.Log
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun UnlockScreen(
     activity: FragmentActivity,
-    onUnlockSuccess: () -> Unit
+    onUnlockSuccess: () -> Unit,
+    onSignOut: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val pinManager = remember { PinManager(context) }
     val sessionManager = remember { SessionManagerImpl(FirebaseAuth.getInstance()) }
     val userPreferencesManager = remember { UserPreferencesManager(context) }
     
+    val currentUser = sessionManager.getCurrentUser()
+    val userEmail = currentUser?.email
+
     val useBiometrics by userPreferencesManager.useBiometrics.collectAsState(initial = null)
     
     var enteredPin by remember { mutableStateOf("") }
@@ -103,47 +114,118 @@ fun UnlockScreen(
             .background(Color.White)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(40.dp))
-        
-        Text(
-            text = "Bem-vindo de volta",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary,
-            textAlign = TextAlign.Center
-        )
+        // 1. Top Bar: Official Institution Logo Badge + Sign Out Action
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            UlsHeaderBadge(logoSize = 24.dp)
 
-        Spacer(modifier = Modifier.height(8.dp))
+            TextButton(
+                onClick = {
+                    coroutineScope.launch {
+                        sessionManager.signOut()
+                        onSignOut()
+                    }
+                },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.Logout,
+                    contentDescription = "Sair",
+                    tint = TextSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "Mudar de conta",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = TextSecondary
+                )
+            }
+        }
 
-        Text(
-            text = "Introduza o seu PIN para aceder",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Normal,
-            color = TextSecondary,
-            textAlign = TextAlign.Center
-        )
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(32.dp))
+        // 2. Central Branding Header & Welcome
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = GreenContainer.copy(alpha = 0.6f),
+                modifier = Modifier
+                    .size(72.dp)
+                    .shadow(
+                        elevation = 4.dp,
+                        shape = CircleShape,
+                        spotColor = GreenPrimary.copy(alpha = 0.15f)
+                    )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    ClarificaLogo(modifier = Modifier.size(48.dp))
+                }
+            }
 
-        // 6 PIN Dots
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Clarifica",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = GreenPrimary,
+                letterSpacing = 0.5.sp
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Bem-vindo de volta",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = if (!userEmail.isNullOrBlank()) userEmail else "Introduza o seu PIN para aceder",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Normal,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
+
+        // 3. 6 PIN Dots
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             for (i in 0 until 6) {
                 val isFilled = i < enteredPin.length
-                val isError = pinErrorMessage != null && enteredPin.isEmpty() // Highlight error
+                val isError = pinErrorMessage != null && enteredPin.isEmpty()
                 Box(
                     modifier = Modifier
                         .size(18.dp)
                         .then(
                             if (isFilled) {
-                                Modifier.background(GreenPrimary, CircleShape)
+                                Modifier
+                                    .background(GreenPrimary, CircleShape)
+                                    .shadow(2.dp, CircleShape, spotColor = GreenPrimary)
                             } else if (isError) {
-                                Modifier.border(2.dp, Color.Red, CircleShape)
+                                Modifier.border(2.dp, Color(0xFFDC2626), CircleShape)
                             } else {
                                 Modifier.border(2.dp, GreenAccent.copy(alpha = 0.7f), CircleShape)
                             }
@@ -153,16 +235,24 @@ fun UnlockScreen(
         }
 
         if (pinErrorMessage != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = pinErrorMessage!!,
-                color = Color.Red,
-                fontSize = 14.sp
-            )
+            Spacer(modifier = Modifier.height(14.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = Color(0xFFFEF2F2),
+                border = BorderStroke(1.dp, Color(0xFFFECACA))
+            ) {
+                Text(
+                    text = pinErrorMessage!!,
+                    color = Color(0xFF991B1B),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
         }
 
-        if (biometricErrorMessage != null) {
-            Spacer(modifier = Modifier.height(8.dp))
+        if (biometricErrorMessage != null && pinErrorMessage == null) {
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = biometricErrorMessage!!,
                 color = TextSecondary,
@@ -173,36 +263,53 @@ fun UnlockScreen(
 
         Spacer(modifier = Modifier.weight(1f))
 
+        // 4. Biometrics trigger button if enabled
         if (useBiometrics == true) {
-            IconButton(
-                onClick = {
-                    Log.d("UnlockScreen", "Botão de impressão digital clicado no teclado do PIN")
-                    if (BiometricHelper.canAuthenticate(context)) {
-                        BiometricHelper.showBiometricPrompt(
-                            activity = activity,
-                            onSuccess = { 
-                                Log.d("UnlockScreen", "Botão dedo - showBiometricPrompt: onSuccess()")
-                                onUnlockSuccess() 
-                            },
-                            onError = { err -> 
-                                Log.e("UnlockScreen", "Botão dedo - showBiometricPrompt: onError() -> $err")
-                            }
-                        )
-                    }
-                },
-                modifier = Modifier.size(56.dp)
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable {
+                        Log.d("UnlockScreen", "Botão de impressão digital clicado no teclado do PIN")
+                        if (BiometricHelper.canAuthenticate(context)) {
+                            BiometricHelper.showBiometricPrompt(
+                                activity = activity,
+                                onSuccess = {
+                                    Log.d("UnlockScreen", "Botão dedo - showBiometricPrompt: onSuccess()")
+                                    onUnlockSuccess()
+                                },
+                                onError = { err ->
+                                    Log.e("UnlockScreen", "Botão dedo - showBiometricPrompt: onError() -> $err")
+                                }
+                            )
+                        }
+                    },
+                shape = RoundedCornerShape(20.dp),
+                color = GreenContainer.copy(alpha = 0.4f),
+                border = BorderStroke(1.dp, GreenPrimary.copy(alpha = 0.2f))
             ) {
-                Icon(
-                    imageVector = Icons.Default.Fingerprint,
-                    contentDescription = "Usar Biometria",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(40.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Fingerprint,
+                        contentDescription = "Usar Biometria",
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Usar Biometria",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GreenPrimary
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Custom Numeric Keypad
+        // 5. Custom Numeric Keypad
         NumericKeypad(
             onDigitClick = { digit ->
                 if (enteredPin.length < 6) {

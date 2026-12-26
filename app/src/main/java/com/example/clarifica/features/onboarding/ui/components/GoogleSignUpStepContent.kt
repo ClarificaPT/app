@@ -31,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.R
+import com.example.clarifica.core.ui.components.UlsHeaderBadge
 import com.example.clarifica.core.ui.theme.*
 
 @Composable
@@ -72,6 +73,9 @@ fun GoogleSignUpStepContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
         ) {
+            UlsHeaderBadge(logoSize = 22.dp)
+            Spacer(modifier = Modifier.height(16.dp))
+
             // Minimalist Frosted Badge for Google Icon
             Box(
                 modifier = Modifier

@@ -28,6 +28,8 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.CustomCredential
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import com.example.clarifica.R
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.onboarding.ui.components.GoogleSignUpStepContent
@@ -181,6 +183,13 @@ fun OnboardingScreen(
                             tint = GreenPrimary
                         )
                     }
+
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_sns_logo),
+                        contentDescription = "SNS - Serviço Nacional de Saúde",
+                        modifier = Modifier.height(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
                         text = if (currentStep < 3) onboardingPages[currentStep].topHeaderTitle

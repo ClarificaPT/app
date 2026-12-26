@@ -19,9 +19,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.clarifica.R
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.TopBackgroundHeader
-import com.example.clarifica.core.ui.components.UlsLogoBadge
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.Procedure
 import com.example.clarifica.navigation.Screen
@@ -63,22 +65,11 @@ fun ProceduresScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        UlsLogoBadge(modifier = Modifier.size(44.dp))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "ULS",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "Barcelos/Esposende",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = TextPrimary
-                            )
-                        }
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_sns_logo),
+                            contentDescription = "SNS - Serviço Nacional de Saúde",
+                            modifier = Modifier.height(34.dp)
+                        )
                     }
                 }
 
