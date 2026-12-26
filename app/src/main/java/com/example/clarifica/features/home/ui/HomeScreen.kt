@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -74,6 +75,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             HealthInfoBannerCard(onExplore = { onNavigate(Screen.Learn.route) })
+            HomeQuickAccess(onNavigate)
 
             HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
                 if (nextDoses.isEmpty()) {
@@ -116,12 +118,80 @@ fun HomeScreen(
                 }
             }
 
-            HomeSummary(
-                icon = Icons.Outlined.EmojiEvents,
-                title = "As minhas conquistas",
-                subtitle = "Consultar medalhas e progresso"
-            ) { onNavigate(Screen.Achievements.route) }
             Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeQuickAccess(onNavigate: (String) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tileHeight = (maxWidth - 12.dp) / 2
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Acesso rápido", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeQuickTile(
+                    "Aprender", "Explore conteúdos de saúde", Icons.AutoMirrored.Outlined.MenuBook,
+                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
+                ) { onNavigate(Screen.Learn.route) }
+                HomeQuickTile(
+                    "Medicação", "Consulte e registe as suas tomas", Icons.Outlined.Medication,
+                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
+                ) { onNavigate(Screen.Medications.route) }
+            }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeQuickTile(
+                    "Procedimentos", "Prepare os seus exames", Icons.Outlined.Assignment,
+                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
+                ) { onNavigate(Screen.Procedures.route) }
+                HomeQuickTile(
+                    "Conquistas", "Veja medalhas e progresso", Icons.Outlined.EmojiEvents,
+                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
+                ) { onNavigate(Screen.Achievements.route) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeQuickTile(
+    label: String,
+    description: String,
+    icon: ImageVector,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = Color.White,
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.dp, BorderCard)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(shape = RoundedCornerShape(14.dp), color = GreenContainer, modifier = Modifier.size(42.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(23.dp))
+                    }
+                }
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = GreenPrimary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Spacer(Modifier.height(4.dp))
+            Text(description, fontSize = 15.sp, lineHeight = 20.sp, color = TextSecondary)
         }
     }
 }
