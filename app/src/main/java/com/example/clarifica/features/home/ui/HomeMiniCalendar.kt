@@ -77,7 +77,7 @@ internal fun HomeMiniCalendar(
                 days.forEach { day ->
                     val isSelected = day == selectedDay
                     val hasEvents = doseCount(day) > 0 || procedureCount(day) > 0
-                    val weekday = SimpleDateFormat("EEE", locale).format(Date(day)).removeSuffix(".")
+                    val weekday = SimpleDateFormat("EEE", locale).format(Date(day)).first().uppercaseChar().toString()
                     val number = SimpleDateFormat("d", locale).format(Date(day))
                     val fullDate = SimpleDateFormat("EEEE, d 'de' MMMM", locale).format(Date(day))
                     Column(

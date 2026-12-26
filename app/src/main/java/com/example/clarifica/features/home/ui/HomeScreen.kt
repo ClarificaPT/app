@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.ui.components.MainPageLayout
-import com.example.clarifica.core.ui.components.HealthInfoBannerCard
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.learn.ui.LearnViewModel
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
@@ -75,8 +74,9 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
-            HealthInfoBannerCard(onExplore = { onNavigate(Screen.Learn.route) })
+            if (medications.savedMedications.isNotEmpty()) {
+                HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
+            }
             HomeQuickAccess(onNavigate)
 
             HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
