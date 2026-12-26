@@ -46,14 +46,6 @@ private val addBackgroundColors = listOf("#1976A5", "#606268", "#FFD400", "#FF76
 enum class MedicationSheetStart { DETAILS, SCHEDULE }
 
 @Composable
-private fun AddStepHeading(title: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        addMedicationIconPreview("medication", "#FFFFFF", "#006641", Modifier.size(96.dp))
-        Text(title, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
-
-@Composable
 private fun AddSelectionList(options: List<String>, selected: String, onSelect: (String) -> Unit) {
     Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = BackgroundScreen) {
         Column {
@@ -122,38 +114,58 @@ fun AddMedicationSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetMaxWidth = 640.dp,
         containerColor = Color.White,
         contentColor = TextPrimary
     ) {
-        Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.92f).heightIn(max = 760.dp).padding(horizontal = 24.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(listOf("Nome da medicação", "Tipo de medicação", "Dosagem", "Plano de toma", "Escolha um ícone", "Escolha as cores", "Rever detalhes")[currentStep + 3], fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text(if (startAt == MedicationSheetStart.DETAILS) "${currentStep + 4} de 7" else "${currentStep + 1} de 4 · ${medication.name}", fontSize = 15.sp, color = TextSecondary)
+        MedicationSheetLayout(
+            title = listOf("Nome da medicação", "Tipo de medicação", "Dosagem", "Plano de toma", "Escolha um ícone", "Escolha as cores", "Rever detalhes")[currentStep + 3],
+            subtitle = if (startAt == MedicationSheetStart.DETAILS) "Passo ${currentStep + 4} de 7" else "Passo ${currentStep + 1} de 4",
+            step = if (startAt == MedicationSheetStart.DETAILS) currentStep + 4 else currentStep + 1,
+            totalSteps = if (startAt == MedicationSheetStart.DETAILS) 7 else 4,
+            onDismiss = onDismiss,
+            actions = {
+                if (currentStep > (if (startAt == MedicationSheetStart.DETAILS) -3 else 0)) {
+                    OutlinedButton(
+                        onClick = { currentStep-- },
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+                    ) { Text("Anterior", fontSize = 16.sp) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancelar", color = TextSecondary) }
+                Button(
+                    onClick = {
+                        if (currentStep == -1) {
+                            groups = groups.map { group ->
+                                group.copy(doses = group.doses.map { it.copy(unit = addMedicationUnit(form)) })
+                            }
+                        }
+                        if (currentStep < 3) currentStep++ else {
+                            val schedule = if (everyDay) {
+                                listOf(MedicationDaySchedule(0, groups.firstOrNull()?.doses ?: listOf(defaultDose)))
+                            } else groups.flatMap { group -> group.days.map { day -> MedicationDaySchedule(day, group.doses) } }
+                            val configured = if (startAt == MedicationSheetStart.DETAILS) medication.copy(
+                                name = name.trim(), pharmaceuticalForm = form, strength = "${strength.trim()} $unit"
+                            ) else medication
+                            onConfirm(configured, everyDay, schedule, iconKey, iconTintHex, iconBackgroundHex, displayName.trim(), notes.trim())
+                        }
+                    },
+                    enabled = when (currentStep) { -3 -> name.isNotBlank(); -2 -> form.isNotBlank(); -1 -> strength.isNotBlank(); 0 -> scheduleValid; else -> true },
+                    modifier = Modifier.weight(1.35f).heightIn(min = 56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             }
-            HorizontalDivider(color = BorderCard)
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+        ) {
                 when (currentStep) {
                 -3 -> {
-                    AddStepHeading("Nome da medicação")
                     OutlinedTextField(value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Adicionar nome da medicação") }, singleLine = true)
                 }
                 -2 -> {
-                    AddStepHeading("Escolha o tipo de medicação")
                     Text("Tipos comuns", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     AddSelectionList(listOf("Cápsula", "Comprimido", "Líquido", "Tópico"), form) { form = it }
                     Text("Mais tipos", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     AddSelectionList(listOf("Creme", "Gotas", "Inalador", "Injeção", "Outro"), form) { form = it }
                 }
                 -1 -> {
-                    AddStepHeading("Adicione a dosagem")
                     Text("Dosagem", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     OutlinedTextField(value = strength, onValueChange = { strength = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Quantidade") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     Text("Escolha a unidade", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
@@ -241,38 +253,6 @@ fun AddMedicationSheet(
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Notas") }, minLines = 2)
                 }
             }
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (currentStep > (if (startAt == MedicationSheetStart.DETAILS) -3 else 0)) {
-                    OutlinedButton(
-                        onClick = { currentStep-- },
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
-                    ) { Text("Anterior", maxLines = 1, softWrap = false, fontSize = 16.sp) }
-                }
-                Button(
-                    onClick = {
-                        if (currentStep == -1) {
-                            groups = groups.map { group ->
-                                group.copy(doses = group.doses.map { it.copy(unit = addMedicationUnit(form)) })
-                            }
-                        }
-                        if (currentStep < 3) currentStep++ else {
-                            val schedule = if (everyDay) {
-                                listOf(MedicationDaySchedule(0, groups.firstOrNull()?.doses ?: listOf(defaultDose)))
-                            } else groups.flatMap { group -> group.days.map { day -> MedicationDaySchedule(day, group.doses) } }
-                            val configured = if (startAt == MedicationSheetStart.DETAILS) medication.copy(
-                                name = name.trim(), pharmaceuticalForm = form, strength = "${strength.trim()} $unit"
-                            ) else medication
-                            onConfirm(configured, everyDay, schedule, iconKey, iconTintHex, iconBackgroundHex, displayName.trim(), notes.trim())
-                        }
-                    },
-                    enabled = when (currentStep) { -3 -> name.isNotBlank(); -2 -> form.isNotBlank(); -1 -> strength.isNotBlank(); 0 -> scheduleValid; else -> true },
-                    modifier = Modifier.weight(1.35f).heightIn(min = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
-                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", maxLines = 1, softWrap = false, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-            }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

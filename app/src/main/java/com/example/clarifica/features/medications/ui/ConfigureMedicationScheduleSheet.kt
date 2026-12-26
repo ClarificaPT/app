@@ -90,24 +90,39 @@ fun ConfigureMedicationScheduleSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        sheetMaxWidth = 640.dp,
         containerColor = Color.White,
         contentColor = TextPrimary
     ) {
-        Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.92f).heightIn(max = 760.dp).padding(horizontal = 24.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(listOf("Plano de toma", "Escolha um ícone", "Escolha as cores", "Rever detalhes")[currentStep], fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text("${currentStep + 1} de 4 · ${medication.name}", fontSize = 15.sp, color = TextSecondary)
+        MedicationSheetLayout(
+            title = listOf("Plano de toma", "Escolha um ícone", "Escolha as cores", "Rever detalhes")[currentStep],
+            subtitle = "Passo ${currentStep + 1} de 4",
+            step = currentStep + 1,
+            totalSteps = 4,
+            onDismiss = onDismiss,
+            actions = {
+                if (currentStep > 0) {
+                    OutlinedButton(
+                        onClick = { currentStep-- },
+                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+                    ) { Text("Anterior", fontSize = 16.sp) }
                 }
-                TextButton(onClick = onDismiss) { Text("Cancelar", color = TextSecondary) }
+                Button(
+                    onClick = {
+                        if (currentStep < 3) currentStep++ else {
+                            val schedule = if (everyDay) {
+                                listOf(MedicationDaySchedule(0, groups.firstOrNull()?.doses ?: listOf(defaultDose)))
+                            } else groups.flatMap { group -> group.days.map { day -> MedicationDaySchedule(day, group.doses) } }
+                            onConfirm(everyDay, schedule, iconKey, iconTintHex, iconBackgroundHex, displayName.trim(), notes.trim())
+                        }
+                    },
+                    enabled = currentStep != 0 || scheduleValid,
+                    modifier = Modifier.weight(if (currentStep > 0) 1.35f else 1f).heightIn(min = 56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             }
-            HorizontalDivider(color = BorderCard)
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
+        ) {
                 when (currentStep) {
                 0 -> {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -191,30 +206,6 @@ fun ConfigureMedicationScheduleSheet(
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Notas") }, minLines = 2)
                 }
             }
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (currentStep > 0) {
-                    OutlinedButton(
-                        onClick = { currentStep-- },
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
-                    ) { Text("Anterior", maxLines = 1, softWrap = false, fontSize = 16.sp) }
-                }
-                Button(
-                    onClick = {
-                        if (currentStep < 3) currentStep++ else {
-                            val schedule = if (everyDay) {
-                                listOf(MedicationDaySchedule(0, groups.firstOrNull()?.doses ?: listOf(defaultDose)))
-                            } else groups.flatMap { group -> group.days.map { day -> MedicationDaySchedule(day, group.doses) } }
-                            onConfirm(everyDay, schedule, iconKey, iconTintHex, iconBackgroundHex, displayName.trim(), notes.trim())
-                        }
-                    },
-                    enabled = currentStep != 0 || scheduleValid,
-                    modifier = Modifier.weight(if (currentStep > 0) 1.35f else 1f).heightIn(min = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
-                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", maxLines = 1, softWrap = false, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-            }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }
