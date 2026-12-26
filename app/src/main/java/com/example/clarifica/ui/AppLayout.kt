@@ -6,7 +6,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.clarifica.core.ui.components.BottomNavigationBar
@@ -27,25 +26,15 @@ fun AppLayout(
     content: @Composable (PaddingValues) -> Unit
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentDestination = navBackStackEntry?.destination
-    val currentRoute = currentDestination?.route
+    val currentRoute = navBackStackEntry?.destination?.route
     val dueReminder by MedicationReminderEvents.dueReminder.collectAsState()
     LaunchedEffect(dueReminder) {
         dueReminder?.let { Log.i("MedicationReminder", "In-app reminder overlay received slug=${it.slug} name=${it.name}") }
     }
 
-    val isBottomBarVisible = currentRoute != Screen.Onboarding.route && 
-                             currentRoute != Screen.Unlock.route &&
-                             currentRoute != Screen.AddMedication.route &&
-                             currentRoute != Screen.MedicationDoses.route &&
-                             currentRoute?.startsWith("create_pin") != true &&
-                             currentRoute?.startsWith("biometric_setup") != true &&
-                             currentRoute?.startsWith("topic_detail") != true &&
-                             currentRoute?.startsWith("article_detail") != true
-
-    val selectedTabIndex = bottomNavScreens.indexOfFirst { screen ->
-        currentDestination?.hierarchy?.any { it.route == screen.route } == true
-    }.let { if (it >= 0) it else 0 }
+    val isBottomBarVisible = bottomNavScreens.any { it.route == currentRoute }
+    val selectedTabIndex = bottomNavScreens.indexOfFirst { it.route == currentRoute }
+        .coerceAtLeast(0)
 
     ClarificaTheme {
         Scaffold(
@@ -55,7 +44,7 @@ fun AppLayout(
                         selectedTab = selectedTabIndex,
                         onTabSelected = { index ->
                             val targetScreen = bottomNavScreens.getOrNull(index) ?: return@BottomNavigationBar
-                            val isAlreadySelected = currentDestination?.hierarchy?.any { it.route == targetScreen.route } == true
+                            val isAlreadySelected = currentRoute == targetScreen.route
                             val startDestination = navController.graph.findStartDestination()
 
                             if (!isAlreadySelected) {

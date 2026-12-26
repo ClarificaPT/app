@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -94,15 +95,30 @@ fun BottomNavigationBar(
                 )
 
                 BottomNavItem(
-                    label = "Mais",
+                    label = "Exames",
                     iconContent = {
-                        ThreeDotsIcon(
-                            color = if (selectedTab == 3) GreenAccent else TextSecondary,
-                            modifier = Modifier.size(20.dp)
+                        Icon(
+                            imageVector = Icons.Filled.Assignment,
+                            contentDescription = "Procedimentos e exames",
+                            tint = if (selectedTab == 3) GreenAccent else TextSecondary,
+                            modifier = Modifier.size(24.dp)
                         )
                     },
                     isSelected = selectedTab == 3,
                     onClick = { onTabSelected(3) },
+                    modifier = Modifier.weight(1f)
+                )
+
+                BottomNavItem(
+                    label = "Mais",
+                    iconContent = {
+                        ThreeDotsIcon(
+                            color = if (selectedTab == 4) GreenAccent else TextSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    isSelected = selectedTab == 4,
+                    onClick = { onTabSelected(4) },
                     modifier = Modifier.weight(1f)
                 )
             }

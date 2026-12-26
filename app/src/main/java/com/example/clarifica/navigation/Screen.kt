@@ -45,6 +45,16 @@ sealed class Screen(
         fun createRoute(slug: String) = "procedure_detail/$slug"
     }
 
+    data object ProcedureInstanceCreate : Screen(route = "procedure_instance_create/{procedureSlug}", title = "Adicionar procedimento") {
+        fun createRoute(slug: String) = "procedure_instance_create/$slug"
+    }
+
+    data object ProcedureChecklist : Screen(route = "procedure_checklist/{instanceId}", title = "Checklist do Procedimento") {
+        fun createRoute(instanceId: String) = "procedure_checklist/$instanceId"
+    }
+
+    data object ProcedureChecklists : Screen(route = "procedure_checklists", title = "As minhas checklists")
+
     data object Achievements : Screen(route = "achievements", title = "Conquistas")
 }
 
@@ -52,5 +62,6 @@ val bottomNavScreens = listOf(
     Screen.Home,
     Screen.Learn,
     Screen.Medications,
+    Screen.Procedures,
     Screen.More
 )
