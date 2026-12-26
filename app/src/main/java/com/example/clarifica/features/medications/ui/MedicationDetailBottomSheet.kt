@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.medications.data.Medication
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,107 +88,17 @@ fun MedicationDetailBottomSheet(
 
             // Interactive Schedule & Countdown Card (if saved)
             if (isSaved) {
-                var currentTime by remember { mutableStateOf(System.currentTimeMillis()) }
-                LaunchedEffect(Unit) {
-                    while (true) {
-                        delay(1000L)
-                        currentTime = System.currentTimeMillis()
-                    }
+                NextMedicationDoseCard(medication)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onEditSchedule) { Text("Alterar plano", color = GreenPrimary) }
                 }
-
-                val intervalMs = medication.scheduleIntervalHours * 60L * 60L * 1000L
-                val nextDoseTime = medication.lastTakenTimestamp + intervalMs
-                val diff = nextDoseTime - currentTime
-
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
-                    border = BorderStroke(1.dp, GreenPrimary.copy(alpha = 0.3f)),
-                    modifier = Modifier.fillMaxWidth()
+                Button(
+                    onClick = onRecordDose,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Filled.Alarm,
-                                    contentDescription = null,
-                                    tint = GreenPrimary,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "Plano de Toma Ativo",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = GreenPrimary
-                                )
-                            }
-                            TextButton(onClick = onEditSchedule, contentPadding = PaddingValues(0.dp)) {
-                                Text(text = "Alterar", fontSize = 13.sp, color = GreenPrimary, fontWeight = FontWeight.Bold)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = "Frequência: De ${medication.scheduleIntervalHours} em ${medication.scheduleIntervalHours} horas (${medication.dosageNote})",
-                            fontSize = 14.sp,
-                            color = TextPrimary
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        if (medication.lastTakenTimestamp == 0L) {
-                            Text(
-                                text = "⏱️ Ainda não registou nenhuma toma.",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFFD32F2F)
-                            )
-                        } else if (diff <= 0) {
-                            Text(
-                                text = "⏰ Altura de tomar! O horário da próxima toma já passou.",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFD32F2F)
-                            )
-                        } else {
-                            val hours = diff / (3600 * 1000)
-                            val minutes = (diff % (3600 * 1000)) / (60 * 1000)
-                            val seconds = (diff % (60 * 1000)) / 1000
-                            Text(
-                                text = "⏳ Próxima toma em: ${hours}h ${minutes}m ${seconds}s",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = GreenPrimary
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Button(
-                            onClick = onRecordDose,
-                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Tomei Agora (Registar Toma)",
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
+                    Text("Registar toma", fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))

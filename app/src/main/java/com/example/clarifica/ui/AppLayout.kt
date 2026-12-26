@@ -14,13 +14,10 @@ import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
 import com.example.clarifica.features.medications.ui.MedicationReminderEvents
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.example.clarifica.features.medications.ui.MedicationReminderDialog
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import android.util.Log
-import androidx.compose.ui.text.font.FontWeight
 
 
 
@@ -88,27 +85,15 @@ fun AppLayout(
             }
         }
         dueReminder?.let { reminder ->
-            AlertDialog(
-                onDismissRequest = {
-                    Log.i("MedicationReminder", "In-app reminder dismissed slug=${reminder.slug}")
+            MedicationReminderDialog(
+                reminder = reminder,
+                onRegister = {
                     MedicationReminderEvents.clear()
-                },
-                title = { Text("Hora da medicação") },
-                text = { Text("${reminder.name}\n${reminder.dose}") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        Log.i("MedicationReminder", "In-app reminder marked taken slug=${reminder.slug}")
-                        MedicationReminderEvents.clear()
-                    }) {
-                        Text("Registar toma", fontWeight = FontWeight.Bold)
+                    navController.navigate(Screen.MedicationDoses.route) {
+                        launchSingleTop = true
                     }
                 },
-                dismissButton = {
-                    TextButton(onClick = {
-                        Log.i("MedicationReminder", "In-app reminder snoozed/dismissed slug=${reminder.slug}")
-                        MedicationReminderEvents.clear()
-                    }) { Text("Mais tarde") }
-                }
+                onDismiss = { MedicationReminderEvents.clear() }
             )
         }
     }

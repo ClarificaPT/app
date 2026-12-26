@@ -182,6 +182,7 @@ private fun MedicationTodaySchedule(medication: Medication, onEditPlan: () -> Un
     val doses = todaySchedule?.doses.orEmpty()
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NextMedicationDoseCard(medication)
         HorizontalDivider(color = BorderCard)
         Text("Plano de toma", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(if (medication.scheduleEveryDay) "Todos os dias" else weekdaysLabel(dayOfWeek), fontSize = 15.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)

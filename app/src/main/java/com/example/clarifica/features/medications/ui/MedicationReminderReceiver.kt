@@ -14,7 +14,12 @@ import com.example.clarifica.MainActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-data class DueMedicationReminder(val slug: String, val name: String, val dose: String)
+data class DueMedicationReminder(
+    val slug: String,
+    val name: String,
+    val dose: String,
+    val scheduledAtMillis: Long = 0L
+)
 
 object MedicationReminderEvents {
     private val _dueReminder = MutableStateFlow<DueMedicationReminder?>(null)
@@ -33,7 +38,8 @@ class MedicationReminderReceiver : BroadcastReceiver() {
         val name = intent.getStringExtra(MedicationReminderScheduler.EXTRA_NAME).orEmpty()
         val dose = intent.getStringExtra(MedicationReminderScheduler.EXTRA_DOSE).orEmpty()
         Log.i(TAG, "Showing reminder slug=$slug name=$name dose=$dose notificationsEnabled=${androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()}")
-        MedicationReminderEvents.post(DueMedicationReminder(slug, name, dose))
+        val scheduledAt = intent.getLongExtra(MedicationReminderScheduler.EXTRA_SCHEDULED_AT, 0L)
+        MedicationReminderEvents.post(DueMedicationReminder(slug, name, dose, scheduledAt))
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Lembretes de medicação", NotificationManager.IMPORTANCE_HIGH))
