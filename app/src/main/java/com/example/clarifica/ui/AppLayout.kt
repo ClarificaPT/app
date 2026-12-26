@@ -14,6 +14,10 @@ import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
 import com.example.clarifica.features.medications.ui.MedicationReminderEvents
 import com.example.clarifica.features.medications.ui.MedicationReminderDialog
+import com.example.clarifica.features.medications.ui.DueMedicationReminder
+import com.example.clarifica.features.medications.ui.MedicationsViewModel
+import com.example.clarifica.features.medications.data.MedicationDoseStatus
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import android.util.Log
@@ -74,16 +78,40 @@ fun AppLayout(
             }
         }
         dueReminder?.let { reminder ->
-            MedicationReminderDialog(
-                reminder = reminder,
-                onRegister = {
-                    MedicationReminderEvents.clear()
-                    navController.navigate(Screen.MedicationDoses.route) {
-                        launchSingleTop = true
-                    }
-                },
-                onDismiss = { MedicationReminderEvents.clear() }
-            )
+            MedicationReminderActions(reminder)
         }
     }
+}
+
+
+@Composable
+private fun MedicationReminderActions(
+    reminder: DueMedicationReminder,
+    viewModel: MedicationsViewModel = hiltViewModel()
+) {
+    var saving by remember(reminder) { mutableStateOf(false) }
+    var error by remember(reminder) { mutableStateOf<String?>(null) }
+
+    fun saveStatus(status: String) {
+        if (saving) return
+        saving = true
+        error = null
+        viewModel.saveReminderDoseStatus(reminder, status) { saved ->
+            saving = false
+            if (saved) {
+                MedicationReminderEvents.clear()
+            } else {
+                error = "Não foi possível guardar a toma. Verifique o plano e tente novamente."
+            }
+        }
+    }
+
+    MedicationReminderDialog(
+        reminder = reminder,
+        onTaken = { saveStatus(MedicationDoseStatus.TAKEN) },
+        onNotTaken = { saveStatus(MedicationDoseStatus.SKIPPED) },
+        onDismiss = { if (!saving) MedicationReminderEvents.clear() },
+        isSaving = saving,
+        errorMessage = error
+    )
 }

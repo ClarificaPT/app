@@ -1,5 +1,6 @@
 package com.example.clarifica.features.achievements.ui
 
+import com.example.clarifica.core.ui.components.BrandHeaderLogos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,11 +68,7 @@ fun AchievementsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_sns_logo),
-                            contentDescription = "SNS - Serviço Nacional de Saúde",
-                            modifier = Modifier.height(34.dp)
-                        )
+                        BrandHeaderLogos(logoHeight = 34.dp)
                     }
                 }
 

@@ -71,11 +71,7 @@ fun UlsHeaderBadge(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_sns_logo),
-                contentDescription = "SNS - Serviço Nacional de Saúde",
-                modifier = Modifier.height(20.dp)
-            )
+            BrandHeaderLogos(logoHeight = 20.dp)
         }
     }
 }

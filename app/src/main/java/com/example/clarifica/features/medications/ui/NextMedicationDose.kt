@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -135,6 +137,8 @@ private fun CircularDoseTimer(progress: Float, remaining: String) {
                     startAngle = -90f,
                     sweepAngle = 360f * animatedProgress,
                     useCenter = false,
+                    topLeft = Offset((size.width - radius * 2) / 2, (size.height - radius * 2) / 2),
+                    size = Size(radius * 2, radius * 2),
                     style = Stroke(stroke, cap = StrokeCap.Round)
                 )
             }

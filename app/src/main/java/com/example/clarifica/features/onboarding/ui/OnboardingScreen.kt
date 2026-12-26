@@ -1,5 +1,6 @@
 package com.example.clarifica.features.onboarding.ui
 
+import com.example.clarifica.core.ui.components.BrandHeaderLogos
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -185,11 +186,7 @@ fun OnboardingScreen(
                         )
                     }
 
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_sns_logo),
-                        contentDescription = "SNS - Serviço Nacional de Saúde",
-                        modifier = Modifier.height(20.dp)
-                    )
+                    BrandHeaderLogos(logoHeight = 20.dp)
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(

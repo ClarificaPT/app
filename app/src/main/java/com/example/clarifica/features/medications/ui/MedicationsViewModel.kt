@@ -157,13 +157,18 @@ class MedicationsViewModel @Inject constructor(
         dateKey: String,
         doseTime: String,
         doseIndex: Int,
-        status: String
+        status: String,
+        onResult: (Boolean) -> Unit = {}
     ) {
         val userId = authRepository.currentUserId ?: run {
             errorMessage = "Inicie sessão para guardar o registo da toma."
+            onResult(false)
             return
         }
-        if (status != MedicationDoseStatus.TAKEN && status != MedicationDoseStatus.SKIPPED) return
+        if (status != MedicationDoseStatus.TAKEN && status != MedicationDoseStatus.SKIPPED) {
+            onResult(false)
+            return
+        }
         val id = "${dateKey}_${medicationSlug}_${doseTime.replace(":", "")}_$doseIndex"
         val log = MedicationDoseLog(
             id = id,
@@ -180,12 +185,38 @@ class MedicationsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 repository.saveDoseLog(userId, log)
+                onResult(true)
             } catch (error: Exception) {
                 Log.e("MedicationDoses", "Failed saving dose status id=$id", error)
                 medicationDoseLogs = medicationDoseLogs.filterNot { it.id == id } + listOfNotNull(previous)
                 errorMessage = "Não foi possível guardar o registo da toma. Tente novamente."
+                onResult(false)
             }
         }
+    }
+
+
+    fun saveReminderDoseStatus(reminder: DueMedicationReminder, status: String, onResult: (Boolean) -> Unit) {
+        val medication = savedMedications.find { it.slug == reminder.slug }
+        if (medication == null || reminder.scheduledAtMillis <= 0L) {
+            onResult(false)
+            return
+        }
+        val calendar = java.util.Calendar.getInstance().apply { timeInMillis = reminder.scheduledAtMillis }
+        val dayOfWeek = ((calendar.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7) + 1
+        val schedule = medication.scheduleDays.firstOrNull {
+            it.dayOfWeek == if (medication.scheduleEveryDay) 0 else dayOfWeek
+        }
+        val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(calendar.time)
+        val index = schedule?.doses?.indexOfFirst {
+            it.time == time && "${it.amount} ${it.unit}" == reminder.dose
+        } ?: -1
+        if (index < 0) {
+            onResult(false)
+            return
+        }
+        val dateKey = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(calendar.time)
+        saveDoseStatus(reminder.slug, dateKey, time, index, status, onResult)
     }
 
     fun scanBarcode(barcode: String) {

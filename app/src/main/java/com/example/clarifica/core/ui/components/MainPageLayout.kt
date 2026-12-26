@@ -204,11 +204,7 @@ fun MainPageLayout(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_sns_logo),
-                        contentDescription = "SNS - Serviço Nacional de Saúde",
-                        modifier = Modifier.height(34.dp)
-                    )
+                    BrandHeaderLogos(logoHeight = 34.dp)
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Emergency SOS Button
