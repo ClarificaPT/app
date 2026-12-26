@@ -32,6 +32,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.example.clarifica.R
 import com.example.clarifica.core.ui.theme.*
+import com.example.clarifica.features.onboarding.ui.components.GoogleContinueButton
 import com.example.clarifica.features.onboarding.ui.components.GoogleSignUpStepContent
 import com.example.clarifica.features.onboarding.ui.components.IntroStepContent
 import com.example.clarifica.features.onboarding.ui.components.WelcomeChoiceScreen
@@ -280,26 +281,7 @@ fun OnboardingScreen(
                             onAgeChange = { ageInput = it }
                         )
                         5 -> GoogleSignUpStepContent(
-                            isAuthenticating = viewModel.isAuthenticating,
-                            errorMessage = viewModel.authErrorMessage,
-                            onGoogleClick = {
-                                coroutineScope.launch {
-                                    val token = getIdTokenFromGoogle()
-                                    if (token != null) {
-                                        viewModel.signUpWithGoogle(
-                                            idToken = token,
-                                            gender = selectedGender ?: "Outro",
-                                            age = ageInput.toIntOrNull() ?: 25,
-                                            onSuccess = { uid ->
-                                                onNavigate(Screen.CreatePin.createRoute(uid))
-                                            },
-                                            onError = { msg ->
-                                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                                            }
-                                        )
-                                    }
-                                }
-                            }
+                            errorMessage = viewModel.authErrorMessage
                         )
                     }
                 }
@@ -307,6 +289,30 @@ fun OnboardingScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (flowMode == "SIGN_UP" && currentStep == 5) {
+            GoogleContinueButton(
+                isAuthenticating = viewModel.isAuthenticating,
+                onGoogleClick = {
+                    coroutineScope.launch {
+                        val token = getIdTokenFromGoogle()
+                        if (token != null) {
+                            viewModel.signUpWithGoogle(
+                                idToken = token,
+                                gender = selectedGender ?: "Outro",
+                                age = ageInput.toIntOrNull() ?: 25,
+                                onSuccess = { uid ->
+                                    onNavigate(Screen.CreatePin.createRoute(uid))
+                                },
+                                onError = { msg ->
+                                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                }
+                            )
+                        }
+                    }
+                }
+            )
+        }
 
         if (flowMode == "SIGN_UP" && currentStep < 5) {
             val isNextEnabled = when (currentStep) {
