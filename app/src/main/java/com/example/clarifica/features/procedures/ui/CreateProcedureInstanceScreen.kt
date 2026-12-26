@@ -1,51 +1,31 @@
 package com.example.clarifica.features.procedures.ui
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.SubpageLayout
-import com.example.clarifica.core.ui.theme.GreenContainer
-import com.example.clarifica.core.ui.theme.GreenPrimary
-import com.example.clarifica.core.ui.theme.TextPrimary
-import com.example.clarifica.core.ui.theme.TextSecondary
+import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.Procedure
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun CreateProcedureInstanceScreen(
@@ -56,39 +36,12 @@ fun CreateProcedureInstanceScreen(
 ) {
     val detailState by viewModel.procedureDetailState.collectAsState()
     LaunchedEffect(procedureSlug) { viewModel.loadProcedure(procedureSlug) }
-    val context = LocalContext.current
-    val today = remember {
-        Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+    var procedureDateMillis by rememberSaveable(procedureSlug) {
+        mutableLongStateOf(localDateStart(System.currentTimeMillis()))
     }
-    var procedureDateMillis by remember { mutableLongStateOf(today) }
-    var datePickerOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(datePickerOpen, procedureDateMillis) {
-        if (datePickerOpen) {
-            val selected = Calendar.getInstance().apply { timeInMillis = procedureDateMillis }
-            val dialog = DatePickerDialog(
-                context,
-                { _, year, month, day ->
-                    procedureDateMillis = Calendar.getInstance().apply {
-                        set(year, month, day, 0, 0, 0)
-                        set(Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                    datePickerOpen = false
-                },
-                selected.get(Calendar.YEAR),
-                selected.get(Calendar.MONTH),
-                selected.get(Calendar.DAY_OF_MONTH)
-            )
-            dialog.setOnCancelListener { datePickerOpen = false }
-            dialog.show()
-        }
-    }
+    var datePickerOpen by rememberSaveable(procedureSlug) { mutableStateOf(false) }
 
-    SubpageLayout(title = "Adicionar procedimento", onBackClick = onBackClick) {
+    SubpageLayout(title = "Adicionar ao plano", onBackClick = onBackClick) {
         when (val state = detailState) {
             Resource.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = GreenPrimary)
@@ -98,12 +51,23 @@ fun CreateProcedureInstanceScreen(
                 CreateProcedureInstanceContent(
                     procedure = procedure,
                     procedureDateMillis = procedureDateMillis,
-                    datePickerOpen = { datePickerOpen = true },
+                    onPickDate = { datePickerOpen = true },
                     viewModel = viewModel,
                     onCreated = onCreated
                 )
-            } ?: Text("Não foi possível encontrar este procedimento.", Modifier.padding(24.dp), color = TextPrimary, fontSize = 17.sp)
+            } ?: Text("Não foi possível encontrar este procedimento.", Modifier.padding(24.dp), color = TextPrimary)
         }
+    }
+
+    if (datePickerOpen) {
+        ProcedureDatePicker(
+            selectedDate = procedureDateMillis,
+            onDismiss = { datePickerOpen = false },
+            onConfirm = {
+                procedureDateMillis = it
+                datePickerOpen = false
+            }
+        )
     }
 }
 
@@ -111,64 +75,121 @@ fun CreateProcedureInstanceScreen(
 private fun CreateProcedureInstanceContent(
     procedure: Procedure,
     procedureDateMillis: Long,
-    datePickerOpen: () -> Unit,
+    onPickDate: () -> Unit,
     viewModel: ProceduresViewModel,
     onCreated: (String) -> Unit
 ) {
     val dateTitle = remember(procedureDateMillis) {
-        SimpleDateFormat("d 'de' MMMM 'de' yyyy", Locale("pt", "PT")).format(Date(procedureDateMillis))
+        SimpleDateFormat("EEEE, d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("pt-PT"))
+            .format(Date(procedureDateMillis)).replaceFirstChar { it.uppercase() }
     }
-    Column(
-        Modifier.fillMaxSize().padding(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-        Column {
-            Text(procedure.title, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 31.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("Cria uma checklist independente para cada data. Assim podes acompanhar mais do que um procedimento do mesmo tipo.", fontSize = 16.sp, color = TextSecondary, lineHeight = 23.sp)
-        }
+    val checklistCount = procedure.preparationTimeline.sumOf { it.checklistItems.size }
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ProcedureCategoryIcon(procedure.category, 56.dp)
+                Text(procedureCategoryLabel(procedure.category), fontSize = 15.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
+                Text(procedure.title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Escolhe a data para adicionar este procedimento ao teu plano.", fontSize = 17.sp, lineHeight = 24.sp, color = TextSecondary)
+            }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Dia do procedimento", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Surface(
-                modifier = Modifier.fillMaxWidth().clickable(onClick = datePickerOpen),
-                shape = RoundedCornerShape(18.dp),
-                color = GreenContainer
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
-                    verticalAlignment = Alignment.CenterVertically
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Data do procedimento", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onPickDate),
+                    shape = RoundedCornerShape(18.dp),
+                    color = GreenContainer.copy(alpha = 0.6f)
                 ) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = GreenPrimary)
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(dateTitle, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                        Text("Toca para alterar a data", fontSize = 14.sp, color = TextSecondary)
+                    Row(
+                        Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = GreenPrimary)
+                        Column(Modifier.weight(1f)) {
+                            Text(dateTitle, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text("Alterar data", fontSize = 15.sp, color = GreenPrimary)
+                        }
                     }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Escolher data", tint = GreenPrimary)
                 }
+            }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(Icons.Outlined.Checklist, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Checklist de preparação", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(
+                        "Serão adicionados $checklistCount itens para acompanhares a preparação deste procedimento.",
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                        color = TextSecondary
+                    )
+                }
+            }
+            viewModel.createChecklistError?.let {
+                Text(it, fontSize = 15.sp, color = MaterialTheme.colorScheme.error)
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("Nome do procedimento", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text("${procedure.title} · $dateTitle", fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
-        }
-
-        viewModel.createChecklistError?.let {
-            Text(it, fontSize = 15.sp, color = TextSecondary, lineHeight = 21.sp)
-        }
-
-        Spacer(Modifier.weight(1f))
-        Button(
-            onClick = {
-                viewModel.createChecklistInstance(procedure, procedureDateMillis, onCreated)
-            },
-            enabled = !viewModel.creatingChecklist,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(18.dp)
-        ) {
-            if (viewModel.creatingChecklist) CircularProgressIndicator(color = Color.White)
-            else Text("Criar checklist", fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        }
+        HorizontalDivider(color = BorderCard)
+        ProcedurePlanButton(
+            onClick = { viewModel.createChecklistInstance(procedure, procedureDateMillis, onCreated) },
+            isLoading = viewModel.creatingChecklist,
+            modifier = Modifier.padding(vertical = 12.dp)
+        )
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProcedureDatePicker(selectedDate: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
+    val pickerState = rememberDatePickerState(initialSelectedDateMillis = localToUtcDate(selectedDate))
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                enabled = pickerState.selectedDateMillis != null,
+                onClick = { pickerState.selectedDateMillis?.let { onConfirm(utcToLocalDate(it)) } }
+            ) { Text("Confirmar", color = GreenPrimary) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar", color = TextSecondary) } }
+    ) {
+        DatePicker(
+            state = pickerState,
+            title = { Text("Escolher data", Modifier.padding(start = 24.dp, top = 16.dp), color = TextPrimary) },
+            headline = null,
+            colors = DatePickerDefaults.colors(selectedDayContainerColor = GreenPrimary, todayDateBorderColor = GreenPrimary)
+        )
+    }
+}
+
+private fun localDateStart(time: Long): Long = Calendar.getInstance().apply {
+    timeInMillis = time
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+private fun localToUtcDate(time: Long): Long {
+    val local = Calendar.getInstance().apply { timeInMillis = time }
+    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
+
+private fun utcToLocalDate(time: Long): Long {
+    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = time }
+    return Calendar.getInstance().apply {
+        clear()
+        set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
+    }.timeInMillis
 }

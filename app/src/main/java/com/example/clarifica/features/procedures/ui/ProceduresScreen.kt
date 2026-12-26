@@ -117,16 +117,16 @@ fun ProceduresScreen(
                 val selected = viewModel.selectedCategory == categoryCode
                 Surface(
                     modifier = Modifier.height(48.dp).clickable { viewModel.selectCategory(categoryCode) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (selected) GreenPrimary else Color.White,
-                    border = if (selected) null else BorderStroke(1.dp, BorderCard)
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) GreenContainer else Color.White,
+                    border = BorderStroke(1.dp, if (selected) GreenContainer else BorderCard)
                 ) {
                     Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                         Text(
                             label,
                             fontSize = 15.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Color.White else TextPrimary
+                            color = if (selected) GreenPrimary else TextPrimary
                         )
                     }
                 }
@@ -218,24 +218,26 @@ private fun ProcedureCard(procedure: Procedure, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = Color.White),
         border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BorderCard, BorderCard)))
     ) {
-        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Surface(shape = RoundedCornerShape(8.dp), color = GreenContainer) {
-                    Text(
-                        procedureCategoryLabel(procedure.category),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = GreenPrimary,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                    )
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProcedureCategoryIcon(procedure.category)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    procedureCategoryLabel(procedure.category),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = GreenPrimary
+                )
+                Text(procedure.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                if (procedure.summary.isNotBlank()) {
+                    Text(procedure.summary, fontSize = 15.sp, color = TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(procedure.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Spacer(Modifier.height(4.dp))
-                Text(procedure.summary, fontSize = 15.sp, color = TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.width(10.dp))
-            Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = "Abrir ${procedure.title}", tint = TextSecondary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(16.dp))
         }
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,11 +88,20 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         Column {
+            ProcedureCategoryIcon(procedure.category, 56.dp)
+            Spacer(Modifier.height(12.dp))
             Text(procedureCategoryLabel(procedure.category), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
             Spacer(Modifier.height(6.dp))
             Text(procedure.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 34.sp)
             Spacer(Modifier.height(10.dp))
             Text(procedure.summary, fontSize = 17.sp, color = TextSecondary, lineHeight = 24.sp)
+        }
+
+        if (checklistCount > 0) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ProcedurePlanButton(onClick = { onCreateInstance(procedure.slug) })
+                Text("Escolhe a data para criar a tua checklist.", fontSize = 15.sp, color = TextSecondary)
+            }
         }
 
         if (procedure.description.isNotBlank()) {
@@ -128,28 +136,14 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
 
         if (procedure.preparationTimeline.isNotEmpty()) {
             DetailSection(title = "Preparação") {
-                Text(
-                    if (checklistCount > 0) "Escolhe a data deste procedimento para criar a tua checklist de preparação." else "Consulta as etapas de preparação recomendadas.",
-                    fontSize = 16.sp,
-                    color = TextSecondary,
-                    lineHeight = 22.sp
-                )
-                if (checklistCount > 0) {
-                    Spacer(Modifier.height(12.dp))
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().clickable { onCreateInstance(procedure.slug) },
-                        color = GreenContainer,
-                        shape = CircleShape
-                    ) {
-                        Row(
-                            Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Adicionar ao meu plano", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
-                                Text("Escolher data e criar checklist", fontSize = 14.sp, color = TextPrimary)
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    procedure.preparationTimeline.sortedBy { it.order }.forEach { step ->
+                        Column {
+                            Text(prepPhaseLabel(step.phase), fontSize = 14.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
+                            Text(step.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            if (step.description.isNotBlank()) {
+                                Text(step.description, fontSize = 16.sp, color = TextSecondary, lineHeight = 23.sp)
                             }
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = GreenPrimary)
                         }
                     }
                 }
