@@ -67,7 +67,7 @@ fun ProcedureChecklistsScreen(
         ) {
             ProcedureSearchField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = { newValue -> searchQuery = newValue },
                 onClear = { searchQuery = "" }
             )
 

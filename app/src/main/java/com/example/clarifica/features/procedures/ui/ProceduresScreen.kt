@@ -10,24 +10,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,9 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import com.example.clarifica.R
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.MainPageLayout
 import com.example.clarifica.core.ui.theme.BorderCard
@@ -57,8 +49,6 @@ import com.example.clarifica.core.ui.theme.GreenContainer
 import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
-import com.example.clarifica.core.ui.components.TopBackgroundHeader
-import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.Procedure
 import com.example.clarifica.navigation.Screen
 
@@ -107,11 +97,6 @@ fun ProceduresScreen(
                             if (activeCount > 0) "$activeCount em andamento" else "$completedCount concluída(s)",
                             fontSize = 14.sp,
                             color = TextPrimary
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_sns_logo),
-                            contentDescription = "SNS - Serviço Nacional de Saúde",
-                            modifier = Modifier.height(34.dp)
                         )
                     }
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Ver checklists", tint = GreenPrimary)
@@ -221,36 +206,6 @@ fun ProceduresScreen(
                 }
             }
             Spacer(Modifier.height(28.dp))
-        }
-    }
-}
-
-@Composable
-internal fun ProcedureSearchField(value: String, onValueChange: (String) -> Unit, onClear: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, BorderCard)
-    ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Search, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Box(Modifier.weight(1f)) {
-                if (value.isEmpty()) Text("Pesquisar procedimentos", fontSize = 17.sp, color = TextSecondary)
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, color = TextPrimary)
-                )
-            }
-            if (value.isNotEmpty()) {
-                IconButton(onClick = onClear, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Limpar pesquisa", tint = TextPrimary)
-                }
-            }
         }
     }
 }
