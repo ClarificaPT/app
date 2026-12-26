@@ -35,6 +35,7 @@ internal fun MedicationSheetLayout(
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(horizontal = horizontalPadding)
+                .padding(top = 16.dp)
         ) {
             Row(
                 Modifier.fillMaxWidth(),

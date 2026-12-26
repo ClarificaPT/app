@@ -113,6 +113,8 @@ fun AddMedicationSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetGesturesEnabled = false,
+        dragHandle = null,
         sheetState = sheetState,
         sheetMaxWidth = 640.dp,
         containerColor = Color.White,
