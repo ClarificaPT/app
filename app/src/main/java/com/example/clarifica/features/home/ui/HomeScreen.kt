@@ -1,158 +1,208 @@
 package com.example.clarifica.features.home.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Medication
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.compose.rememberNavController
-import com.example.clarifica.core.ui.components.*
-import com.example.clarifica.core.ui.icons.*
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.clarifica.core.ui.components.MainPageLayout
+import com.example.clarifica.core.ui.components.HealthInfoBannerCard
 import com.example.clarifica.core.ui.theme.*
-import com.example.clarifica.ui.AppLayout
+import com.example.clarifica.features.learn.ui.LearnViewModel
+import com.example.clarifica.features.medications.ui.MedicationsViewModel
+import com.example.clarifica.features.medications.ui.nextScheduledMedicationDose
+import com.example.clarifica.features.procedures.ui.ProceduresViewModel
+import com.example.clarifica.navigation.Screen
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun HomeScreen(
     innerPadding: PaddingValues = PaddingValues(),
-    onNavigate: (String) -> Unit = {}
+    onNavigate: (String) -> Unit = {},
+    medications: MedicationsViewModel = hiltViewModel(),
+    procedures: ProceduresViewModel = hiltViewModel(),
+    learn: LearnViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(learn) { learn.observeArticleProgress() }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            now = System.currentTimeMillis()
+        }
+    }
+    val nextDoses = remember(medications.savedMedications, now) {
+        medications.savedMedications.mapNotNull { medication ->
+            nextScheduledMedicationDose(medication, now)?.let { medication to it }
+        }.sortedBy { it.second.first }
+    }
+    val upcomingProcedures = procedures.activeChecklists.filter { it.procedureDateMillis >= startOfToday(now) }
+    val continuing = learn.incompleteArticleProgress.firstNotNullOfOrNull { progress ->
+        (learn.topics.flatMap { it.subtopics } + learn.featuredSubtopics)
+            .firstOrNull { it.slug == progress.subtopicSlug }?.let { progress to it }
+    }
+
     MainPageLayout(
-        title = "Bom dia!",
-        titleEmoji = "👋",
-        subtitle = "Como podemos ajudar?",
-        innerPadding = innerPadding,
-        onNotificationClick = { }
+        title = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+            in 5..11 -> "Bom dia"
+            in 12..19 -> "Boa tarde"
+            else -> "Boa noite"
+        },
+        subtitle = "Bem-vindo ao Clarifica.",
+        innerPadding = innerPadding
     ) {
-        // Health Info Banner
-        HealthInfoBannerCard()
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // 2x2 Shortcuts Grid
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            ShortcutCard(
-                title = "Aprender",
-                subtitle = "Descubra conteúdos\nsobre saúde",
-                iconContent = {
-                    Icon(
-                    imageVector = Book_5,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp)
-                ) },
-                onClick = { onNavigate("learn") },
-                modifier = Modifier.weight(1f)
-            )
-            ShortcutCard(
-                title = "Medicamentos",
-                subtitle = "Gerir a sua\nmedicação",
-                iconContent = {  Icon(
-                    imageVector = Pill,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp))},
-                onClick = { onNavigate("medications") },
-                modifier = Modifier.weight(1f)
-            )
-        }
+            HealthInfoBannerCard(onExplore = { onNavigate(Screen.Learn.route) })
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ShortcutCard(
-                title = "Questionários",
-                subtitle = "Teste os seus\nconhecimentos",
-                iconContent = { ClipboardCheckIcon(modifier = Modifier.size(26.dp)) },
-                onClick = { onNavigate("quizzes") },
-                modifier = Modifier.weight(1f)
-            )
-            ShortcutCard(
-                title = "Checklists",
-                subtitle = "Não se esqueça\ndo essencial",
-                iconContent = { Icon(
-                    imageVector = Icons.Outlined.Checklist,
-                    contentDescription = "Segurança do doente",
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(26.dp)) },
-                onClick = { onNavigate("checklists") },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Section Header: Continuar a aprender
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Continuar a aprender",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { onNavigate("learn") }
-            ) {
-                Text(
-                    text = "Ver todos",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = GreenAccent
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = GreenAccent,
-                    modifier = Modifier.size(16.dp)
-                )
+            HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
+                if (nextDoses.isEmpty()) {
+                    HomeEmpty("Ainda não tem tomas planeadas.", "Adicionar medicação") { onNavigate(Screen.Medications.route) }
+                } else {
+                    nextDoses.take(3).forEach { (medication, dose) ->
+                        HomeSummary(
+                            icon = Icons.Outlined.Medication,
+                            title = medication.displayName.ifBlank { medication.name },
+                            subtitle = "${homeDate(dose.first, now)} · ${dose.second}"
+                        ) { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) }
+                    }
+                }
             }
+
+            HomeSection("Procedimentos", "Ver exames", { onNavigate(Screen.Procedures.route) }) {
+                if (upcomingProcedures.isEmpty()) {
+                    HomeEmpty("Não tem procedimentos próximos no plano.", "Explorar procedimentos") { onNavigate(Screen.Procedures.route) }
+                } else {
+                    upcomingProcedures.take(2).forEach { instance ->
+                        HomeSummary(
+                            icon = Icons.Outlined.Event,
+                            title = instance.procedureTitle.ifBlank { instance.title },
+                            subtitle = homeDate(instance.procedureDateMillis, now)
+                        ) { onNavigate(Screen.ProcedureChecklist.createRoute(instance.id)) }
+                    }
+                }
+            }
+
+            HomeSection("Continuar a aprender", "Ver conteúdos", { onNavigate(Screen.Learn.route) }) {
+                if (continuing != null) {
+                    val (progress, item) = continuing
+                    HomeSummary(
+                        icon = Icons.AutoMirrored.Outlined.MenuBook,
+                        title = item.title,
+                        subtitle = "Retomar na etapa ${progress.currentSectionIndex + 1}"
+                    ) { onNavigate(Screen.ArticleDetail.createRoute(item.topicSlug, item.slug)) }
+                } else {
+                    HomeEmpty("Não tem conteúdos por terminar.", "Explorar conteúdos") { onNavigate(Screen.Learn.route) }
+                }
+            }
+
+            HomeSummary(
+                icon = Icons.Outlined.EmojiEvents,
+                title = "As minhas conquistas",
+                subtitle = "Consultar medalhas e progresso"
+            ) { onNavigate(Screen.Achievements.route) }
+            Spacer(Modifier.height(4.dp))
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Course Progress Card
-        CourseProgressCard(
-            title = "Prevenção de quedas",
-            subtitle = "Saiba como evitar quedas\nno seu dia a dia.",
-            progress = 0.60f,
-            progressText = "60%",
-            onClick = { onNavigate("course/falls_prevention") }
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun HomeScreenPreview() {
-    ClarificaTheme {
-        val navController = rememberNavController()
-        AppLayout(navController = navController) { innerPadding ->
-            HomeScreen(innerPadding = innerPadding)
+private fun HomeSection(
+    title: String,
+    action: String,
+    onClick: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        HomeSectionTitle(title, action, onClick)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun HomeSectionTitle(title: String, action: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        TextButton(onClick = onClick) { Text(action, fontSize = 15.sp, color = GreenPrimary) }
+    }
+}
+
+@Composable
+private fun HomeSummary(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        color = Color.White,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, BorderCard)
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = RoundedCornerShape(14.dp), color = GreenContainer, modifier = Modifier.size(48.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = GreenPrimary, modifier = Modifier.size(25.dp))
+                }
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(subtitle, fontSize = 15.sp, color = TextSecondary)
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = GreenPrimary, modifier = Modifier.size(20.dp))
         }
     }
+}
+
+@Composable
+private fun HomeEmpty(message: String, action: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(message, fontSize = 16.sp, color = TextSecondary)
+        TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(action, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+        }
+    }
+}
+
+private fun startOfToday(now: Long): Long = Calendar.getInstance().apply {
+    timeInMillis = now
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+private fun homeDate(time: Long, now: Long): String {
+    val today = startOfToday(now)
+    val tomorrow = Calendar.getInstance().apply { timeInMillis = today; add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
+    val day = startOfToday(time)
+    val label = when (day) {
+        today -> "Hoje"
+        tomorrow -> "Amanhã"
+        else -> SimpleDateFormat("d MMM", Locale.forLanguageTag("pt-PT")).format(Date(time))
+    }
+    return "$label · ${SimpleDateFormat("HH:mm", Locale.forLanguageTag("pt-PT")).format(Date(time))}"
 }

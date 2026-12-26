@@ -28,6 +28,7 @@ import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.ui.MedicationDosesScreen
 import com.example.clarifica.features.more.ui.MoreScreen
+import com.example.clarifica.features.notifications.ui.NotificationsScreen
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProcedureChecklistScreen
 import com.example.clarifica.features.procedures.ui.ProcedureChecklistsScreen
@@ -119,7 +120,19 @@ fun AppNavHost(
         composable(Screen.Home.route) {
             HomeScreen(
                 innerPadding = innerPadding,
-                onNavigate = { route -> navController.navigate(route) }
+                onNavigate = { route ->
+                    when {
+                        route.startsWith("medication_detail/") -> {
+                            navController.navigate(Screen.Medications.route) { launchSingleTop = true }
+                            navController.navigate(route)
+                        }
+                        route.startsWith("procedure_checklist/") -> {
+                            navController.navigate(Screen.Procedures.route) { launchSingleTop = true }
+                            navController.navigate(route)
+                        }
+                        else -> navController.navigate(route) { launchSingleTop = true }
+                    }
+                }
             )
         }
         composable(Screen.Learn.route) {
@@ -203,9 +216,13 @@ fun AppNavHost(
                 onBackClick = { navController.popBackStack() }
             )
         }
+        composable(Screen.Notifications.route) {
+            NotificationsScreen(onBackClick = { navController.popBackStack() })
+        }
         composable(Screen.More.route) {
             MoreScreen(
                 innerPadding = innerPadding,
+                onBackClick = { navController.popBackStack() },
                 onSignOut = {
                     navController.navigate(Screen.Onboarding.route) {
                         popUpTo(0) { inclusive = true }

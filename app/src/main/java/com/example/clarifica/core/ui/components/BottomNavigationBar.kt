@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,7 +48,7 @@ fun BottomNavigationBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(68.dp),
+                    .heightIn(min = 68.dp),
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
                 BottomNavItem(
@@ -109,18 +112,7 @@ fun BottomNavigationBar(
                     modifier = Modifier.weight(1f)
                 )
 
-                BottomNavItem(
-                    label = "Mais",
-                    iconContent = {
-                        ThreeDotsIcon(
-                            color = if (selectedTab == 4) GreenAccent else TextSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    },
-                    isSelected = selectedTab == 4,
-                    onClick = { onTabSelected(4) },
-                    modifier = Modifier.weight(1f)
-                )
+
             }
         }
     }
@@ -137,8 +129,9 @@ fun BottomNavItem(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .fillMaxHeight()
-            .clickable(onClick = onClick)
+            .heightIn(min = 72.dp)
+            .semantics { selected = isSelected }
+            .clickable(role = Role.Tab, onClick = onClick)
     ) {
         // Active indicator line at top of selected tab
         Box(
@@ -159,7 +152,7 @@ fun BottomNavItem(
 
         Text(
             text = label,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             color = if (isSelected) GreenAccent else TextSecondary
         )

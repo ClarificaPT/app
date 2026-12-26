@@ -24,47 +24,28 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.clarifica.core.ui.components.PageHeader
+import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.theme.*
 
 @Composable
 fun MoreScreen(
     innerPadding: PaddingValues = PaddingValues(),
     viewModel: SettingsViewModel = hiltViewModel(),
-    onSignOut: () -> Unit = {}
+    onSignOut: () -> Unit = {},
+    onBackClick: () -> Unit = {}
 ) {
     var showFontDialog by remember { mutableStateOf(false) }
     var showEmergencyDialog by remember { mutableStateOf(false) }
     var showPinDialog by remember { mutableStateOf(false) }
     var pinMessage by remember { mutableStateOf<String?>(null) }
 
-    Box(
-        modifier = Modifier.fillMaxSize().background(BackgroundScreen)
-    ) {
-        PageHeader(
-            title = "Mais",
-            subtitle = "Personalize o aspeto visual, tamanhos de letra, PIN e contactos de emergência."
-        )
-
+    SubpageLayout(title = "Definições", onBackClick = onBackClick, contentPadding = PaddingValues(horizontal = 20.dp)) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Spacer(modifier = Modifier.height(200.dp))
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                color = BackgroundScreen
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
+            Text("Personalizar a aplicação", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text("Ajuste a apresentação e consulte as opções da sua conta.", fontSize = 16.sp, color = TextSecondary)
                     // Section 1: Appearance & Accessibility
                     SettingsSectionHeader(title = "Aparência & Acessibilidade")
                     Card(
@@ -181,9 +162,7 @@ fun MoreScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(40.dp))
-                }
-            }
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 
@@ -363,8 +342,8 @@ fun SettingsSwitchItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
+                Text(text = title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(text = subtitle, fontSize = 15.sp, color = TextSecondary)
             }
         }
         Switch(
@@ -408,8 +387,8 @@ fun SettingsClickableItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
+                Text(text = title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(text = subtitle, fontSize = 15.sp, color = TextSecondary)
             }
         }
         Icon(imageVector = Icons.Filled.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))

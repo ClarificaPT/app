@@ -18,6 +18,9 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.clarifica.core.ui.theme.GreenContainer
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -126,14 +129,21 @@ private fun ProcedureChecklistContent(
             Text("Acompanha aqui a preparação do procedimento.", fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
         }
         if (items.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("$completed de ${items.size} concluídos", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = GreenPrimary,
-                    trackColor = GreenPrimary.copy(alpha = 0.15f)
-                )
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = GreenContainer.copy(alpha = 0.6f)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Progresso da preparação", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("$completed de ${items.size} itens concluídos", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(8.dp),
+                        color = GreenPrimary,
+                        trackColor = GreenPrimary.copy(alpha = 0.15f)
+                    )
+                }
             }
         }
         orderedSteps.forEachIndexed { index, step ->
@@ -184,7 +194,7 @@ private fun ChecklistRow(item: PrepChecklistItem, checked: Boolean, onToggle: ()
     Row(
         modifier = Modifier.fillMaxWidth()
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
-            .padding(vertical = 8.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.Top
     ) {
         Checkbox(

@@ -44,7 +44,6 @@ fun MainPageLayout(
     innerPadding: PaddingValues = PaddingValues(),
     titleEmoji: String? = null,
     headerIllustration: @Composable (BoxScope.() -> Unit)? = null,
-    onNotificationClick: () -> Unit = {},
     remainderBackground: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -229,15 +228,7 @@ fun MainPageLayout(
 
                         Spacer(modifier = Modifier.width(4.dp))
 
-                        // Notifications Button
-                        IconButton(onClick = onNotificationClick) {
-                            Icon(
-                                imageVector = Icons.Outlined.Notifications,
-                                contentDescription = "Notificações",
-                                tint = TextPrimary,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
+                        HeaderActionButtons()
                     }
                 }
 

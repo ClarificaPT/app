@@ -235,6 +235,10 @@ fun BadgeItemCard(badge: Badge) {
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     val iconVector = when (badge.icon) {
+                        "quiz" -> Icons.Filled.Quiz
+                        "book" -> Icons.AutoMirrored.Filled.MenuBook
+                        "star" -> Icons.Filled.Stars
+                        "shield" -> Icons.Filled.Shield
                         "check_circle" -> Icons.Filled.CheckCircle
                         "menu_book" -> Icons.AutoMirrored.Filled.MenuBook
                         "stars" -> Icons.Filled.Stars
@@ -253,33 +257,26 @@ fun BadgeItemCard(badge: Badge) {
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = badge.title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (badge.isUnlocked) TextPrimary else Color(0xFF718096)
-                    )
-                    if (badge.isUnlocked) {
-                        Text(
-                            text = "+${badge.xpReward} XP",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = GreenPrimary
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(2.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
-                    text = badge.description,
-                    fontSize = 13.sp,
-                    color = TextSecondary
+                    text = badge.title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextPrimary
                 )
+                Text(text = badge.description, fontSize = 15.sp, color = TextSecondary)
+                if (badge.isUnlocked) {
+                    Text("Desbloqueada · +${badge.xpReward} XP", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                } else {
+                    val progress = (badge.currentCount.toFloat() / badge.requiredCount.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                        color = GreenPrimary,
+                        trackColor = GreenContainer
+                    )
+                    Text("${badge.currentCount} de ${badge.requiredCount}", fontSize = 14.sp, color = TextSecondary)
+                }
             }
         }
     }

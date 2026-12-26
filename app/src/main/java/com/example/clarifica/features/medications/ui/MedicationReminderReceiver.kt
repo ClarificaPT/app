@@ -11,6 +11,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.clarifica.R
 import com.example.clarifica.MainActivity
+import com.example.clarifica.features.notifications.ui.InboxNotification
+import com.example.clarifica.features.notifications.ui.NotificationInbox
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -40,6 +42,12 @@ class MedicationReminderReceiver : BroadcastReceiver() {
         Log.i(TAG, "Showing reminder slug=$slug name=$name dose=$dose notificationsEnabled=${androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()}")
         val scheduledAt = intent.getLongExtra(MedicationReminderScheduler.EXTRA_SCHEDULED_AT, 0L)
         MedicationReminderEvents.post(DueMedicationReminder(slug, name, dose, scheduledAt))
+        NotificationInbox.add(context, InboxNotification(
+            id = java.util.UUID.randomUUID().toString(),
+            title = "Lembrete de medicação",
+            body = "Consulte o seu plano de tomas.",
+            timestamp = if (scheduledAt > 0) scheduledAt else System.currentTimeMillis()
+        ))
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Lembretes de medicação", NotificationManager.IMPORTANCE_HIGH))

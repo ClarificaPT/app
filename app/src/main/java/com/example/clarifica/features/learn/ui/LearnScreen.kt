@@ -43,7 +43,6 @@ fun LearnScreen(
         title = "Aprender",
         subtitle = "Explore conteúdos para cuidar\nmelhor da sua saúde.",
         innerPadding = innerPadding,
-        onNotificationClick = { }
     ) {
         when (val resource = uiStateResource) {
             is Resource.Loading -> LearnLoadingSkeleton()

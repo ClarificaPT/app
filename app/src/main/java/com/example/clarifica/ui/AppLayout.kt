@@ -4,11 +4,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.example.clarifica.features.notifications.ui.NotificationInbox
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.clarifica.core.ui.components.BottomNavigationBar
+import com.example.clarifica.core.ui.components.AppHeaderActions
+import com.example.clarifica.core.ui.components.LocalAppHeaderActions
 import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
@@ -32,6 +36,9 @@ fun AppLayout(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val dueReminder by MedicationReminderEvents.dueReminder.collectAsState()
+    val context = LocalContext.current
+    val notifications by NotificationInbox.entries.collectAsState()
+    LaunchedEffect(context) { NotificationInbox.load(context) }
     LaunchedEffect(dueReminder) {
         dueReminder?.let { Log.i("MedicationReminder", "In-app reminder overlay received slug=${it.slug} name=${it.name}") }
     }
@@ -41,6 +48,13 @@ fun AppLayout(
         .coerceAtLeast(0)
 
     ClarificaTheme {
+        CompositionLocalProvider(
+            LocalAppHeaderActions provides AppHeaderActions(
+                onNotifications = { navController.navigate(Screen.Notifications.route) { launchSingleTop = true } },
+                onSettings = { navController.navigate(Screen.More.route) { launchSingleTop = true } },
+                unreadCount = notifications.count { !it.read }
+            )
+        ) {
         Scaffold(
             bottomBar = {
                 if (isBottomBarVisible) {
@@ -79,6 +93,7 @@ fun AppLayout(
         }
         dueReminder?.let { reminder ->
             MedicationReminderActions(reminder)
+        }
         }
     }
 }

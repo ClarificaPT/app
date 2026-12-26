@@ -21,7 +21,8 @@ sealed class Screen(
     data object Medications : Screen(route = "medications", title = "Medicamentos")
     data object MedicationDoses : Screen(route = "medication_doses", title = "Tomas")
     data object AddMedication : Screen(route = "add_medication", title = "Adicionar medicação")
-    data object More : Screen(route = "more", title = "Mais")
+    data object More : Screen(route = "more", title = "Definições")
+    data object Notifications : Screen(route = "notifications", title = "Notificações")
 
     data object CourseDetail : Screen(route = "course_detail/{courseId}", title = "Detalhes do Curso") {
         fun createRoute(courseId: String) = "course_detail/$courseId"
@@ -62,6 +63,5 @@ val bottomNavScreens = listOf(
     Screen.Home,
     Screen.Learn,
     Screen.Medications,
-    Screen.Procedures,
-    Screen.More
+    Screen.Procedures
 )

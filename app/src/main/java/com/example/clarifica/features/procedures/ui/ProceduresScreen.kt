@@ -75,7 +75,6 @@ fun ProceduresScreen(
         title = "Procedimentos & Exames",
         subtitle = "Guias de preparação clínica e informações sobre exames.",
         innerPadding = innerPadding,
-        onNotificationClick = {}
     ) {
         if (viewModel.activeChecklists.isNotEmpty() || viewModel.completedChecklists.isNotEmpty()) {
             Surface(

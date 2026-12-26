@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +46,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -142,6 +148,7 @@ fun MedicationDosesScreen(
     }
     val todayIndex = days.indexOfFirst { it.isToday }.coerceAtLeast(0)
     val dayListState = rememberLazyListState()
+    val scrollScope = rememberCoroutineScope()
 
     val selectedDateKey = dateKey(selectedDayMillis)
     val selectedDayIsFuture = selectedDayMillis > todayMillis
@@ -212,10 +219,11 @@ fun MedicationDosesScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = centerPadding)
                 ) {
-                    items(days, key = { it.dateKey }) { day ->
+                    itemsIndexed(days, key = { _, day -> day.dateKey }) { index, day ->
                         DoseCalendarDayItem(
                             day = day,
-                            selected = day.dateKey == selectedDateKey
+                            selected = day.dateKey == selectedDateKey,
+                            onClick = { scrollScope.launch { dayListState.animateScrollToItem(index) } }
                         )
                     }
                 }
@@ -226,6 +234,26 @@ fun MedicationDosesScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                val takenCount = selectedEntries.count { it.log?.status == MedicationDoseStatus.TAKEN }
+                val skippedCount = selectedEntries.count { it.log?.status == MedicationDoseStatus.SKIPPED }
+                if (selectedEntries.isNotEmpty() && !selectedDayIsFuture) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = com.example.clarifica.core.ui.theme.GreenContainer.copy(alpha = 0.6f)
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Resumo do dia", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("$takenCount de ${selectedEntries.size} tomas registadas como tomadas", fontSize = 15.sp, color = TextSecondary)
+                            LinearProgressIndicator(
+                                progress = { takenCount.toFloat() / selectedEntries.size },
+                                modifier = Modifier.fillMaxWidth().height(8.dp),
+                                color = GreenPrimary
+                            )
+                            if (skippedCount > 0) Text("$skippedCount não tomada(s)", fontSize = 15.sp, color = TextSecondary)
+                        }
+                    }
+                }
                 Text("Tomas programadas", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                 if (selectedEntries.isEmpty()) {
                     Text(
@@ -269,9 +297,15 @@ fun MedicationDosesScreen(
 }
 
 @Composable
-private fun DoseCalendarDayItem(day: DoseCalendarDay, selected: Boolean) {
+private fun DoseCalendarDayItem(day: DoseCalendarDay, selected: Boolean, onClick: () -> Unit) {
     Column(
-        modifier = Modifier.width(54.dp).padding(vertical = 4.dp),
+        modifier = Modifier.width(54.dp)
+            .semantics {
+                this.selected = selected
+                contentDescription = dateHeading(day.dayMillis, day.isToday)
+            }
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {

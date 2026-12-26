@@ -1,6 +1,10 @@
 package com.example.clarifica.features.learn.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Quiz
@@ -82,6 +86,13 @@ fun QuizCard(
                 }
                 val answered = selectedAnswerId != null
                 Text(
+                    "Pergunta ${questionIndex + 1} de ${questions.size}",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = GreenPrimary
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
                     text = question.prompt.ifBlank { "Pergunta ${questionIndex + 1}" },
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
@@ -96,23 +107,32 @@ fun QuizCard(
                         selected || answered && option.isCorrect -> GreenPrimary
                         else -> TextSecondary
                     }
-                    Column(Modifier.fillMaxWidth()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            .selectable(
+                                selected = selected,
+                                enabled = !answered,
+                                role = Role.RadioButton,
+                                onClick = { onAnswer(question.id, optionId) }
+                            ),
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) selectionColor.copy(alpha = 0.10f) else Color.White,
+                        border = BorderStroke(1.dp, if (selected) selectionColor else BorderCard)
+                    ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)
-                                .clickable(enabled = !answered) { onAnswer(question.id, optionId) }
-                                .padding(vertical = 6.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("${('A' + index)}.", fontWeight = FontWeight.Bold, color = selectionColor, fontSize = 17.sp)
-                            Spacer(Modifier.width(12.dp))
+                            Spacer(Modifier.width(10.dp))
                             Text(option.text, fontSize = 17.sp, lineHeight = 23.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(8.dp))
                             RadioButton(
                                 selected = selected,
-                                onClick = { if (!answered) onAnswer(question.id, optionId) },
+                                onClick = null,
                                 colors = RadioButtonDefaults.colors(selectedColor = selectionColor)
                             )
                         }
-                        HorizontalDivider(color = BorderCard)
                     }
                 }
                 if (answered) {
