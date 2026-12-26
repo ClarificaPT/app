@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.clarifica.core.ui.components.UlsHeaderBadge
 import com.example.clarifica.core.ui.theme.*
 
 @Composable
@@ -53,7 +54,7 @@ fun CreatePinScreen(
             .padding(horizontal = 24.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top Bar: Back Arrow + Title
+        // Top Bar: Back Arrow + ULS Logo Badge
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -70,11 +71,8 @@ fun CreatePinScreen(
                 )
             }
 
-            Text(
-                text = "ULS BARCELOS/ESPOSENDE",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = GreenPrimary,
+            UlsHeaderBadge(
+                logoSize = 22.dp,
                 modifier = Modifier.align(Alignment.Center)
             )
         }

@@ -107,6 +107,12 @@ fun AppNavHost(
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Unlock.route) { inclusive = true }
                     }
+                },
+                onSignOut = {
+                    navController.navigate(Screen.Onboarding.route) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             )
         }

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
+import com.example.clarifica.core.ui.components.UlsHeaderBadge
 import com.example.clarifica.core.ui.data.security.BiometricHelper
 import com.example.clarifica.core.ui.theme.*
 
@@ -35,96 +36,103 @@ fun BiometricSetupScreen(
             .background(Color.White)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = GreenContainer,
-            modifier = Modifier.size(96.dp)
+        UlsHeaderBadge(logoSize = 24.dp)
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Default.Fingerprint,
-                    contentDescription = null,
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(52.dp)
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = GreenContainer,
+                modifier = Modifier.size(96.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Fingerprint,
+                        contentDescription = null,
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(52.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Ativar Biometria",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "Deseja utilizar a impressão digital ou reconhecimento facial para desbloquear a aplicação de forma rápida e segura?",
+                fontSize = 15.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp
+            )
+        }
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = {
+                    val canAuth = BiometricHelper.canAuthenticate(context)
+                    if (canAuth) {
+                        BiometricHelper.showBiometricPrompt(
+                            activity = activity,
+                            onSuccess = {
+                                Toast.makeText(context, "Biometria ativada com sucesso!", Toast.LENGTH_SHORT).show()
+                                onSetupComplete(true)
+                            },
+                            onError = { err ->
+                                Toast.makeText(context, "Falha na biometria: $err", Toast.LENGTH_LONG).show()
+                                onSetupComplete(false)
+                            }
+                        )
+                    } else {
+                        Toast.makeText(context, "Biometria indisponível no dispositivo.", Toast.LENGTH_LONG).show()
+                        onSetupComplete(false)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Text(
+                    text = "Sim, usar biometria",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Text(
-            text = "Ativar Biometria",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            text = "Deseja utilizar a impressão digital ou reconhecimento facial para desbloquear a aplicação de forma rápida e segura?",
-            fontSize = 15.sp,
-            color = TextSecondary,
-            textAlign = TextAlign.Center,
-            lineHeight = 22.sp
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        Button(
-            onClick = {
-                val canAuth = BiometricHelper.canAuthenticate(context)
-                if (canAuth) {
-                    BiometricHelper.showBiometricPrompt(
-                        activity = activity,
-                        onSuccess = {
-                            Toast.makeText(context, "Biometria ativada com sucesso!", Toast.LENGTH_SHORT).show()
-                            onSetupComplete(true)
-                        },
-                        onError = { err ->
-                            Toast.makeText(context, "Falha na biometria: $err", Toast.LENGTH_LONG).show()
-                            onSetupComplete(false)
-                        }
-                    )
-                } else {
-                    Toast.makeText(context, "Biometria indisponível no dispositivo.", Toast.LENGTH_LONG).show()
-                    onSetupComplete(false)
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
-            shape = RoundedCornerShape(28.dp)
-        ) {
-            Text(
-                text = "Sim, usar biometria",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TextButton(
-            onClick = { onSetupComplete(false) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(28.dp)
-        ) {
-            Text(
-                text = "Agora não, usar apenas PIN",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextSecondary
-            )
+            TextButton(
+                onClick = { onSetupComplete(false) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp),
+                shape = RoundedCornerShape(28.dp)
+            ) {
+                Text(
+                    text = "Agora não, usar apenas PIN",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = TextSecondary
+                )
+            }
         }
     }
 }

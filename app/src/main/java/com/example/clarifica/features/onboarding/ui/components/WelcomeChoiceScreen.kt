@@ -23,6 +23,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.clarifica.R
+import com.example.clarifica.core.ui.components.ClarificaLogo
+import com.example.clarifica.core.ui.components.UlsHeaderBadge
 import com.example.clarifica.core.ui.theme.*
 
 @Composable
@@ -37,49 +39,58 @@ fun WelcomeChoiceScreen(
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Top Section: Header Tag + Title + Subtitle
+        // 1. Top Section: Institution Header + App Brand Logo + Title
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Surface(
-                shape = CircleShape,
-                color = GreenContainer.copy(alpha = 0.5f),
-                border = BorderStroke(1.dp, GreenPrimary.copy(alpha = 0.15f))
-            ) {
-                Text(
-                    text = "ULS BARCELOS / ESPOSENDE",
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = GreenPrimary,
-                    letterSpacing = 1.sp
-                )
-            }
+            UlsHeaderBadge(logoSize = 24.dp)
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            Surface(
+                shape = CircleShape,
+                color = GreenContainer.copy(alpha = 0.6f),
+                modifier = Modifier.size(64.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    ClarificaLogo(modifier = Modifier.size(42.dp))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "Clarifica",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = GreenPrimary,
+                letterSpacing = 0.5.sp
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
             Text(
                 text = "A sua saúde,\ncom toda a clareza.",
-                fontSize = 28.sp,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
-                lineHeight = 34.sp
+                lineHeight = 32.sp
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = "Uma aplicação para aprender,\nprevenir e cuidar melhor de si.",
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                lineHeight = 20.sp
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // 2. Center Section: Onboarding Illustration with Oval Background
         Box(
@@ -99,7 +110,7 @@ fun WelcomeChoiceScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // 3. Bottom Section: Side-by-Side Action Buttons ("Entrar" e "Criar Conta")
         Row(

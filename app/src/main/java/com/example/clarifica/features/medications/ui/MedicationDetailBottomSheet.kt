@@ -33,6 +33,8 @@ fun MedicationDetailBottomSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetGesturesEnabled = false,
+        dragHandle = null,
         containerColor = BackgroundScreen,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
@@ -65,16 +67,21 @@ fun MedicationDetailBottomSheet(
                     )
                 }
 
-                IconButton(
-                    onClick = onToggleSave,
-                    modifier = Modifier
-                        .background(if (isSaved) GreenContainer else Color.White, CircleShape)
-                ) {
-                    Icon(
-                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                        contentDescription = "Guardar",
-                        tint = GreenPrimary
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onToggleSave,
+                        modifier = Modifier
+                            .background(if (isSaved) GreenContainer else Color.White, CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                            contentDescription = if (isSaved) "Remover dos guardados" else "Guardar",
+                            tint = GreenPrimary
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.Close, contentDescription = "Fechar", tint = TextSecondary)
+                    }
                 }
             }
 

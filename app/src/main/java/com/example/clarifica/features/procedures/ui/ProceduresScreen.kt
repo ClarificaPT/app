@@ -47,6 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.clarifica.R
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.MainPageLayout
 import com.example.clarifica.core.ui.theme.BorderCard
@@ -54,6 +57,8 @@ import com.example.clarifica.core.ui.theme.GreenContainer
 import com.example.clarifica.core.ui.theme.GreenPrimary
 import com.example.clarifica.core.ui.theme.TextPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
+import com.example.clarifica.core.ui.components.TopBackgroundHeader
+import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.procedures.data.Procedure
 import com.example.clarifica.navigation.Screen
 
@@ -102,6 +107,11 @@ fun ProceduresScreen(
                             if (activeCount > 0) "$activeCount em andamento" else "$completedCount concluída(s)",
                             fontSize = 14.sp,
                             color = TextPrimary
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_sns_logo),
+                            contentDescription = "SNS - Serviço Nacional de Saúde",
+                            modifier = Modifier.height(34.dp)
                         )
                     }
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Ver checklists", tint = GreenPrimary)

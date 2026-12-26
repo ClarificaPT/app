@@ -198,30 +198,17 @@ fun MainPageLayout(
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Top Bar: ULS Logo + Text + Emergency & Notifications Actions
+                // Top Bar: SNS Logo + Emergency & Notifications Actions
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        UlsLogoBadge(modifier = Modifier.size(44.dp))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "ULS",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "Barcelos/Esposende",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = TextPrimary
-                            )
-                        }
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_sns_logo),
+                        contentDescription = "SNS - Serviço Nacional de Saúde",
+                        modifier = Modifier.height(34.dp)
+                    )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Emergency SOS Button
