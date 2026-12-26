@@ -6,11 +6,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -74,6 +75,7 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
+            HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
             HealthInfoBannerCard(onExplore = { onNavigate(Screen.Learn.route) })
             HomeQuickAccess(onNavigate)
 
@@ -118,6 +120,11 @@ fun HomeScreen(
                 }
             }
 
+            TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
+                Icon(Icons.Outlined.EmojiEvents, contentDescription = null, tint = GreenPrimary)
+                Spacer(Modifier.width(8.dp))
+                Text("As minhas conquistas", fontSize = 16.sp, color = GreenPrimary)
+            }
             Spacer(Modifier.height(4.dp))
         }
     }
@@ -141,13 +148,13 @@ private fun HomeQuickAccess(onNavigate: (String) -> Unit) {
             }
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HomeQuickTile(
-                    "Procedimentos", "Prepare os seus exames", Icons.Outlined.Assignment,
+                    "Tomas", "Veja o calendário e o histórico", Icons.Outlined.Schedule,
+                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
+                ) { onNavigate(Screen.MedicationDoses.route) }
+                HomeQuickTile(
+                    "Exames", "Prepare os seus procedimentos", Icons.AutoMirrored.Outlined.Assignment,
                     Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
                 ) { onNavigate(Screen.Procedures.route) }
-                HomeQuickTile(
-                    "Conquistas", "Veja medalhas e progresso", Icons.Outlined.EmojiEvents,
-                    Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
-                ) { onNavigate(Screen.Achievements.route) }
             }
         }
     }

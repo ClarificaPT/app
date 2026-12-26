@@ -122,6 +122,10 @@ fun AppNavHost(
                 innerPadding = innerPadding,
                 onNavigate = { route ->
                     when {
+                        route == Screen.MedicationDoses.route -> {
+                            navController.navigate(Screen.Medications.route) { launchSingleTop = true }
+                            navController.navigate(route)
+                        }
                         route.startsWith("medication_detail/") -> {
                             navController.navigate(Screen.Medications.route) { launchSingleTop = true }
                             navController.navigate(route)
