@@ -2,6 +2,9 @@ package com.example.clarifica.core.ui.components
 
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.SurfaceColor
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -128,6 +132,8 @@ fun BottomNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val indicatorWidth by animateDpAsState(if (isSelected) 32.dp else 0.dp, tween(180), label = "tab-indicator")
+    val labelColor by animateColorAsState(if (isSelected) GreenAccent else TextSecondary, tween(180), label = "tab-label")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
@@ -138,10 +144,10 @@ fun BottomNavItem(
         // Active indicator line at top of selected tab
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
+                .width(indicatorWidth)
+                .height(3.dp)
                 .background(
-                    if (isSelected) GreenAccent else Color.Transparent,
+                    GreenAccent,
                     RoundedCornerShape(bottomStart = 1.dp, bottomEnd = 1.dp)
                 )
         )
@@ -156,7 +162,7 @@ fun BottomNavItem(
             text = label,
             fontSize = 14.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = if (isSelected) GreenAccent else TextSecondary
+            color = labelColor
         )
     }
 }

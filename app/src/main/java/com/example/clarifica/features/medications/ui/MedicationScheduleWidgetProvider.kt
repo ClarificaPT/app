@@ -4,10 +4,13 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
+import android.content.res.Configuration
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import android.widget.RemoteViewsService
+import android.os.SystemClock
+import android.os.Bundle
 import com.example.clarifica.MainActivity
 import com.example.clarifica.R
 import org.json.JSONObject
@@ -21,6 +24,10 @@ class MedicationScheduleWidgetProvider : AppWidgetProvider() {
         appWidgetIds.forEach { updateWidget(context, manager, it) }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, widgetId: Int, newOptions: Bundle) {
+        updateWidget(context, manager, widgetId, newOptions)
+    }
+
     companion object {
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -28,63 +35,48 @@ class MedicationScheduleWidgetProvider : AppWidgetProvider() {
             manager.getAppWidgetIds(component).forEach { updateWidget(context, manager, it) }
         }
 
-        private fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            val views = RemoteViews(context.packageName, R.layout.widget_medication_schedule).apply {
-                val serviceIntent = Intent(context, MedicationScheduleWidgetService::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                    data = android.net.Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+        private fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int, options: Bundle = manager.getAppWidgetOptions(widgetId)) {
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+            val compact = width in 1..219
+            val layout = if (compact) R.layout.widget_medication_schedule_compact else R.layout.widget_medication_schedule
+            val doses = findNextDayDoses(context)
+            val next = doses.firstOrNull()
+            val dark = widgetUsesDarkTheme(context)
+            val views = RemoteViews(context.packageName, layout).apply {
+                setInt(R.id.widget_root, "setBackgroundResource", if (dark) R.drawable.widget_medication_background_dark else R.drawable.widget_medication_background_light)
+                setTextColor(R.id.widget_title, widgetColor(context, dark, WidgetTone.ACCENT))
+                setTextColor(R.id.widget_empty, widgetColor(context, dark, WidgetTone.TEXT))
+                setViewVisibility(R.id.widget_content, if (next == null) android.view.View.GONE else android.view.View.VISIBLE)
+                setViewVisibility(R.id.widget_empty, if (next == null) android.view.View.VISIBLE else android.view.View.GONE)
+                if (next != null) {
+                    setTextColor(R.id.widget_item_time, widgetColor(context, dark, WidgetTone.ACCENT))
+                    setTextColor(R.id.widget_item_medication, widgetColor(context, dark, WidgetTone.TEXT))
+                    setTextColor(R.id.widget_item_dose, widgetColor(context, dark, WidgetTone.SECONDARY))
+                    setTextColor(R.id.widget_countdown, widgetColor(context, dark, WidgetTone.SECONDARY))
+                    setTextViewText(R.id.widget_item_time, next.time)
+                    setTextViewText(R.id.widget_item_medication, next.name)
+                    setTextViewText(R.id.widget_item_dose, next.dose)
+                    val remaining = (next.triggerAtMillis - System.currentTimeMillis()).coerceAtLeast(0L)
+                    setChronometerCountDown(R.id.widget_countdown, true)
+                    setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + remaining, "Faltam %s", remaining > 0)
                 }
-                setRemoteAdapter(R.id.widget_stack, serviceIntent)
-                setEmptyView(R.id.widget_stack, R.id.widget_empty)
+                val showMore = !compact && height >= 190 && doses.size > 1
+                setViewVisibility(R.id.widget_more, if (showMore) android.view.View.VISIBLE else android.view.View.GONE)
+                if (showMore) {
+                    setTextColor(R.id.widget_more, widgetColor(context, dark, WidgetTone.SECONDARY))
+                    setTextViewText(R.id.widget_more, doses.drop(1).take(2).joinToString("  ·  ") { "${it.time}  ${it.name}" })
+                }
                 val openApp = PendingIntent.getActivity(
-                    context,
-                    widgetId,
+                    context, widgetId,
                     Intent(context, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     },
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                setPendingIntentTemplate(R.id.widget_stack, openApp)
+                setOnClickPendingIntent(R.id.widget_root, openApp)
             }
             manager.updateAppWidget(widgetId, views)
-            manager.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_stack)
-        }
-    }
-}
-
-class MedicationScheduleWidgetService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = MedicationDoseWidgetFactory(applicationContext)
-}
-
-private class MedicationDoseWidgetFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
-    private var doses: List<WidgetDose> = emptyList()
-
-    override fun onCreate() = Unit
-    override fun onDataSetChanged() { doses = findNextDayDoses(context) }
-    override fun onDestroy() { doses = emptyList() }
-    override fun getCount(): Int = doses.size
-    override fun getViewTypeCount(): Int = 1
-    override fun getItemId(position: Int): Long = position.toLong()
-    override fun hasStableIds(): Boolean = true
-    override fun getLoadingView(): RemoteViews? = null
-
-    override fun getViewAt(position: Int): RemoteViews? {
-        val selected = doses.getOrNull(position) ?: return null
-        return RemoteViews(context.packageName, R.layout.widget_medication_dose_item).apply {
-            setTextViewText(R.id.widget_item_time, selected.time)
-            setTextViewText(R.id.widget_item_medication, selected.name)
-            setTextViewText(R.id.widget_item_dose, selected.dose)
-            removeAllViews(R.id.widget_dots)
-            doses.indices.forEach { index ->
-                val dot = RemoteViews(context.packageName, R.layout.widget_page_dot).apply {
-                    setImageViewResource(
-                        R.id.widget_page_dot,
-                        if (index == position) R.drawable.widget_dot_active else R.drawable.widget_dot_inactive
-                    )
-                }
-                addView(R.id.widget_dots, dot)
-            }
-            setOnClickFillInIntent(R.id.widget_dose_item, Intent())
         }
     }
 }
@@ -156,4 +148,21 @@ private fun widgetDayLabel(offset: Int, dayMillis: Long): String = when (offset)
     1 -> "Amanhã"
     else -> SimpleDateFormat("EEEE", Locale("pt", "PT")).format(Date(dayMillis))
         .replaceFirstChar { it.uppercase(Locale("pt", "PT")) }
+}
+
+private enum class WidgetTone { TEXT, SECONDARY, ACCENT }
+
+private fun widgetUsesDarkTheme(context: Context): Boolean {
+    val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    return context.getSharedPreferences("clarifica_settings", Context.MODE_PRIVATE)
+        .getBoolean("is_dark_theme", systemDark)
+}
+
+private fun widgetColor(context: Context, dark: Boolean, tone: WidgetTone): Int {
+    val resource = when (tone) {
+        WidgetTone.TEXT -> if (dark) R.color.widget_dark_text else R.color.widget_light_text
+        WidgetTone.SECONDARY -> if (dark) R.color.widget_dark_secondary else R.color.widget_light_secondary
+        WidgetTone.ACCENT -> if (dark) R.color.widget_dark_accent else R.color.widget_light_accent
+    }
+    return ContextCompat.getColor(context, resource)
 }

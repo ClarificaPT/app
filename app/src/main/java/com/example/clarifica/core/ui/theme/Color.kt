@@ -1,8 +1,5 @@
 package com.example.clarifica.core.ui.theme
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 internal data class ClarificaPalette(
@@ -53,11 +50,8 @@ internal val DarkPalette = ClarificaPalette(
     headerAccent = Color(0xFF28684F)
 )
 
-// Existing components use these shared colours, including in Canvas drawing callbacks.
-private var palette by mutableStateOf(LightPalette)
-internal fun applyClarificaPalette(dark: Boolean) {
-    palette = if (dark) DarkPalette else LightPalette
-}
+// Shared colours read the same observable appearance state as the settings screen.
+private val palette get() = if (AppearanceSettings.getContextFreeDark()) DarkPalette else LightPalette
 
 val GreenPrimary get() = palette.primary
 val GreenAccent get() = palette.accent

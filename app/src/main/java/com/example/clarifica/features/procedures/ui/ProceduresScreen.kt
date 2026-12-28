@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.result.Resource
+import com.example.clarifica.core.ui.components.ListLoadingPlaceholder
 import com.example.clarifica.core.ui.components.MainPageLayout
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.GreenContainer
@@ -136,12 +137,7 @@ fun ProceduresScreen(
         Spacer(Modifier.height(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (val resource = proceduresResource) {
-                Resource.Loading -> Box(
-                    Modifier.fillMaxWidth().height(150.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = GreenPrimary)
-                }
+                Resource.Loading -> ListLoadingPlaceholder(Modifier.fillMaxWidth())
 
                 is Resource.Error -> Card(
                     modifier = Modifier.fillMaxWidth(),

@@ -1,6 +1,12 @@
 package com.example.clarifica.features.home.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -13,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -73,16 +80,30 @@ internal fun HomeMiniCalendar(
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Semana seguinte", tint = GreenPrimary)
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val minimumCellWidth = if (LocalDensity.current.fontScale > 1.4f) 48.dp else 32.dp
+                val cellWidth = maxOf(minimumCellWidth, (maxWidth - 24.dp) / 7)
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                 days.forEach { day ->
                     val isSelected = day == selectedDay
+                    val requester = remember { BringIntoViewRequester() }
+                    LaunchedEffect(isSelected) { if (isSelected) requester.bringIntoView() }
                     val hasEvents = doseCount(day) > 0 || procedureCount(day) > 0
+                    val dayBackground by animateColorAsState(
+                        if (isSelected) GreenPrimary else Color.Transparent,
+                        animationSpec = tween(180),
+                        label = "calendar-selection"
+                    )
                     val weekday = SimpleDateFormat("EEE", locale).format(Date(day)).first().uppercaseChar().toString()
                     val number = SimpleDateFormat("d", locale).format(Date(day))
                     val fullDate = SimpleDateFormat("EEEE, d 'de' MMMM", locale).format(Date(day))
                     Column(
-                        Modifier.weight(1f)
-                            .background(if (isSelected) GreenPrimary else Color.Transparent, RoundedCornerShape(16.dp))
+                        Modifier.width(cellWidth)
+                            .bringIntoViewRequester(requester)
+                            .background(dayBackground, RoundedCornerShape(16.dp))
                             .semantics {
                                 selected = isSelected
                                 contentDescription = fullDate
@@ -103,6 +124,7 @@ internal fun HomeMiniCalendar(
                     }
                 }
             }
+                }
             HorizontalDivider(color = BorderCard)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

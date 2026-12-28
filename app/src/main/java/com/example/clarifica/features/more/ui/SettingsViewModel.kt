@@ -3,6 +3,7 @@ package com.example.clarifica.features.more.ui
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.*
+import com.example.clarifica.core.ui.theme.AppearanceSettings
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,21 +22,20 @@ class SettingsViewModel @Inject constructor(
 ) : ViewModel() {
     private val prefs: SharedPreferences = context.getSharedPreferences("clarifica_settings", Context.MODE_PRIVATE)
 
-    var isDarkTheme by mutableStateOf(prefs.getBoolean("is_dark_theme", (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES))
-        private set
+    private val appearance = AppearanceSettings.get(context)
+    val isDarkTheme: Boolean get() = appearance.isDark
 
     var isColorBlindMode by mutableStateOf(prefs.getBoolean("is_colorblind_mode", false))
         private set
 
-    var fontScale by mutableStateOf(prefs.getFloat("font_scale", 1.0f))
-        private set
+    val fontScale: Float get() = appearance.fontScale
 
     var emergencyContact by mutableStateOf(prefs.getString("emergency_contact", "112 / SNS 24 (808 24 24 24)") ?: "")
         private set
 
     fun toggleDarkTheme(enabled: Boolean) {
-        isDarkTheme = enabled
-        prefs.edit { putBoolean("is_dark_theme", enabled) }
+        appearance.updateDarkAppearance(enabled)
+        com.example.clarifica.features.medications.ui.MedicationScheduleWidgetProvider.refresh(context)
     }
 
     fun toggleColorBlindMode(enabled: Boolean) {
@@ -44,8 +44,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun updateFontScale(scale: Float) {
-        fontScale = scale
-        prefs.edit { putFloat("font_scale", scale) }
+        appearance.updateTextSize(scale)
     }
 
     fun updateEmergencyContact(contact: String) {

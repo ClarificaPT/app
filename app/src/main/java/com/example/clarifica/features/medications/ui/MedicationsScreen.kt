@@ -1,5 +1,6 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.components.pressFeedback
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.clickable
@@ -80,6 +81,13 @@ fun MedicationsScreen(
     var draggedBaseCenterY by remember { mutableStateOf(0f) }
     var medicationPendingRemoval by remember { mutableStateOf<Medication?>(null) }
     val medicationCenters = remember { mutableStateMapOf<String, Float>() }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            now = System.currentTimeMillis()
+        }
+    }
 
     LaunchedEffect(viewModel.scanResultSuccessMessage) {
         viewModel.scanResultSuccessMessage?.let { message ->
@@ -152,6 +160,7 @@ fun MedicationsScreen(
                         key(medication.slug) {
                             SavedMedicationRow(
                                 medication = medication,
+                                now = now,
                                 isEditing = isEditing,
                                 dragOffsetY = if (draggedSlug == medication.slug) draggedOffsetY else 0f,
                                 onPositioned = { medicationCenters[medication.slug] = it },
@@ -275,6 +284,7 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
 @Composable
 private fun SavedMedicationRow(
     medication: Medication,
+    now: Long,
     isEditing: Boolean,
     dragOffsetY: Float,
     onPositioned: (Float) -> Unit,
@@ -294,7 +304,7 @@ private fun SavedMedicationRow(
                 scaleY = if (dragOffsetY != 0f) 1.015f else 1f
             }
             .zIndex(if (dragOffsetY != 0f) 1f else 0f)
-            .clickable(enabled = !isEditing, onClick = onOpen),
+            .pressFeedback(enabled = !isEditing, onClick = onOpen),
         shape = RoundedCornerShape(20.dp),
         color = SurfaceColor
     ) {
@@ -309,6 +319,13 @@ private fun SavedMedicationRow(
                 Text(medication.displayName.ifBlank { medication.name }, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
                 val presentation = listOf(medication.pharmaceuticalForm, medication.strength).filter { it.isNotBlank() }.joinToString(" · ")
                 if (presentation.isNotBlank()) Text(presentation, fontSize = 14.sp, lineHeight = 18.sp, color = TextPrimary, maxLines = 1)
+                val nextDose = remember(medication, now) { nextScheduledMedicationDose(medication, now) }
+                if (nextDose != null) {
+                    val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.forLanguageTag("pt-PT")).format(java.util.Date(nextDose.first))
+                    val day = if (android.text.format.DateUtils.isToday(nextDose.first)) "Hoje" else
+                        java.text.SimpleDateFormat("EEE", java.util.Locale.forLanguageTag("pt-PT")).format(java.util.Date(nextDose.first))
+                    Text("Próxima toma · $day, $time", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                }
                 Spacer(Modifier.height(3.dp))
                 medicationScheduleLines(medication).forEach { line ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

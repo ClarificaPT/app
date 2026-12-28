@@ -31,6 +31,7 @@ fun MedicationDetailBottomSheet(
     onEditSchedule: () -> Unit
 ) {
     ModalBottomSheet(
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = false,
         dragHandle = null,

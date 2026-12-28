@@ -25,25 +25,14 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 fun AppAppearanceTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
-    val prefs = remember(context) { context.getSharedPreferences("clarifica_settings", Context.MODE_PRIVATE) }
-    var dark by remember(prefs, systemDark) { mutableStateOf(prefs.getBoolean("is_dark_theme", systemDark)) }
-    var textScale by remember(prefs) { mutableFloatStateOf(prefs.getFloat("font_scale", 1f)) }
-
-    DisposableEffect(prefs, systemDark) {
-        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            when (key) {
-                "is_dark_theme" -> dark = prefs.getBoolean(key, systemDark)
-                "font_scale" -> textScale = prefs.getFloat(key, 1f)
-            }
-        }
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
+    val appearance = remember(context) { AppearanceSettings.get(context) }
+    val dark = appearance.isDark
+    val textScale = appearance.fontScale
+    LaunchedEffect(appearance, systemDark) { appearance.updateSystemDark(systemDark) }
 
     val density = LocalDensity.current
     val view = LocalView.current
     SideEffect {
-        applyClarificaPalette(dark)
         if (!view.isInEditMode) {
             view.context.findActivity()?.window?.let { window ->
                 WindowCompat.getInsetsController(window, view).apply {

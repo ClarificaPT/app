@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
@@ -61,7 +62,7 @@ fun MoreScreen(
                             SettingsSwitchItem(
                                 icon = Icons.Filled.DarkMode,
                                 title = "Modo Escuro",
-                                subtitle = "Tema escuro para poupar bateria e conforto visual",
+                                subtitle = if (viewModel.isDarkTheme) "Tema escuro ativo" else "Tema claro ativo",
                                 checked = viewModel.isDarkTheme,
                                 onCheckedChange = { viewModel.toggleDarkTheme(it) }
                             )
@@ -312,6 +313,7 @@ fun SettingsSwitchItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -337,7 +339,7 @@ fun SettingsSwitchItem(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = OnGreenPrimary,
                 checkedTrackColor = GreenPrimary

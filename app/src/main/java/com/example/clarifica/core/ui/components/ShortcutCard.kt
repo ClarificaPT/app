@@ -38,7 +38,7 @@ fun ShortcutCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressFeedback(onClick = onClick)
             .shadow(
                 elevation = 2.dp,
                 shape = RoundedCornerShape(18.dp),

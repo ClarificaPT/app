@@ -5,32 +5,24 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_medication_background"
     android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Próximas tomas"
-        android:textColor="#D4EBE3"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <StackView
-        android:id="@+id/widget_stack"
-        android:layout_width="match_parent"
-        android:layout_height="112dp"
-        android:layout_marginTop="4dp"
-        android:animateFirstView="false"
-        android:loopViews="false" />
-
-    <TextView
-        android:id="@+id/widget_empty"
-        android:layout_width="match_parent"
-        android:layout_height="112dp"
-        android:gravity="center_vertical"
-        android:text="Sem tomas próximas"
-        android:textColor="@android:color/white"
-        android:textSize="17sp"
-        android:visibility="gone" />
+    android:gravity="center_vertical"
+    android:padding="12dp">
+<TextView android:id="@+id/widget_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="@color/widget_accent" android:textStyle="bold" android:text="Próxima toma" />
+    <LinearLayout android:id="@+id/widget_content"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingTop="4dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_item_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="26sp" android:textColor="@color/widget_accent" android:textStyle="bold"  />
+            <Chronometer android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/widget_secondary" android:format="Faltam %s" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:paddingStart="14dp">
+            <TextView android:id="@+id/widget_item_medication" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="17sp" android:textColor="@color/widget_text" android:textStyle="bold"  />
+            <TextView android:id="@+id/widget_item_dose" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="@color/widget_secondary"  />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_more" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="13sp" android:textColor="@color/widget_secondary" android:visibility="gone" />
+    <TextView android:id="@+id/widget_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="16sp" android:textColor="@color/widget_text" android:text="Sem tomas próximas" android:visibility="gone" />
 </LinearLayout>

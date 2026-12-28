@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,9 +54,13 @@ internal fun MedicationSheetLayout(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(totalSteps) { index ->
+                    val progressColor by animateColorAsState(
+                        if (index < step) GreenPrimary else BorderCard,
+                        label = "sheet-progress"
+                    )
                     Box(
                         Modifier.weight(1f).height(4.dp)
-                            .background(if (index < step) GreenPrimary else BorderCard, RoundedCornerShape(50))
+                            .background(progressColor, RoundedCornerShape(50))
                     )
                 }
             }

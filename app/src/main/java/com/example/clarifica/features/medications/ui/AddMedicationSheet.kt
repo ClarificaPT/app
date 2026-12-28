@@ -112,6 +112,7 @@ fun AddMedicationSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         onDismissRequest = onDismiss,
         sheetGesturesEnabled = false,
         dragHandle = null,
