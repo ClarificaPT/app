@@ -1,5 +1,8 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -83,7 +86,7 @@ fun ProceduresScreen(
                 modifier = Modifier.fillMaxWidth().clickable {
                     onNavigate(Screen.ProcedureChecklists.route)
                 },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(CornerRadius.largeCard),
                 color = GreenContainer
             ) {
                 Row(
@@ -91,12 +94,12 @@ fun ProceduresScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("As minhas checklists", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+                        Text("As minhas checklists", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = GreenPrimary)
                         val activeCount = viewModel.activeChecklists.size
                         val completedCount = viewModel.completedChecklists.size
                         Text(
                             if (activeCount > 0) "$activeCount em andamento" else "$completedCount concluída(s)",
-                            fontSize = 14.sp,
+                            fontSize = AppTextSize.caption,
                             color = TextPrimary
                         )
                     }
@@ -113,7 +116,7 @@ fun ProceduresScreen(
         )
 
         Spacer(Modifier.height(12.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), contentPadding = PaddingValues(vertical = 2.dp)) {
             items(procedureCategories) { (label, categoryCode) ->
                 val selected = viewModel.selectedCategory == categoryCode
                 Surface(
@@ -125,7 +128,7 @@ fun ProceduresScreen(
                     Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                         Text(
                             label,
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = if (selected) GreenPrimary else TextPrimary
                         )
@@ -135,7 +138,7 @@ fun ProceduresScreen(
         }
 
         Spacer(Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             when (val resource = proceduresResource) {
                 Resource.Loading -> ListLoadingPlaceholder(Modifier.fillMaxWidth())
 
@@ -143,16 +146,16 @@ fun ProceduresScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
                 ) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Text(
                             "Não foi possível carregar os procedimentos",
-                            fontSize = 18.sp,
+                            fontSize = AppTextSize.title,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
-                        Text(resource.message, fontSize = 16.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(resource.message, fontSize = AppTextSize.body, color = MaterialTheme.colorScheme.onErrorContainer)
                         TextButton(onClick = viewModel::loadProcedures) {
-                            Text("Tentar novamente", fontSize = 16.sp)
+                            Text("Tentar novamente", fontSize = AppTextSize.body)
                         }
                     }
                 }
@@ -169,7 +172,7 @@ fun ProceduresScreen(
                     if (filteredProcedures.isEmpty()) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(CornerRadius.largeCard),
                             colors = CardDefaults.cardColors(containerColor = SurfaceColor)
                         ) {
                             Column(
@@ -178,18 +181,18 @@ fun ProceduresScreen(
                             ) {
                                 Text(
                                     "Não encontrámos procedimentos",
-                                    fontSize = 18.sp,
+                                    fontSize = AppTextSize.title,
                                     fontWeight = FontWeight.Bold,
                                     color = TextPrimary
                                 )
                                 Spacer(Modifier.height(6.dp))
-                                Text("Tente outra pesquisa ou categoria.", fontSize = 16.sp, color = TextSecondary)
+                                Text("Tente outra pesquisa ou categoria.", fontSize = AppTextSize.body, color = TextSecondary)
                             }
                         }
                     } else {
                         Text(
                             if (query.isBlank()) "Todos os procedimentos" else "Resultados (${filteredProcedures.size})",
-                            fontSize = 22.sp,
+                            fontSize = AppTextSize.section,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
@@ -210,7 +213,7 @@ fun ProceduresScreen(
 private fun ProcedureCard(procedure: Procedure, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BorderCard, BorderCard)))
     ) {
@@ -220,16 +223,16 @@ private fun ProcedureCard(procedure: Procedure, onClick: () -> Unit) {
         ) {
             ProcedureCategoryIcon(procedure.category)
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     procedureCategoryLabel(procedure.category),
-                    fontSize = 14.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.SemiBold,
                     color = GreenPrimary
                 )
-                Text(procedure.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(procedure.title, fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
                 if (procedure.summary.isNotBlank()) {
-                    Text(procedure.summary, fontSize = 15.sp, color = TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(procedure.summary, fontSize = AppTextSize.body, color = TextSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.width(8.dp))

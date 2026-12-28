@@ -68,14 +68,14 @@ fun QuizCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Quiz de Conhecimento",
-                    fontSize = 17.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
             if (questions.isEmpty()) {
-                Text("As opções deste quiz ainda não estão disponíveis.", fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                Text("As opções deste quiz ainda não estão disponíveis.", fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
             }
             questions.forEachIndexed { questionIndex, question ->
                 if (questionIndex > 0) Spacer(Modifier.height(20.dp))
@@ -87,14 +87,14 @@ fun QuizCard(
                 val answered = selectedAnswerId != null
                 Text(
                     "Pergunta ${questionIndex + 1} de ${questions.size}",
-                    fontSize = 15.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.SemiBold,
                     color = GreenPrimary
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = question.prompt.ifBlank { "Pergunta ${questionIndex + 1}" },
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
@@ -103,7 +103,7 @@ fun QuizCard(
                     val optionId = option.id.takeIf(String::isNotBlank) ?: "${question.id}:option-${index + 1}"
                     val selected = selectedIndex == index
                     val selectionColor = when {
-                        answered && selected && !option.isCorrect -> Color(0xFFB3261E)
+                        answered && selected && !option.isCorrect -> StatusError
                         selected || answered && option.isCorrect -> GreenPrimary
                         else -> TextSecondary
                     }
@@ -115,7 +115,7 @@ fun QuizCard(
                                 role = Role.RadioButton,
                                 onClick = { onAnswer(question.id, optionId) }
                             ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(CornerRadius.input),
                         color = if (selected) selectionColor.copy(alpha = 0.10f) else SurfaceColor,
                         border = BorderStroke(1.dp, if (selected) selectionColor else BorderCard)
                     ) {
@@ -123,9 +123,9 @@ fun QuizCard(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("${('A' + index)}.", fontWeight = FontWeight.Bold, color = selectionColor, fontSize = 17.sp)
+                            Text("${('A' + index)}.", fontWeight = FontWeight.Bold, color = selectionColor, fontSize = AppTextSize.title)
                             Spacer(Modifier.width(10.dp))
-                            Text(option.text, fontSize = 17.sp, lineHeight = 23.sp, color = TextPrimary, modifier = Modifier.weight(1f))
+                            Text(option.text, fontSize = AppTextSize.title, lineHeight = AppLineHeight.body, color = TextPrimary, modifier = Modifier.weight(1f))
                             Spacer(Modifier.width(8.dp))
                             RadioButton(
                                 selected = selected,
@@ -140,17 +140,17 @@ fun QuizCard(
                     val selectedOption = question.options.getOrNull(selectedIndex ?: -1)
                     Text(
                         text = if (selectedOption?.isCorrect == true) "✓ Resposta correta" else "✕ Resposta incorreta",
-                        fontSize = 18.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
-                        color = if (selectedOption?.isCorrect == true) GreenPrimary else Color(0xFFB3261E)
+                        color = if (selectedOption?.isCorrect == true) GreenPrimary else StatusError
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = (selectedOption?.feedback?.takeIf(String::isNotBlank) ?: quiz.explanation)
                             .ifBlank { "Consulte as recomendações de saúde para mais detalhes." },
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         color = TextPrimary,
-                        lineHeight = 24.sp
+                        lineHeight = AppLineHeight.body
                     )
                 }
                 }

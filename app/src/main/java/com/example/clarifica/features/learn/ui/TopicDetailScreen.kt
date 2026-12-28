@@ -58,17 +58,17 @@ fun TopicDetailScreen(
                 ) {
                     Text(
                         text = topic.title,
-                        fontSize = 32.sp,
+                        fontSize = AppTextSize.hero,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary,
-                        lineHeight = 38.sp
+                        lineHeight = AppLineHeight.hero
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = topic.description,
-                        fontSize = 18.sp,
+                        fontSize = AppTextSize.title,
                         color = TextPrimary,
-                        lineHeight = 25.sp
+                        lineHeight = AppLineHeight.body
                     )
                 }
 
@@ -78,14 +78,14 @@ fun TopicDetailScreen(
                     color = SurfaceColor
                 ) {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                         contentPadding = PaddingValues(start = 20.dp, top = 28.dp, end = 20.dp, bottom = 32.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item {
                             Text(
                                 text = "Conteúdos  ·  ${topic.subtopics.size}",
-                                fontSize = 20.sp,
+                                fontSize = AppTextSize.section,
                                 fontWeight = FontWeight.Bold,
                                 color = TextPrimary
                             )
@@ -94,7 +94,7 @@ fun TopicDetailScreen(
 
                         if (topic.subtopics.isEmpty()) {
                             item {
-                                Text("Ainda não existem conteúdos neste tema.", fontSize = 17.sp, color = TextSecondary, modifier = Modifier.padding(vertical = 16.dp))
+                                Text("Ainda não existem conteúdos neste tema.", fontSize = AppTextSize.title, color = TextSecondary, modifier = Modifier.padding(vertical = 16.dp))
                             }
                         }
 
@@ -139,11 +139,11 @@ private fun TopicLearningRow(
         )
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(subtopic.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 24.sp)
+            Text(subtopic.title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.body)
             Spacer(Modifier.height(3.dp))
             Text(
                 text = "${if (hasQuiz) "Quiz" else "Leitura"} · ${subtopic.readTimeMinutes} min",
-                fontSize = 15.sp,
+                fontSize = AppTextSize.body,
                 color = TextSecondary
             )
             Spacer(Modifier.height(8.dp))
@@ -153,7 +153,7 @@ private fun TopicLearningRow(
                     progress?.isCompleted == true -> "Concluído · ${steps.size}/${steps.size} etapas"
                     else -> "$completedCount/${steps.size} etapas concluídas"
                 },
-                fontSize = 14.sp,
+                fontSize = AppTextSize.caption,
                 fontWeight = if (progress?.isCompleted == true) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (progress?.isCompleted == true) GreenPrimary else TextSecondary
             )

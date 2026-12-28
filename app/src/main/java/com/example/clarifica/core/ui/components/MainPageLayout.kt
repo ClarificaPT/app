@@ -1,5 +1,8 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import android.content.Intent
@@ -49,7 +52,7 @@ fun MainPageLayout(
     remainderBackground: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val horizontalPadding = 16.dp
+    val horizontalPadding = Spacing.xl
     var isEmergencyExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
@@ -113,8 +116,8 @@ fun MainPageLayout(
                 Surface(
                     modifier = Modifier
                         .width(250.dp)
-                        .shadow(12.dp, RoundedCornerShape(16.dp), spotColor = Color(0x22000000)),
-                    shape = RoundedCornerShape(16.dp),
+                        .shadow(12.dp, RoundedCornerShape(CornerRadius.card), spotColor = Color(0x22000000)),
+                    shape = RoundedCornerShape(CornerRadius.card),
                     color = SurfaceColor,
                     border = BorderStroke(1.dp, BorderCard)
                 ) {
@@ -240,7 +243,7 @@ fun MainPageLayout(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = title,
-                        fontSize = 35.sp,
+                        fontSize = AppTextSize.hero,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary
                     )
@@ -248,7 +251,7 @@ fun MainPageLayout(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = titleEmoji,
-                            fontSize = 28.sp
+                            fontSize = AppTextSize.display
                         )
                     }
                 }
@@ -258,7 +261,7 @@ fun MainPageLayout(
                 // Subtitle
                 Text(
                     text = subtitle,
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Normal,
                     color = TextPrimary,
                     modifier = Modifier.fillMaxWidth(if (headerIllustration != null) 0.68f else 1.0f)
@@ -311,7 +314,7 @@ fun CompactDropdownCallRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
-                fontSize = 13.sp,
+                fontSize = AppTextSize.caption,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
@@ -334,7 +337,7 @@ fun CompactDropdownCallRow(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "Ligar",
-                    fontSize = 11.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.Bold,
                     color = buttonColor
                 )

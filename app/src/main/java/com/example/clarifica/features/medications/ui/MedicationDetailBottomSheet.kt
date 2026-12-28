@@ -54,14 +54,14 @@ fun MedicationDetailBottomSheet(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = medication.name,
-                        fontSize = 26.sp,
+                        fontSize = AppTextSize.display,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Princípio ativo: ${medication.activeSubstance}",
-                        fontSize = 15.sp,
+                        fontSize = AppTextSize.body,
                         fontWeight = FontWeight.Medium,
                         color = GreenAccent
                     )
@@ -107,7 +107,7 @@ fun MedicationDetailBottomSheet(
 
             // Barcode badge
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(CornerRadius.badge),
                 color = SurfaceColor,
                 border = BorderStroke(1.dp, BorderCard)
             ) {
@@ -124,7 +124,7 @@ fun MedicationDetailBottomSheet(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Código EAN-13: ${medication.barcode}",
-                        fontSize = 13.sp,
+                        fontSize = AppTextSize.caption,
                         color = TextSecondary
                     )
                 }
@@ -134,7 +134,7 @@ fun MedicationDetailBottomSheet(
 
             // 10-Second Summary Card
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(CornerRadius.card),
                 colors = CardDefaults.cardColors(containerColor = GreenContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -149,7 +149,7 @@ fun MedicationDetailBottomSheet(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Resumo em 10 segundos",
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             fontWeight = FontWeight.Bold,
                             color = GreenPrimary
                         )
@@ -157,9 +157,9 @@ fun MedicationDetailBottomSheet(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = medication.description,
-                        fontSize = 14.sp,
+                        fontSize = AppTextSize.caption,
                         color = TextPrimary,
-                        lineHeight = 20.sp
+                        lineHeight = AppLineHeight.caption
                     )
                 }
             }
@@ -168,7 +168,7 @@ fun MedicationDetailBottomSheet(
 
             // Max Daily Dose Card
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(CornerRadius.card),
                 colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                 border = BorderStroke(1.dp, BorderCard),
                 modifier = Modifier.fillMaxWidth()
@@ -178,13 +178,13 @@ fun MedicationDetailBottomSheet(
                         Icon(
                             imageVector = Icons.Filled.Warning,
                             contentDescription = null,
-                            tint = Color(0xFFD32F2F),
+                            tint = StatusError,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Dose Máxima Diária",
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
@@ -192,9 +192,9 @@ fun MedicationDetailBottomSheet(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = medication.maxDailyDose,
-                        fontSize = 14.sp,
+                        fontSize = AppTextSize.caption,
                         color = TextSecondary,
-                        lineHeight = 20.sp
+                        lineHeight = AppLineHeight.caption
                     )
                 }
             }
@@ -204,7 +204,7 @@ fun MedicationDetailBottomSheet(
             // Presentations
             Text(
                 text = "Apresentações Disponíveis",
-                fontSize = 16.sp,
+                fontSize = AppTextSize.body,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary
             )
@@ -222,7 +222,7 @@ fun MedicationDetailBottomSheet(
                             .background(GreenPrimary, CircleShape)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = pres, fontSize = 14.sp, color = TextSecondary)
+                    Text(text = pres, fontSize = AppTextSize.caption, color = TextSecondary)
                 }
             }
 
@@ -231,9 +231,9 @@ fun MedicationDetailBottomSheet(
             // What TO do (O que Fazer)
             Text(
                 text = "O que Fazer",
-                fontSize = 16.sp,
+                fontSize = AppTextSize.body,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF2E7D32)
+                color = StatusSuccess
             )
             Spacer(modifier = Modifier.height(8.dp))
             medication.dos.forEach { doItem ->
@@ -246,11 +246,11 @@ fun MedicationDetailBottomSheet(
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
-                        tint = Color(0xFF2E7D32),
+                        tint = StatusSuccess,
                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = doItem, fontSize = 14.sp, color = TextSecondary)
+                    Text(text = doItem, fontSize = AppTextSize.caption, color = TextSecondary)
                 }
             }
 
@@ -259,9 +259,9 @@ fun MedicationDetailBottomSheet(
             // What NOT to do (O que Evitar)
             Text(
                 text = "O que Evitar",
-                fontSize = 16.sp,
+                fontSize = AppTextSize.body,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFC62828)
+                color = StatusError
             )
             Spacer(modifier = Modifier.height(8.dp))
             medication.donts.forEach { dontItem ->
@@ -274,11 +274,11 @@ fun MedicationDetailBottomSheet(
                     Icon(
                         imageVector = Icons.Filled.Cancel,
                         contentDescription = null,
-                        tint = Color(0xFFC62828),
+                        tint = StatusError,
                         modifier = Modifier.size(16.dp).padding(top = 2.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = dontItem, fontSize = 14.sp, color = TextSecondary)
+                    Text(text = dontItem, fontSize = AppTextSize.caption, color = TextSecondary)
                 }
             }
 

@@ -145,7 +145,7 @@ fun UnlockScreen(
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "Mudar de conta",
-                    fontSize = 12.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.Medium,
                     color = TextSecondary
                 )
@@ -179,7 +179,7 @@ fun UnlockScreen(
 
             Text(
                 text = "Clarifica",
-                fontSize = 20.sp,
+                fontSize = AppTextSize.section,
                 fontWeight = FontWeight.Bold,
                 color = GreenPrimary,
                 letterSpacing = 0.5.sp
@@ -189,7 +189,7 @@ fun UnlockScreen(
 
             Text(
                 text = "Bem-vindo de volta",
-                fontSize = 26.sp,
+                fontSize = AppTextSize.display,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center
@@ -199,7 +199,7 @@ fun UnlockScreen(
 
             Text(
                 text = if (!userEmail.isNullOrBlank()) userEmail else "Introduza o seu PIN para aceder",
-                fontSize = 14.sp,
+                fontSize = AppTextSize.caption,
                 fontWeight = FontWeight.Normal,
                 color = TextSecondary,
                 textAlign = TextAlign.Center
@@ -210,7 +210,7 @@ fun UnlockScreen(
 
         // 3. 6 PIN Dots
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
             for (i in 0 until 6) {
@@ -244,7 +244,7 @@ fun UnlockScreen(
                 Text(
                     text = pinErrorMessage!!,
                     color = Color(0xFF991B1B),
-                    fontSize = 13.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                 )
@@ -256,7 +256,7 @@ fun UnlockScreen(
             Text(
                 text = biometricErrorMessage!!,
                 color = TextSecondary,
-                fontSize = 13.sp,
+                fontSize = AppTextSize.caption,
                 textAlign = TextAlign.Center
             )
         }
@@ -300,7 +300,7 @@ fun UnlockScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Usar Biometria",
-                        fontSize = 14.sp,
+                        fontSize = AppTextSize.caption,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary
                     )

@@ -76,7 +76,7 @@ fun AchievementsScreen(
 
                 Text(
                     text = "Conquistas",
-                    fontSize = 35.sp,
+                    fontSize = AppTextSize.hero,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
@@ -85,7 +85,7 @@ fun AchievementsScreen(
 
                 Text(
                     text = "Acompanhe o seu progresso e conquistas na aplicação.",
-                    fontSize = 15.sp,
+                    fontSize = AppTextSize.body,
                     color = TextPrimary
                 )
 
@@ -98,7 +98,7 @@ fun AchievementsScreen(
                     .clip(RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp))
                     .background(BackgroundScreen),
                 contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.l)
             ) {
                 // XP Summary Card
                 item {
@@ -106,7 +106,7 @@ fun AchievementsScreen(
                     val unlockedCount = badgesList.count { it.isUnlocked }
 
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         colors = CardDefaults.cardColors(containerColor = GreenContainer)
                     ) {
                         Row(
@@ -119,21 +119,21 @@ fun AchievementsScreen(
                             Column {
                                 Text(
                                     text = "O Seu Nível",
-                                    fontSize = 13.sp,
+                                    fontSize = AppTextSize.caption,
                                     fontWeight = FontWeight.SemiBold,
                                     color = GreenPrimary
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = "${viewModel.totalXp} XP",
-                                    fontSize = 28.sp,
+                                    fontSize = AppTextSize.display,
                                     fontWeight = FontWeight.Bold,
                                     color = TextPrimary
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "$unlockedCount de ${badgesList.size} medalhas desbloqueadas",
-                                    fontSize = 13.sp,
+                                    fontSize = AppTextSize.caption,
                                     color = TextSecondary
                                 )
                             }
@@ -159,7 +159,7 @@ fun AchievementsScreen(
                 item {
                     Text(
                         text = "Medalhas Disponíveis",
-                        fontSize = 19.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -209,7 +209,7 @@ fun AchievementsScreen(
 @Composable
 fun BadgeItemCard(badge: Badge) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = CardDefaults.cardColors(
             containerColor = SurfaceColor
         ),
@@ -260,13 +260,13 @@ fun BadgeItemCard(badge: Badge) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
                     text = badge.title,
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
-                Text(text = badge.description, fontSize = 15.sp, color = TextSecondary)
+                Text(text = badge.description, fontSize = AppTextSize.body, color = TextSecondary)
                 if (badge.isUnlocked) {
-                    Text("Desbloqueada · +${badge.xpReward} XP", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    Text("Desbloqueada · +${badge.xpReward} XP", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                 } else {
                     val progress = (badge.currentCount.toFloat() / badge.requiredCount.coerceAtLeast(1)).coerceIn(0f, 1f)
                     LinearProgressIndicator(
@@ -275,7 +275,7 @@ fun BadgeItemCard(badge: Badge) {
                         color = GreenPrimary,
                         trackColor = GreenContainer
                     )
-                    Text("${badge.currentCount} de ${badge.requiredCount}", fontSize = 14.sp, color = TextSecondary)
+                    Text("${badge.currentCount} de ${badge.requiredCount}", fontSize = AppTextSize.caption, color = TextSecondary)
                 }
             }
         }

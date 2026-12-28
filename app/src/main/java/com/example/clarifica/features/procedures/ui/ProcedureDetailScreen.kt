@@ -1,5 +1,8 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,7 +64,7 @@ fun ProcedureDetailScreen(
                 state.message,
                 modifier = Modifier.fillMaxWidth().padding(24.dp),
                 color = TextPrimary,
-                fontSize = 17.sp
+                fontSize = AppTextSize.title
             )
             is Resource.Success -> {
                 val procedure = state.data
@@ -70,7 +73,7 @@ fun ProcedureDetailScreen(
                         "Não foi possível encontrar este procedimento.",
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
                         color = TextPrimary,
-                        fontSize = 17.sp
+                        fontSize = AppTextSize.title
                     )
                 } else {
                     ProcedureDetailContent(procedure, onCreateInstance)
@@ -90,23 +93,23 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
         Column {
             ProcedureCategoryIcon(procedure.category, 56.dp)
             Spacer(Modifier.height(12.dp))
-            Text(procedureCategoryLabel(procedure.category), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+            Text(procedureCategoryLabel(procedure.category), fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
             Spacer(Modifier.height(6.dp))
-            Text(procedure.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 34.sp)
+            Text(procedure.title, fontSize = AppTextSize.display, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.display)
             Spacer(Modifier.height(10.dp))
-            Text(procedure.summary, fontSize = 17.sp, color = TextSecondary, lineHeight = 24.sp)
+            Text(procedure.summary, fontSize = AppTextSize.title, color = TextSecondary, lineHeight = AppLineHeight.body)
         }
 
         if (checklistCount > 0) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ProcedurePlanButton(onClick = { onCreateInstance(procedure.slug) })
-                Text("Escolhe a data para criar a tua checklist.", fontSize = 15.sp, color = TextSecondary)
+                Text("Escolhe a data para criar a tua checklist.", fontSize = AppTextSize.body, color = TextSecondary)
             }
         }
 
         if (procedure.description.isNotBlank()) {
             DetailSection(title = "Sobre o procedimento") {
-                Text(procedure.description, fontSize = 16.sp, color = TextPrimary, lineHeight = 23.sp)
+                Text(procedure.description, fontSize = AppTextSize.body, color = TextPrimary, lineHeight = AppLineHeight.body)
             }
         }
 
@@ -121,12 +124,12 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
         }
         if (facts.isNotEmpty()) {
             DetailSection(title = "O que deves saber") {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     facts.forEachIndexed { index, (label, value) ->
                         Column {
-                            Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(label, fontSize = AppTextSize.body, fontWeight = FontWeight.Bold, color = TextPrimary)
                             Spacer(Modifier.height(3.dp))
-                            Text(value, fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
+                            Text(value, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
                         }
                         if (index != facts.lastIndex) HorizontalDivider(color = GreenPrimary.copy(alpha = 0.18f))
                     }
@@ -136,13 +139,13 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
 
         if (procedure.preparationTimeline.isNotEmpty()) {
             DetailSection(title = "Preparação") {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     procedure.preparationTimeline.sortedBy { it.order }.forEach { step ->
                         Column {
-                            Text(prepPhaseLabel(step.phase), fontSize = 14.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
-                            Text(step.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text(prepPhaseLabel(step.phase), fontSize = AppTextSize.caption, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
+                            Text(step.title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                             if (step.description.isNotBlank()) {
-                                Text(step.description, fontSize = 16.sp, color = TextSecondary, lineHeight = 23.sp)
+                                Text(step.description, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.body)
                             }
                         }
                     }
@@ -152,7 +155,7 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
 
         if (procedure.prosAndCons.isNotEmpty()) {
             DetailSection(title = "Benefícios e cuidados") {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     procedure.prosAndCons.sortedBy { it.order }.forEach { BenefitOrCare(it) }
                 }
             }
@@ -164,7 +167,7 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
 @Composable
 private fun DetailSection(title: String, content: @Composable () -> Unit) {
     Column {
-        Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(title, fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
         Spacer(Modifier.height(10.dp))
         content()
     }
@@ -182,10 +185,10 @@ private fun BenefitOrCare(item: ProcedureProsAndCon) {
         )
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(item.title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Text(item.title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
             if (item.description.isNotBlank()) {
                 Spacer(Modifier.height(3.dp))
-                Text(item.description, fontSize = 15.sp, color = TextSecondary, lineHeight = 21.sp)
+                Text(item.description, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
             }
         }
     }

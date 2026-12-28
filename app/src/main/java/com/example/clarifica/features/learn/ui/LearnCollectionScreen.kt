@@ -1,5 +1,7 @@
 package com.example.clarifica.features.learn.ui
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -55,13 +57,13 @@ fun LearnCollectionScreen(
 
     SubpageLayout(title = pageTitle, onBackClick = onBackClick) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text(pageSubtitle, fontSize = 16.sp, color = TextSecondary, modifier = Modifier.padding(bottom = 16.dp))
+        Text(pageSubtitle, fontSize = AppTextSize.body, color = TextSecondary, modifier = Modifier.padding(bottom = 16.dp))
         when (val state = resource) {
             Resource.Loading -> LearnLoadingSkeleton()
-            is Resource.Error -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Não foi possível carregar os conteúdos", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text(state.message, fontSize = 16.sp, color = TextSecondary)
-                TextButton(onClick = viewModel::loadLearnData) { Text("Tentar novamente", fontSize = 16.sp) }
+            is Resource.Error -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text("Não foi possível carregar os conteúdos", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(state.message, fontSize = AppTextSize.body, color = TextSecondary)
+                TextButton(onClick = viewModel::loadLearnData) { Text("Tentar novamente", fontSize = AppTextSize.body) }
             }
             is Resource.Success -> {
                 val topics = state.data.topics
@@ -128,7 +130,7 @@ fun LearnCollectionScreen(
                             EmptyCollectionMessage("Não encontrámos temas com esse nome.")
                         } else {
                             filteredTopics.chunked(2).forEach { rowTopics ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                                     rowTopics.forEach { topic ->
                                         ShortcutCard(
                                             title = topic.title,
@@ -158,9 +160,9 @@ private fun EmptyCollectionMessage(message: String) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s)
     ) {
-        Text(message, fontSize = 18.sp, color = TextSecondary)
+        Text(message, fontSize = AppTextSize.title, color = TextSecondary)
     }
 }
 

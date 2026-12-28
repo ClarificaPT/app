@@ -1,5 +1,8 @@
 package com.example.clarifica.features.onboarding.ui.steps
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,11 +65,11 @@ fun PinStepContent(
     ) {
         Text(
             text = if (isConfirmingStep) "Confirmar PIN" else "Criar PIN",
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = AppLineHeight.display
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -77,11 +80,11 @@ fun PinStepContent(
             } else {
                 "Crie um código \npara proteger o acesso à aplicação."
             },
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = AppLineHeight.title
         )
 
         // Reservar espaço fixo para a mensagem de erro (evita empurrar o layout)
@@ -99,7 +102,7 @@ fun PinStepContent(
                 ) {
                     Text(
                         text = errorMessage ?: "",
-                        fontSize = 13.sp,
+                        fontSize = AppTextSize.caption,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFFD32F2F),
                         textAlign = TextAlign.Center,
@@ -145,7 +148,7 @@ fun PinStepContent(
 
                 // 6 PIN Indicator Dots
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     for (i in 0 until 6) {
@@ -189,12 +192,12 @@ fun NumericKeypad(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
         modifier = Modifier.fillMaxWidth()
     ) {
         keypadButtons.forEach { row ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 row.forEach { key ->
@@ -228,7 +231,7 @@ fun NumericKeypad(
                                     } else {
                                         Text(
                                             text = key,
-                                            fontSize = 22.sp,
+                                            fontSize = AppTextSize.section,
                                             fontWeight = FontWeight.Bold,
                                             color = TextPrimary
                                         )

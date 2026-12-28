@@ -44,12 +44,12 @@ fun PageSectionRenderer(
             val title = alert?.title.takeIf { !it.isNullOrBlank() } ?: "Alerta Clínico"
             Column(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Warning, contentDescription = null, tint = Color(0xFFD32F2F), modifier = Modifier.size(22.dp))
+                    Icon(Icons.Filled.Warning, contentDescription = null, tint = StatusError, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD32F2F))
+                    Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = StatusError)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(message, fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                Text(message, fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
             }
         }
         "EMERGENCY_CTA" -> {
@@ -61,12 +61,12 @@ fun PageSectionRenderer(
             )
             Column(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.PhoneInTalk, contentDescription = null, tint = Color(0xFFDC2626), modifier = Modifier.size(24.dp))
+                    Icon(Icons.Filled.PhoneInTalk, contentDescription = null, tint = StatusError, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(10.dp))
-                    Text(section.title.ifBlank { "Emergência Médica" }, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFDC2626))
+                    Text(section.title.ifBlank { "Emergência Médica" }, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = StatusError)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(emergencyMessage, fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                Text(emergencyMessage, fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
             }
         }
         "CHECKLIST" -> {
@@ -81,28 +81,28 @@ fun PageSectionRenderer(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = section.title.ifBlank { "Passo a Passo" },
-                    fontSize = 21.sp,
+                    fontSize = AppTextSize.section,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 val visibleItems = section.items.filter { it.visibleText().isNotBlank() }
                 if (visibleItems.isEmpty()) {
-                    Text(section.fallbackBody(), fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                    Text(section.fallbackBody(), fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
                 }
                 visibleItems.forEachIndexed { index, item ->
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        Text("${index + 1}.", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = GreenPrimary, modifier = Modifier.width(32.dp))
+                        Text("${index + 1}.", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = GreenPrimary, modifier = Modifier.width(32.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             val primaryText = firstAvailableText(item.title, item.text, item.description)
                             val supportingText = item.description.takeIf { it.isNotBlank() && it != primaryText }
-                            Text(primaryText, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 24.sp)
+                            Text(primaryText, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.body)
                             supportingText?.let {
                                 Spacer(modifier = Modifier.height(3.dp))
-                                Text(it, fontSize = 16.sp, color = TextSecondary, lineHeight = 23.sp)
+                                Text(it, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.body)
                             }
                         }
                     }
@@ -114,23 +114,23 @@ fun PageSectionRenderer(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Info, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(22.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(section.title.ifBlank { "Mito vs Facto" }, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+                    Text(section.title.ifBlank { "Mito vs Facto" }, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = GreenPrimary)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 val visibleItems = section.items.filter { it.title.isNotBlank() || it.text.isNotBlank() || it.description.isNotBlank() }
                 if (visibleItems.isEmpty()) {
-                    Text(section.fallbackBody(), fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                    Text(section.fallbackBody(), fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
                 }
                 visibleItems.forEach { item ->
                     Column(modifier = Modifier.padding(vertical = 4.dp)) {
                         val statement = firstAvailableText(item.title, item.text)
                         val explanation = firstAvailableText(item.description, item.text.takeIf { it != statement })
                         if (statement.isNotBlank()) {
-                            Text("Afirmação: $statement", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 24.sp)
+                            Text("Afirmação: $statement", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.body)
                         }
                         if (explanation.isNotBlank()) {
                             Spacer(Modifier.height(4.dp))
-                            Text(explanation, fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                            Text(explanation, fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
                         }
                     }
                 }
@@ -140,14 +140,14 @@ fun PageSectionRenderer(
             Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = section.title.ifBlank { "Perguntas Frequentes (FAQ)" },
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     val visibleItems = section.items.filter { it.title.isNotBlank() || it.text.isNotBlank() || it.description.isNotBlank() }
                     if (visibleItems.isEmpty()) {
-                        Text(section.fallbackBody(), fontSize = 17.sp, color = TextPrimary, lineHeight = 24.sp)
+                        Text(section.fallbackBody(), fontSize = AppTextSize.title, color = TextPrimary, lineHeight = AppLineHeight.body)
                     }
                     visibleItems.forEach { item ->
                         var expanded by remember { mutableStateOf(false) }
@@ -164,7 +164,7 @@ fun PageSectionRenderer(
                             ) {
                                 Text(
                                     text = firstAvailableText(item.title, item.text, "Pergunta sem título"),
-                                    fontSize = 17.sp,
+                                    fontSize = AppTextSize.title,
                                     fontWeight = FontWeight.Bold,
                                     color = TextPrimary,
                                     modifier = Modifier.weight(1f)
@@ -179,9 +179,9 @@ fun PageSectionRenderer(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = firstAvailableText(item.description, item.text.takeIf { it != item.title }, "Resposta não disponível."),
-                                    fontSize = 17.sp,
+                                    fontSize = AppTextSize.title,
                                     color = TextPrimary,
-                                    lineHeight = 24.sp
+                                    lineHeight = AppLineHeight.body
                                 )
                             }
                         }
@@ -225,7 +225,7 @@ private fun MediaSectionCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
-            Text(section.title.ifBlank { defaultTitle }, fontSize = 21.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+            Text(section.title.ifBlank { defaultTitle }, fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = GreenPrimary)
         }
         Spacer(Modifier.height(10.dp))
         Text(
@@ -236,9 +236,9 @@ private fun MediaSectionCard(
                 section.mediaModule?.url,
                 defaultMessage
             ),
-            fontSize = 17.sp,
+            fontSize = AppTextSize.title,
             color = TextPrimary,
-            lineHeight = 24.sp
+            lineHeight = AppLineHeight.body
         )
     }
 }

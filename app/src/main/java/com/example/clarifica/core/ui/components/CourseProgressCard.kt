@@ -40,10 +40,10 @@ fun CourseProgressCard(
             .clickable(onClick = onClick)
             .shadow(
                 elevation = 2.dp,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(CornerRadius.largeCard),
                 spotColor = Color(0x1F243040)
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -73,7 +73,7 @@ fun CourseProgressCard(
                 ) {
                     Text(
                         text = title,
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
@@ -90,10 +90,10 @@ fun CourseProgressCard(
 
                 Text(
                     text = subtitle,
-                    fontSize = 13.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.Normal,
                     color = TextSecondary,
-                    lineHeight = 17.sp
+                    lineHeight = AppLineHeight.caption
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -116,7 +116,7 @@ fun CourseProgressCard(
 
                     Text(
                         text = progressText,
-                        fontSize = 13.sp,
+                        fontSize = AppTextSize.caption,
                         fontWeight = FontWeight.SemiBold,
                         color = TextSecondary
                     )

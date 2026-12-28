@@ -1,5 +1,11 @@
 package com.example.clarifica.features.medications.ui
 
+import androidx.compose.foundation.BorderStroke
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.components.pressFeedback
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import com.example.clarifica.core.ui.theme.SurfaceColor
@@ -114,7 +120,7 @@ fun MedicationsScreen(
                 Text(
                     "A minha medicação",
                     modifier = Modifier.weight(1f),
-                    fontSize = 22.sp,
+                    fontSize = AppTextSize.section,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
@@ -123,7 +129,7 @@ fun MedicationsScreen(
                         if (isEditing) viewModel.persistSavedMedicationOrder()
                         isEditing = !isEditing
                     }) {
-                        Text(if (isEditing) "Concluído" else "Editar", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                        Text(if (isEditing) "Concluído" else "Editar", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     }
                 }
             }
@@ -132,8 +138,9 @@ fun MedicationsScreen(
             if (viewModel.savedMedications.isNotEmpty()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { onNavigate(Screen.MedicationDoses.route) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = SurfaceColor
+                    shape = RoundedCornerShape(CornerRadius.largeCard),
+                    color = SurfaceColor,
+                    border = BorderStroke(1.dp, BorderCard)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
@@ -142,7 +149,7 @@ fun MedicationsScreen(
                         Text(
                             "Ver tomas",
                             modifier = Modifier.weight(1f),
-                            fontSize = 18.sp,
+                            fontSize = AppTextSize.title,
                             fontWeight = FontWeight.SemiBold,
                             color = GreenPrimary
                         )
@@ -155,7 +162,7 @@ fun MedicationsScreen(
             if (viewModel.savedMedications.isEmpty()) {
                 EmptyMedicationPlan(onAddMedication = { onNavigate(Screen.AddMedication.route) })
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     viewModel.savedMedications.forEach { medication ->
                         key(medication.slug) {
                             SavedMedicationRow(
@@ -217,10 +224,11 @@ fun MedicationsScreen(
                 Spacer(Modifier.height(16.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { onNavigate(Screen.AddMedication.route) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = SurfaceColor
+                    shape = RoundedCornerShape(CornerRadius.largeCard),
+                    color = SurfaceColor,
+                    border = BorderStroke(1.dp, BorderCard)
                 ) {
-                    Text("+  Adicionar medicamento", modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    Text("+  Adicionar medicamento", modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp), fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                 }
             }
         }
@@ -261,13 +269,13 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.m)
     ) {
-        Text("Ainda não adicionou medicação", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text("Ainda não adicionou medicação", fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(
             "Crie a sua lista para acompanhar e registar as tomas.",
-            fontSize = 16.sp,
-            lineHeight = 23.sp,
+            fontSize = AppTextSize.body,
+            lineHeight = AppLineHeight.body,
             color = TextSecondary
         )
         Spacer(Modifier.height(4.dp))
@@ -276,7 +284,7 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
         ) {
-            Text("Adicionar medicamento", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("Adicionar medicamento", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -305,8 +313,9 @@ private fun SavedMedicationRow(
             }
             .zIndex(if (dragOffsetY != 0f) 1f else 0f)
             .pressFeedback(enabled = !isEditing, onClick = onOpen),
-        shape = RoundedCornerShape(20.dp),
-        color = SurfaceColor
+        shape = RoundedCornerShape(CornerRadius.largeCard),
+        color = SurfaceColor,
+        border = BorderStroke(1.dp, BorderCard)
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -316,21 +325,21 @@ private fun SavedMedicationRow(
                 Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(44.dp))
             }
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(medication.displayName.ifBlank { medication.name }, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
+                Text(medication.displayName.ifBlank { medication.name }, fontSize = AppTextSize.title, lineHeight = AppLineHeight.title, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
                 val presentation = listOf(medication.pharmaceuticalForm, medication.strength).filter { it.isNotBlank() }.joinToString(" · ")
-                if (presentation.isNotBlank()) Text(presentation, fontSize = 14.sp, lineHeight = 18.sp, color = TextPrimary, maxLines = 1)
+                if (presentation.isNotBlank()) Text(presentation, fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextPrimary, maxLines = 1)
                 val nextDose = remember(medication, now) { nextScheduledMedicationDose(medication, now) }
                 if (nextDose != null) {
                     val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.forLanguageTag("pt-PT")).format(java.util.Date(nextDose.first))
                     val day = if (android.text.format.DateUtils.isToday(nextDose.first)) "Hoje" else
                         java.text.SimpleDateFormat("EEE", java.util.Locale.forLanguageTag("pt-PT")).format(java.util.Date(nextDose.first))
-                    Text("Próxima toma · $day, $time", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    Text("Próxima toma · $day, $time", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                 }
                 Spacer(Modifier.height(3.dp))
                 medicationScheduleLines(medication).forEach { line ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Icon(Icons.Filled.CalendarToday, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                        Text(line, fontSize = 13.sp, lineHeight = 16.sp, color = TextSecondary, maxLines = 1)
+                        Text(line, fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextSecondary, maxLines = 1)
                     }
                 }
             }

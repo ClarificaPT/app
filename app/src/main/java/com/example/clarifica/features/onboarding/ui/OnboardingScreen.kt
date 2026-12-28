@@ -193,7 +193,7 @@ fun OnboardingScreen(
                         text = if (currentStep < 3) onboardingPages[currentStep].topHeaderTitle
                         else if (currentStep == 5) "CONTA GOOGLE"
                         else "PERFIL",
-                        fontSize = 13.sp,
+                        fontSize = AppTextSize.caption,
                         fontWeight = FontWeight.Bold,
                         color = GreenPrimary
                     )
@@ -201,7 +201,7 @@ fun OnboardingScreen(
 
                 Text(
                     text = "${currentStep + 1} de $totalSteps",
-                    fontSize = 13.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.Medium,
                     color = TextSecondary
                 )
@@ -211,7 +211,7 @@ fun OnboardingScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s)
             ) {
                 for (i in 0 until totalSteps) {
                     val isActive = i <= currentStep
@@ -334,7 +334,7 @@ fun OnboardingScreen(
             ) {
                 Text(
                     text = if (currentStep < 3) onboardingPages[currentStep].buttonText else "Continuar",
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = OnGreenPrimary
                 )

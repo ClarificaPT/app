@@ -1,5 +1,9 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -26,21 +30,21 @@ import com.example.clarifica.core.ui.theme.TextPrimary
 fun HealthInfoBannerCard(modifier: Modifier = Modifier, onExplore: (() -> Unit)? = null) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         color = GreenContainer.copy(alpha = 0.75f),
         border = BorderStroke(1.dp, GreenContainer)
     ) {
         Column(
             Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.l)
             ) {
                 Surface(
                     modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(CornerRadius.card),
                     color = SurfaceColor
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -50,21 +54,21 @@ fun HealthInfoBannerCard(modifier: Modifier = Modifier, onExplore: (() -> Unit)?
                 Text(
                     "A sua saúde, com mais informação.",
                     modifier = Modifier.weight(1f),
-                    fontSize = 21.sp,
-                    lineHeight = 26.sp,
+                    fontSize = AppTextSize.section,
+                    lineHeight = AppLineHeight.title,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
             }
             Text(
                 "Explore conteúdos de saúde e acompanhe a sua medicação e preparação para procedimentos.",
-                fontSize = 16.sp,
-                lineHeight = 23.sp,
+                fontSize = AppTextSize.body,
+                lineHeight = AppLineHeight.body,
                 color = TextPrimary
             )
             if (onExplore != null) {
                 TextButton(onClick = onExplore, contentPadding = PaddingValues(horizontal = 0.dp)) {
-                    Text("Explorar conteúdos", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    Text("Explorar conteúdos", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(18.dp))
                 }

@@ -1,5 +1,7 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +26,7 @@ internal fun ProcedurePlanButton(
         onClick = onClick,
         enabled = !isLoading,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = ButtonDefaults.buttonColors(
             containerColor = GreenPrimary,
             contentColor = OnGreenPrimary,
@@ -42,7 +44,7 @@ internal fun ProcedurePlanButton(
         Spacer(Modifier.width(10.dp))
         Text(
             if (isLoading) "A adicionar..." else "Adicionar ao meu plano",
-            fontSize = 17.sp,
+            fontSize = AppTextSize.title,
             fontWeight = FontWeight.SemiBold
         )
     }

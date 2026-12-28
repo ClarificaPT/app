@@ -103,7 +103,7 @@ fun CreatePinScreen(
         // Title
         Text(
             text = "Criar PIN",
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center
@@ -114,18 +114,18 @@ fun CreatePinScreen(
         // Subtitle
         Text(
             text = "Crie um código de 6 dígitos\npara proteger o acesso à aplicação.",
-            fontSize = 15.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 21.sp
+            lineHeight = AppLineHeight.title
         )
 
         Spacer(modifier = Modifier.height(28.dp))
 
         // 6 PIN Dots
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.l),
             verticalAlignment = Alignment.CenterVertically
         ) {
             for (i in 0 until 6) {
@@ -177,12 +177,12 @@ fun NumericKeypad(
     )
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.m),
         modifier = Modifier.fillMaxWidth()
     ) {
         keypadButtons.forEach { row ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 row.forEach { key ->
@@ -216,7 +216,7 @@ fun NumericKeypad(
                                     } else {
                                         Text(
                                             text = key,
-                                            fontSize = 22.sp,
+                                            fontSize = AppTextSize.section,
                                             fontWeight = FontWeight.Bold,
                                             color = TextPrimary
                                         )

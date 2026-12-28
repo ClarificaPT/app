@@ -74,7 +74,7 @@ fun HomeScreen(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
         ) {
             if (medications.savedMedications.isNotEmpty()) {
                 HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
@@ -125,7 +125,7 @@ fun HomeScreen(
             TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
                 Icon(Icons.Outlined.EmojiEvents, contentDescription = null, tint = GreenPrimary)
                 Spacer(Modifier.width(8.dp))
-                Text("As minhas conquistas", fontSize = 16.sp, color = GreenPrimary)
+                Text("As minhas conquistas", fontSize = AppTextSize.body, color = GreenPrimary)
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -137,15 +137,15 @@ private fun HomeQuickAccess(onNavigate: (String) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tileHeight = (maxWidth - 12.dp) / 2
         val useWideTiles = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.4f
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Acesso rápido", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Text("Acesso rápido", fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
             if (useWideTiles) {
                 HomeWideQuickTile("Aprender", "Explore conteúdos de saúde", Icons.AutoMirrored.Outlined.MenuBook) { onNavigate(Screen.Learn.route) }
                 HomeWideQuickTile("Medicação", "Consulte e registe as suas tomas", Icons.Outlined.Medication) { onNavigate(Screen.Medications.route) }
                 HomeWideQuickTile("Tomas", "Veja o calendário e o histórico", Icons.Outlined.Schedule) { onNavigate(Screen.MedicationDoses.route) }
                 HomeWideQuickTile("Exames", "Prepare os seus procedimentos", Icons.AutoMirrored.Outlined.Assignment) { onNavigate(Screen.Procedures.route) }
             } else {
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     HomeQuickTile(
                         "Aprender", "Explore conteúdos de saúde", Icons.AutoMirrored.Outlined.MenuBook,
                         Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
@@ -155,7 +155,7 @@ private fun HomeQuickAccess(onNavigate: (String) -> Unit) {
                         Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
                     ) { onNavigate(Screen.Medications.route) }
                 }
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     HomeQuickTile(
                         "Tomas", "Veja o calendário e o histórico", Icons.Outlined.Schedule,
                         Modifier.weight(1f).heightIn(min = tileHeight).fillMaxHeight()
@@ -186,7 +186,7 @@ private fun HomeQuickTile(
     Surface(
         modifier = modifier.pressFeedback(onClick = onClick),
         color = SurfaceColor,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Column(
@@ -198,7 +198,7 @@ private fun HomeQuickTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Surface(shape = RoundedCornerShape(14.dp), color = GreenContainer, modifier = Modifier.size(42.dp)) {
+                Surface(shape = RoundedCornerShape(CornerRadius.input), color = GreenContainer, modifier = Modifier.size(42.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(icon, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(23.dp))
                     }
@@ -211,9 +211,9 @@ private fun HomeQuickTile(
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(label, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
             Spacer(Modifier.height(4.dp))
-            Text(description, fontSize = 15.sp, lineHeight = 20.sp, color = TextSecondary)
+            Text(description, fontSize = AppTextSize.body, lineHeight = AppLineHeight.caption, color = TextSecondary)
         }
     }
 }
@@ -227,12 +227,12 @@ private fun HomeSection(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s)
     ) {
         HomeSectionTitle(title, action, onClick)
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
             content = content
         )
     }
@@ -241,8 +241,8 @@ private fun HomeSection(
 @Composable
 private fun HomeSectionTitle(title: String, action: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-        TextButton(onClick = onClick) { Text(action, fontSize = 15.sp, color = GreenPrimary) }
+        Text(title, Modifier.weight(1f), fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
+        TextButton(onClick = onClick) { Text(action, fontSize = AppTextSize.body, color = GreenPrimary) }
     }
 }
 
@@ -251,18 +251,18 @@ private fun HomeSummary(icon: ImageVector, title: String, subtitle: String, onCl
     Surface(
         modifier = Modifier.fillMaxWidth().pressFeedback(onClick = onClick),
         color = SurfaceColor,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(14.dp), color = GreenContainer, modifier = Modifier.size(48.dp)) {
+            Surface(shape = RoundedCornerShape(CornerRadius.input), color = GreenContainer, modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(icon, null, tint = GreenPrimary, modifier = Modifier.size(25.dp))
                 }
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                Text(subtitle, fontSize = 15.sp, color = TextSecondary)
+                Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(subtitle, fontSize = AppTextSize.body, color = TextSecondary)
             }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = GreenPrimary, modifier = Modifier.size(20.dp))
         }
@@ -272,9 +272,9 @@ private fun HomeSummary(icon: ImageVector, title: String, subtitle: String, onCl
 @Composable
 private fun HomeEmpty(message: String, action: String, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(message, fontSize = 16.sp, color = TextSecondary)
+        Text(message, fontSize = AppTextSize.body, color = TextSecondary)
         TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) {
-            Text(action, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+            Text(action, fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
         }
     }
 }

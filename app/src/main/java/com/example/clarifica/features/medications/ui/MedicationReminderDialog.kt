@@ -66,7 +66,7 @@ fun MedicationReminderDialog(
                     Text(
                         "Lembrete de medicação",
                         modifier = Modifier.weight(1f),
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.SemiBold,
                         color = GreenPrimary
                     )
@@ -84,8 +84,8 @@ fun MedicationReminderDialog(
                 ) {
                     Text(
                         "Hora de tomar",
-                        fontSize = 30.sp,
-                        lineHeight = 36.sp,
+                        fontSize = AppTextSize.display,
+                        lineHeight = AppLineHeight.hero,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -93,13 +93,13 @@ fun MedicationReminderDialog(
                     if (reminder.scheduledAtMillis > 0L) {
                         ScheduledTimeClock(reminder.scheduledAtMillis, now)
                     } else {
-                        Text("Hora prevista indisponível", fontSize = 16.sp, color = TextSecondary)
+                        Text("Hora prevista indisponível", fontSize = AppTextSize.body, color = TextSecondary)
                     }
                     Spacer(Modifier.height(24.dp))
                     Text(
                         reminder.name,
-                        fontSize = 24.sp,
-                        lineHeight = 30.sp,
+                        fontSize = AppTextSize.heading,
+                        lineHeight = AppLineHeight.section,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
                     )
@@ -107,7 +107,7 @@ fun MedicationReminderDialog(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "Dose: ${reminder.dose}",
-                            fontSize = 18.sp,
+                            fontSize = AppTextSize.title,
                             color = TextSecondary,
                             textAlign = TextAlign.Center
                         )
@@ -122,20 +122,20 @@ fun MedicationReminderDialog(
                         Text(
                             errorMessage,
                             color = MaterialTheme.colorScheme.error,
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(bottom = 12.dp)
                         )
                     }
                     Row(
                         Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.m)
                     ) {
                         ReminderStatusButton(
                             label = "Tomei",
                             icon = Icons.Filled.ThumbUp,
-                            background = Color(0xFFDDF4E6),
-                            foreground = Color(0xFF075B37),
+                            background = StatusSuccessContainer,
+                            foreground = OnStatusSuccessContainer,
                             enabled = !isSaving,
                             modifier = Modifier.weight(1f),
                             onClick = onTaken
@@ -143,8 +143,8 @@ fun MedicationReminderDialog(
                         ReminderStatusButton(
                             label = "Não tomei",
                             icon = Icons.Filled.ThumbDown,
-                            background = Color(0xFFFDE8E7),
-                            foreground = Color(0xFF9B2525),
+                            background = StatusErrorContainer,
+                            foreground = OnStatusErrorContainer,
                             enabled = !isSaving,
                             modifier = Modifier.weight(1f),
                             onClick = onNotTaken
@@ -170,13 +170,13 @@ private fun ReminderStatusButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 60.dp),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = foreground),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(label, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -223,16 +223,16 @@ private fun ScheduledTimeClock(scheduledAt: Long, now: Long) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     if (isUpcoming) "Faltam" else "Tempo decorrido",
-                    fontSize = 14.sp,
+                    fontSize = AppTextSize.caption,
                     color = TextSecondary
                 )
-                Text(duration, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+                Text(duration, fontSize = AppTextSize.hero, fontWeight = FontWeight.Bold, color = GreenPrimary)
             }
         }
         Spacer(Modifier.height(12.dp))
         Text(
             "Hora prevista · $time",
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.SemiBold,
             color = TextSecondary
         )

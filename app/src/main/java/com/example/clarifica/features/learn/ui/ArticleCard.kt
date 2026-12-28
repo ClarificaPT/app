@@ -31,7 +31,7 @@ fun ArticleCard(
     progressFraction: Float = 0f
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(CornerRadius.card),
         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
@@ -53,7 +53,7 @@ fun ArticleCard(
                 ) {
                     if (subtopic.isFeatured) {
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(CornerRadius.badge),
                             color = GreenContainer
                         ) {
                             Row(
@@ -69,7 +69,7 @@ fun ArticleCard(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Destaque",
-                                    fontSize = 13.sp,
+                                    fontSize = AppTextSize.caption,
                                     fontWeight = FontWeight.Bold,
                                     color = GreenPrimary
                                 )
@@ -89,7 +89,7 @@ fun ArticleCard(
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "${subtopic.readTimeMinutes} min",
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             fontWeight = FontWeight.Medium,
                             color = GreenPrimary
                         )
@@ -100,23 +100,23 @@ fun ArticleCard(
 
                 Text(
                     text = subtopic.title,
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
-                    lineHeight = 22.sp
+                    lineHeight = AppLineHeight.title
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtopic.summary,
-                    fontSize = 13.5.sp,
-                    lineHeight = 18.sp,
+                    fontSize = AppTextSize.caption,
+                    lineHeight = AppLineHeight.caption,
                     color = TextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (progressLabel != null) {
                     Spacer(Modifier.height(9.dp))
-                    Text(progressLabel, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                    Text(progressLabel, fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     Spacer(Modifier.height(4.dp))
                     LinearProgressIndicator(
                         progress = { progressFraction.coerceIn(0f, 1f) },

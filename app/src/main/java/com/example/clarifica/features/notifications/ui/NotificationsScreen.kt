@@ -33,9 +33,9 @@ fun NotificationsScreen(onBackClick: () -> Unit) {
     SubpageLayout(title = "Notificações", onBackClick = onBackClick) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.l)
         ) {
-            Text("Os seus avisos", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text("Os seus avisos", fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
             if (entries.isEmpty()) {
                 EmptyStatePanel(
                     Icons.Outlined.Notifications,
@@ -45,21 +45,21 @@ fun NotificationsScreen(onBackClick: () -> Unit) {
             } else {
                 val grouped = entries.sortedByDescending { it.timestamp }.groupBy { notificationDay(it.timestamp) }
                 grouped.forEach { (day, notifications) ->
-                    Text(day, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                    Text(day, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                     notifications.forEach { entry ->
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(CornerRadius.largeCard),
                             color = SurfaceColor,
                             border = BorderStroke(1.dp, BorderCard)
                         ) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Surface(shape = RoundedCornerShape(12.dp), color = GreenContainer) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                                Surface(shape = RoundedCornerShape(CornerRadius.input), color = GreenContainer) {
                                     Icon(Icons.Outlined.Notifications, null, tint = GreenPrimary, modifier = Modifier.padding(10.dp).size(22.dp))
                                 }
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(entry.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                    Text(entry.body, fontSize = 16.sp, color = TextSecondary)
-                                    Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(entry.timestamp)), fontSize = 14.sp, color = TextSecondary)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                                    Text(entry.title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                    Text(entry.body, fontSize = AppTextSize.body, color = TextSecondary)
+                                    Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(entry.timestamp)), fontSize = AppTextSize.caption, color = TextSecondary)
                                 }
                             }
                         }

@@ -1,5 +1,6 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.animation.animateColorAsState
@@ -160,7 +161,7 @@ fun BottomNavItem(
 
         Text(
             text = label,
-            fontSize = 14.sp,
+            fontSize = AppTextSize.caption,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
             color = labelColor
         )

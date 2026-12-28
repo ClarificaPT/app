@@ -1,5 +1,9 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,7 +75,7 @@ fun ProcedureChecklistScreen(
                 else {
                     Text(
                         viewModel.checklistProgressError ?: "A carregar as checklists…",
-                        fontSize = 16.sp,
+                        fontSize = AppTextSize.body,
                         color = TextPrimary
                     )
                     TextButton(onClick = viewModel::loadChecklistProgress) { Text("Tentar novamente") }
@@ -80,12 +84,12 @@ fun ProcedureChecklistScreen(
         } else {
             val instance = viewModel.findChecklistInstance(instanceId)
             if (instance == null) {
-                Text("Não foi possível encontrar esta checklist.", Modifier.padding(24.dp), color = TextPrimary, fontSize = 17.sp)
+                Text("Não foi possível encontrar esta checklist.", Modifier.padding(24.dp), color = TextPrimary, fontSize = AppTextSize.title)
             } else when (val state = detailState) {
                 Resource.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = GreenPrimary)
                 }
-                is Resource.Error -> Text(state.message, Modifier.fillMaxWidth().padding(24.dp), color = TextPrimary, fontSize = 17.sp)
+                is Resource.Error -> Text(state.message, Modifier.fillMaxWidth().padding(24.dp), color = TextPrimary, fontSize = AppTextSize.title)
                 is Resource.Success -> {
                     val procedure = state.data
                     if (procedure == null || procedure.slug != instance.procedureSlug) {
@@ -113,30 +117,30 @@ private fun ProcedureChecklistContent(
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl)
     ) {
         viewModel.checklistProgressError?.let { error ->
             Column {
-                Text(error, fontSize = 14.sp, color = TextSecondary, lineHeight = 20.sp)
+                Text(error, fontSize = AppTextSize.caption, color = TextSecondary, lineHeight = AppLineHeight.caption)
                 TextButton(onClick = { viewModel.retryChecklistProgressSave(instanceId) }) {
                     Text("Tentar guardar novamente")
                 }
             }
         }
         Column {
-            Text(instanceTitle.ifBlank { procedure.title }, fontSize = 23.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 29.sp)
+            Text(instanceTitle.ifBlank { procedure.title }, fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.section)
             Spacer(Modifier.height(6.dp))
-            Text("Acompanha aqui a preparação do procedimento.", fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
+            Text("Acompanha aqui a preparação do procedimento.", fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
         }
         if (items.isNotEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(CornerRadius.largeCard),
                 color = GreenContainer.copy(alpha = 0.6f)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Progresso da preparação", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text("$completed de ${items.size} itens concluídos", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text("Progresso da preparação", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("$completed de ${items.size} itens concluídos", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth().height(8.dp),
@@ -167,16 +171,16 @@ private fun ChecklistStep(
             HorizontalDivider(color = GreenPrimary.copy(alpha = 0.2f))
             Spacer(Modifier.height(16.dp))
         }
-        Text(prepPhaseLabel(step.phase), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+        Text(prepPhaseLabel(step.phase), fontSize = AppTextSize.caption, fontWeight = FontWeight.Bold, color = GreenPrimary)
         Spacer(Modifier.height(4.dp))
-        Text(step.title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 25.sp)
+        Text(step.title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.body)
         if (step.description.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
-            Text(step.description, fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
+            Text(step.description, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
         }
         if (step.isMandatory) {
             Spacer(Modifier.height(6.dp))
-            Text("Etapa obrigatória", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+            Text("Etapa obrigatória", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
         }
         step.checklistItems.sortedBy(PrepChecklistItem::order).forEach { item ->
             ChecklistRow(
@@ -205,14 +209,14 @@ private fun ChecklistRow(item: PrepChecklistItem, checked: Boolean, onToggle: ()
         )
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f).padding(top = 10.dp)) {
-            Text(item.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, lineHeight = 22.sp)
+            Text(item.text, fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = TextPrimary, lineHeight = AppLineHeight.title)
             if (item.details.isNotBlank()) {
                 Spacer(Modifier.height(3.dp))
-                Text(item.details, fontSize = 14.sp, color = TextSecondary, lineHeight = 20.sp)
+                Text(item.details, fontSize = AppTextSize.caption, color = TextSecondary, lineHeight = AppLineHeight.caption)
             }
             if (item.isMandatory) {
                 Spacer(Modifier.height(3.dp))
-                Text("Obrigatório", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                Text("Obrigatório", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
             }
         }
     }

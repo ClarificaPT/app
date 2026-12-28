@@ -42,17 +42,17 @@ fun MoreScreen(
     var showPinDialog by remember { mutableStateOf(false) }
     var pinMessage by remember { mutableStateOf<String?>(null) }
 
-    SubpageLayout(title = "Definições", onBackClick = onBackClick, contentPadding = PaddingValues(horizontal = 20.dp)) {
+    SubpageLayout(title = "Definições", onBackClick = onBackClick) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.l)
         ) {
-            Text("Personalizar a aplicação", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text("Ajuste a apresentação e consulte as opções da sua conta.", fontSize = 16.sp, color = TextSecondary)
+            Text("Personalizar a aplicação", fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text("Ajuste a apresentação e consulte as opções da sua conta.", fontSize = AppTextSize.body, color = TextSecondary)
                     // Section 1: Appearance & Accessibility
                     SettingsSectionHeader(title = "Aparência & Acessibilidade")
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -91,7 +91,7 @@ fun MoreScreen(
                     // Section 2: Security & Emergency
                     SettingsSectionHeader(title = "Segurança & Emergência")
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -120,7 +120,7 @@ fun MoreScreen(
                     // Section 3: About & Clinical Validation
                     SettingsSectionHeader(title = "Sobre & Credenciação")
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -131,14 +131,14 @@ fun MoreScreen(
                                 Icon(imageVector = Icons.Filled.Verified, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
-                                    Text(text = "Clarifica - Centro de Saúde Digital", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                    Text(text = "Versão 1.0.0 • Validação ULS & SNS", fontSize = 13.sp, color = TextSecondary)
+                                    Text(text = "Clarifica - Centro de Saúde Digital", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                    Text(text = "Versão 1.0.0 • Validação ULS & SNS", fontSize = AppTextSize.caption, color = TextSecondary)
                                 }
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = "Plataforma oficial de apoio ao cidadão, telemedicina preventiva e gestão farmacológica segura.",
-                                fontSize = 13.sp,
+                                fontSize = AppTextSize.caption,
                                 color = TextSecondary
                             )
                         }
@@ -147,7 +147,7 @@ fun MoreScreen(
                     // Section 4: Account / Sign Out
                     SettingsSectionHeader(title = "Conta")
                     Card(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -177,7 +177,7 @@ fun MoreScreen(
             text = {
                 Column(
                     Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s)
                 ) {
                     Text("Escolha o tamanho mais confortável para ler.", color = TextSecondary)
                     listOf("Normal" to 1f, "Grande" to 1.15f, "Muito grande" to 1.3f).forEach { (label, scale) ->
@@ -190,10 +190,10 @@ fun MoreScreen(
                                 }
                                 .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.m)
                         ) {
                             RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = GreenPrimary))
-                            Text(label, color = TextPrimary, fontSize = 17.sp)
+                            Text(label, color = TextPrimary, fontSize = AppTextSize.title)
                         }
                     }
                 }
@@ -212,7 +212,7 @@ fun MoreScreen(
             title = { Text("Contacto de Emergência (ICE)") },
             text = {
                 Column {
-                    Text("Contacto direto para situações urgentes:", fontSize = 13.sp, color = TextSecondary)
+                    Text("Contacto direto para situações urgentes:", fontSize = AppTextSize.caption, color = TextSecondary)
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = tempContact,
@@ -249,8 +249,8 @@ fun MoreScreen(
             onDismissRequest = { showPinDialog = false },
             title = { Text("Alterar Código PIN") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Introduza o PIN atual e o novo código de 6 dígitos.", fontSize = 13.sp, color = TextSecondary)
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Text("Introduza o PIN atual e o novo código de 6 dígitos.", fontSize = AppTextSize.caption, color = TextSecondary)
                     OutlinedTextField(
                         value = oldPin,
                         onValueChange = { if (it.length <= 6) oldPin = it },
@@ -270,7 +270,7 @@ fun MoreScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     pinMessage?.let {
-                        Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                        Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = AppTextSize.caption)
                     }
                 }
             },
@@ -295,7 +295,7 @@ fun MoreScreen(
 fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
-        fontSize = 17.sp,
+        fontSize = AppTextSize.title,
         fontWeight = FontWeight.Bold,
         color = TextPrimary,
         modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
@@ -333,8 +333,8 @@ fun SettingsSwitchItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                Text(text = subtitle, fontSize = 15.sp, color = TextSecondary)
+                Text(text = title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(text = subtitle, fontSize = AppTextSize.body, color = TextSecondary)
             }
         }
         Switch(
@@ -378,8 +378,8 @@ fun SettingsClickableItem(
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column {
-                Text(text = title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                Text(text = subtitle, fontSize = 15.sp, color = TextSecondary)
+                Text(text = title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                Text(text = subtitle, fontSize = AppTextSize.body, color = TextSecondary)
             }
         }
         Icon(imageVector = Icons.Filled.ChevronRight, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))

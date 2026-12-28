@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -54,7 +56,7 @@ fun PageHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xl)
         ) {
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -81,7 +83,7 @@ fun PageHeader(
             // Page Title
             Text(
                 text = title,
-                fontSize = 35.sp,
+                fontSize = AppTextSize.hero,
                 fontWeight = FontWeight.Bold,
                 color = GreenPrimary
             )
@@ -91,7 +93,7 @@ fun PageHeader(
             // Page Subtitle
             Text(
                 text = subtitle,
-                fontSize = 18.sp,
+                fontSize = AppTextSize.title,
                 fontWeight = FontWeight.Normal,
                 color = TextPrimary,
                 modifier = Modifier.fillMaxWidth(if (headerIllustration != null) 0.65f else 1f)

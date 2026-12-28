@@ -1,5 +1,11 @@
 package com.example.clarifica.features.procedures.ui
 
+import androidx.compose.foundation.BorderStroke
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.clickable
@@ -65,7 +71,7 @@ fun ProcedureChecklistsScreen(
     SubpageLayout(title = "As minhas checklists", onBackClick = onBackClick) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.l)
         ) {
             ProcedureSearchField(
                 value = searchQuery,
@@ -73,7 +79,7 @@ fun ProcedureChecklistsScreen(
                 onClear = { searchQuery = "" }
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                 ChecklistTabButton(
                     title = "Ativas",
                     count = active.size,
@@ -99,14 +105,14 @@ fun ProcedureChecklistsScreen(
                         if (query.isBlank()) {
                             if (selectedTab == ChecklistTab.ACTIVE) "Não tens checklists ativas" else "Ainda não concluíste checklists"
                         } else "Não encontrámos checklists",
-                        fontSize = 18.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         if (query.isBlank()) "As tuas checklists vão aparecer aqui." else "Experimenta pesquisar por outro nome.",
-                        fontSize = 15.sp,
+                        fontSize = AppTextSize.body,
                         color = TextSecondary
                     )
                 }
@@ -139,7 +145,7 @@ private fun ChecklistTabButton(
 ) {
     Surface(
         modifier = modifier.height(50.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(CornerRadius.card),
         color = if (selected) GreenPrimary else GreenContainer
     ) {
         Row(
@@ -149,7 +155,7 @@ private fun ChecklistTabButton(
         ) {
             Text(
                 "$title ($count)",
-                fontSize = 15.sp,
+                fontSize = AppTextSize.body,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 color = if (selected) OnGreenPrimary else TextPrimary
             )
@@ -172,22 +178,23 @@ private fun ChecklistSummaryRow(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        color = SurfaceColor
+        shape = RoundedCornerShape(CornerRadius.largeCard),
+        color = SurfaceColor,
+        border = BorderStroke(1.dp, BorderCard)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         displayTitle,
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
-                        lineHeight = 23.sp
+                        lineHeight = AppLineHeight.body
                     )
                     Text(
                         if (completed) "$dateLabel · Concluída" else "$dateLabel · $completedCount de $totalCount itens",
-                        fontSize = 14.sp,
+                        fontSize = AppTextSize.caption,
                         color = if (completed) GreenPrimary else TextSecondary
                     )
                 }

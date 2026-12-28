@@ -63,15 +63,15 @@ internal fun HomeMiniCalendar(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         color = SurfaceColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("O meu calendário", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text(month, fontSize = 15.sp, color = TextSecondary)
+                    Text("O meu calendário", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(month, fontSize = AppTextSize.body, color = TextSecondary)
                 }
                 IconButton(onClick = { selectedDay = shiftCalendarDay(selectedDay, -7) }) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Semana anterior", tint = GreenPrimary)
@@ -85,7 +85,7 @@ internal fun HomeMiniCalendar(
                 val cellWidth = maxOf(minimumCellWidth, (maxWidth - 24.dp) / 7)
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                 days.forEach { day ->
                     val isSelected = day == selectedDay
@@ -103,7 +103,7 @@ internal fun HomeMiniCalendar(
                     Column(
                         Modifier.width(cellWidth)
                             .bringIntoViewRequester(requester)
-                            .background(dayBackground, RoundedCornerShape(16.dp))
+                            .background(dayBackground, RoundedCornerShape(CornerRadius.card))
                             .semantics {
                                 selected = isSelected
                                 contentDescription = fullDate
@@ -113,8 +113,8 @@ internal fun HomeMiniCalendar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Text(weekday, fontSize = 12.sp, color = if (isSelected) OnGreenPrimary else TextSecondary)
-                        Text(number, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (isSelected) OnGreenPrimary else TextPrimary)
+                        Text(weekday, fontSize = AppTextSize.caption, color = if (isSelected) OnGreenPrimary else TextSecondary)
+                        Text(number, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = if (isSelected) OnGreenPrimary else TextPrimary)
                         Box(
                             Modifier.size(5.dp).background(
                                 if (hasEvents) (if (isSelected) OnGreenPrimary else GreenPrimary) else Color.Transparent,
@@ -129,10 +129,10 @@ internal fun HomeMiniCalendar(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     val dayLabel = if (selectedDay == today) "Hoje" else SimpleDateFormat("d 'de' MMMM", locale).format(Date(selectedDay))
-                    Text(dayLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                    Text(dayLabel, fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                     Text(
                         "${countLabel(selectedDoses, "toma", "tomas")} · ${countLabel(selectedProcedures, "procedimento", "procedimentos")}",
-                        fontSize = 15.sp,
+                        fontSize = AppTextSize.body,
                         color = TextSecondary
                     )
                 }

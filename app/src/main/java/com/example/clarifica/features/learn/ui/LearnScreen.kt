@@ -50,10 +50,10 @@ fun LearnScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Não foi possível carregar os conteúdos", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(resource.message, fontSize = 16.sp, color = MaterialTheme.colorScheme.onErrorContainer)
-                    TextButton(onClick = viewModel::loadLearnData) { Text("Tentar novamente", fontSize = 16.sp) }
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    Text("Não foi possível carregar os conteúdos", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(resource.message, fontSize = AppTextSize.body, color = MaterialTheme.colorScheme.onErrorContainer)
+                    TextButton(onClick = viewModel::loadLearnData) { Text("Tentar novamente", fontSize = AppTextSize.body) }
                 }
             }
             is Resource.Success -> {
@@ -82,7 +82,7 @@ fun LearnScreen(
 
                 Surface(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(CornerRadius.largeCard),
                     color = SurfaceColor,
                     border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
                 ) {
@@ -90,13 +90,13 @@ fun LearnScreen(
                         Icon(Icons.Outlined.Search, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(12.dp))
                         Box(Modifier.weight(1f)) {
-                            if (searchQuery.isEmpty()) Text("Pesquisar temas e subtópicos", fontSize = 17.sp, color = TextSecondary)
+                            if (searchQuery.isEmpty()) Text("Pesquisar temas e subtópicos", fontSize = AppTextSize.title, color = TextSecondary)
                             BasicTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, color = TextPrimary)
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = AppTextSize.title, color = TextPrimary)
                             )
                         }
                         if (searchQuery.isNotEmpty()) {
@@ -113,14 +113,14 @@ fun LearnScreen(
                         Text(
                             text = "Continuar",
                             modifier = Modifier.weight(1f),
-                            fontSize = 22.sp,
+                            fontSize = AppTextSize.section,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                         TextButton(onClick = {
                             onNavigate(Screen.LearnCollection.createRoute("continue"))
                         }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
-                            Text("Ver todos", fontSize = 16.sp)
+                            Text("Ver todos", fontSize = AppTextSize.body)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
@@ -144,7 +144,7 @@ fun LearnScreen(
                         Text(
                             text = if (query.isBlank()) "Explorar por tema" else "Temas encontrados (${filteredTopics.size})",
                             modifier = Modifier.weight(1f),
-                            fontSize = 22.sp,
+                            fontSize = AppTextSize.section,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
@@ -152,21 +152,21 @@ fun LearnScreen(
                             TextButton(onClick = {
                                 onNavigate(Screen.LearnCollection.createRoute("topics", query))
                             }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
-                                Text("Ver todos", fontSize = 16.sp)
+                                Text("Ver todos", fontSize = AppTextSize.body)
                             }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
 
                     if (filteredTopics.isEmpty()) {
-                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(18.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(CornerRadius.largeCard)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Ainda não existem temas neste espaço.", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Text("Ainda não existem temas neste espaço.", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                             }
                         }
                     } else {
                         filteredTopics.take(4).chunked(2).forEach { rowTopics ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                                 rowTopics.forEach { topic ->
                                     ShortcutCard(
                                         title = topic.title,
@@ -188,7 +188,7 @@ fun LearnScreen(
                         Spacer(Modifier.height(14.dp))
                         Text(
                             text = "Subtópicos encontrados (${matchingSubtopics.size})",
-                            fontSize = 22.sp,
+                            fontSize = AppTextSize.section,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
@@ -201,12 +201,12 @@ fun LearnScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(topic.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                                    Text(topic.title, fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                                     Spacer(Modifier.height(3.dp))
-                                    Text(subtopic.title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = 23.sp)
+                                    Text(subtopic.title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, lineHeight = AppLineHeight.body)
                                     if (subtopic.summary.isNotBlank()) {
                                         Spacer(Modifier.height(3.dp))
-                                        Text(subtopic.summary, fontSize = 15.sp, color = TextSecondary, lineHeight = 20.sp, maxLines = 2)
+                                        Text(subtopic.summary, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.caption, maxLines = 2)
                                     }
                                 }
                                 Spacer(Modifier.width(10.dp))
@@ -218,11 +218,11 @@ fun LearnScreen(
 
                     if (filteredTopics.isEmpty() && matchingSubtopics.isEmpty()) {
                         Spacer(Modifier.height(14.dp))
-                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(18.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(CornerRadius.largeCard)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Não encontrámos esse conteúdo", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Text("Não encontrámos esse conteúdo", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                                 Spacer(Modifier.height(6.dp))
-                                Text("Experimente outro tema ou subtópico.", fontSize = 16.sp, color = TextSecondary)
+                                Text("Experimente outro tema ou subtópico.", fontSize = AppTextSize.body, color = TextSecondary)
                             }
                         }
                     }
@@ -231,11 +231,11 @@ fun LearnScreen(
                 if (query.isBlank() && orderedFeatured.isNotEmpty()) {
                     Spacer(Modifier.height(14.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Conteúdos em destaque", modifier = Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text("Conteúdos em destaque", modifier = Modifier.weight(1f), fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
                         TextButton(onClick = {
                             onNavigate(Screen.LearnCollection.createRoute("featured"))
                         }, colors = ButtonDefaults.textButtonColors(contentColor = GreenPrimary)) {
-                            Text("Ver todos", fontSize = 16.sp)
+                            Text("Ver todos", fontSize = AppTextSize.body)
                         }
                     }
                     Spacer(Modifier.height(14.dp))

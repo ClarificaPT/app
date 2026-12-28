@@ -46,7 +46,7 @@ fun CreateProcedureInstanceScreen(
             Resource.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = GreenPrimary)
             }
-            is Resource.Error -> Text(state.message, Modifier.padding(24.dp), color = TextPrimary, fontSize = 17.sp)
+            is Resource.Error -> Text(state.message, Modifier.padding(24.dp), color = TextPrimary, fontSize = AppTextSize.title)
             is Resource.Success -> state.data?.let { procedure ->
                 CreateProcedureInstanceContent(
                     procedure = procedure,
@@ -87,31 +87,31 @@ private fun CreateProcedureInstanceContent(
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.xl)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ProcedureCategoryIcon(procedure.category, 56.dp)
-                Text(procedureCategoryLabel(procedure.category), fontSize = 15.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
-                Text(procedure.title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                Text("Escolhe a data para adicionar este procedimento ao teu plano.", fontSize = 17.sp, lineHeight = 24.sp, color = TextSecondary)
+                Text(procedureCategoryLabel(procedure.category), fontSize = AppTextSize.body, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
+                Text(procedure.title, fontSize = AppTextSize.display, lineHeight = AppLineHeight.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Escolhe a data para adicionar este procedimento ao teu plano.", fontSize = AppTextSize.title, lineHeight = AppLineHeight.body, color = TextSecondary)
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Data do procedimento", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text("Data do procedimento", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onPickDate),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(CornerRadius.largeCard),
                     color = GreenContainer.copy(alpha = 0.6f)
                 ) {
                     Row(
                         Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.m)
                     ) {
                         Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = GreenPrimary)
                         Column(Modifier.weight(1f)) {
-                            Text(dateTitle, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                            Text("Alterar data", fontSize = 15.sp, color = GreenPrimary)
+                            Text(dateTitle, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text("Alterar data", fontSize = AppTextSize.body, color = GreenPrimary)
                         }
                     }
                 }
@@ -120,21 +120,21 @@ private fun CreateProcedureInstanceContent(
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m)
             ) {
                 Icon(Icons.Outlined.Checklist, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Checklist de preparação", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text("Checklist de preparação", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                     Text(
                         "Serão adicionados $checklistCount itens para acompanhares a preparação deste procedimento.",
-                        fontSize = 16.sp,
-                        lineHeight = 22.sp,
+                        fontSize = AppTextSize.body,
+                        lineHeight = AppLineHeight.title,
                         color = TextSecondary
                     )
                 }
             }
             viewModel.createChecklistError?.let {
-                Text(it, fontSize = 15.sp, color = MaterialTheme.colorScheme.error)
+                Text(it, fontSize = AppTextSize.body, color = MaterialTheme.colorScheme.error)
             }
         }
 

@@ -44,15 +44,15 @@ internal fun MedicationSheetLayout(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(title, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Text(subtitle, fontSize = 15.sp, color = TextSecondary)
+                    Text(title, fontSize = AppTextSize.heading, lineHeight = AppLineHeight.section, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(subtitle, fontSize = AppTextSize.body, color = TextSecondary)
                 }
                 TextButton(onClick = onDismiss) {
                     Text("Cancelar", color = GreenPrimary)
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 repeat(totalSteps) { index ->
                     val progressColor by animateColorAsState(
                         if (index < step) GreenPrimary else BorderCard,
@@ -68,7 +68,7 @@ internal fun MedicationSheetLayout(
             val scrollState = key(step) { rememberScrollState() }
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.l),
                 content = content
             )
             Spacer(Modifier.height(12.dp))
@@ -77,7 +77,7 @@ internal fun MedicationSheetLayout(
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 content = actions
             )
             Spacer(Modifier.height(8.dp))

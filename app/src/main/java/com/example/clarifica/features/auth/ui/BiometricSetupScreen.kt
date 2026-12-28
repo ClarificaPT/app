@@ -65,7 +65,7 @@ fun BiometricSetupScreen(
 
             Text(
                 text = "Ativar Biometria",
-                fontSize = 28.sp,
+                fontSize = AppTextSize.display,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center
@@ -75,10 +75,10 @@ fun BiometricSetupScreen(
 
             Text(
                 text = "Deseja utilizar a impressão digital ou reconhecimento facial para desbloquear a aplicação de forma rápida e segura?",
-                fontSize = 15.sp,
+                fontSize = AppTextSize.body,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
-                lineHeight = 22.sp
+                lineHeight = AppLineHeight.title
             )
         }
 
@@ -111,7 +111,7 @@ fun BiometricSetupScreen(
             ) {
                 Text(
                     text = "Sim, usar biometria",
-                    fontSize = 17.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = OnGreenPrimary
                 )
@@ -128,7 +128,7 @@ fun BiometricSetupScreen(
             ) {
                 Text(
                     text = "Agora não, usar apenas PIN",
-                    fontSize = 17.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.SemiBold,
                     color = TextSecondary
                 )

@@ -66,3 +66,10 @@ val ControlSurface get() = palette.controlSurface
 val HeaderStart get() = palette.headerStart
 val HeaderEnd get() = palette.headerEnd
 val HeaderAccent get() = palette.headerAccent
+
+val StatusSuccess get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFF83DBB4) else Color(0xFF006641)
+val StatusError get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFFFFB4AB) else Color(0xFFB3261E)
+val StatusSuccessContainer get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFF21483A) else Color(0xFFDDF4E6)
+val OnStatusSuccessContainer get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFFB7F3D1) else Color(0xFF075B37)
+val StatusErrorContainer get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFF512C2A) else Color(0xFFFDE8E7)
+val OnStatusErrorContainer get() = if (AppearanceSettings.getContextFreeDark()) Color(0xFFFFDAD6) else Color(0xFF9B2525)

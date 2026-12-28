@@ -30,22 +30,22 @@ fun BiometricStepContent(
     ) {
         Text(
             text = "Acesso Rápido",
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = AppLineHeight.display
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Pretende usar a impressão digital ou\nreconhecimento facial para entrar na aplicação?",
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = AppLineHeight.title
         )
 
         Spacer(modifier = Modifier.height(48.dp))
@@ -69,7 +69,7 @@ fun BiometricStepContent(
                 
                 Text(
                     text = "Mais rápido e seguro.",
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Medium,
                     color = TextPrimary
                 )
@@ -81,7 +81,7 @@ fun BiometricStepContent(
         // Buttons Action Area
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.l)
         ) {
             // Accept Button
             Button(
@@ -94,7 +94,7 @@ fun BiometricStepContent(
             ) {
                 Text(
                     text = "Sim, usar biometria",
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = OnGreenPrimary
                 )
@@ -109,7 +109,7 @@ fun BiometricStepContent(
             ) {
                 Text(
                     text = "Não, usar apenas o PIN",
-                    fontSize = 16.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.Medium,
                     color = TextSecondary
                 )

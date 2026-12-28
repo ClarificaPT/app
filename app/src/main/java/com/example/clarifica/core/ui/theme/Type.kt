@@ -24,26 +24,46 @@ val ArimoFontFamily = FontFamily(
     Font(googleFont = ArimoGoogleFont, fontProvider = fontProvider, weight = FontWeight.Bold)
 )
 
+/** Shared text sizes for page hierarchy and readable supporting text. */
+object AppTextSize {
+    val caption = 14.sp
+    val body = 16.sp
+    val title = 18.sp
+    val section = 22.sp
+    val heading = 24.sp
+    val display = 28.sp
+    val hero = 32.sp
+    val timer = 40.sp
+}
+
+object AppLineHeight {
+    val caption = 20.sp
+    val body = 24.sp
+    val title = 24.sp
+    val section = 28.sp
+    val heading = 32.sp
+    val display = 34.sp
+    val hero = 40.sp
+    val timer = 48.sp
+}
+
+private fun appTextStyle(size: androidx.compose.ui.unit.TextUnit, height: androidx.compose.ui.unit.TextUnit, weight: FontWeight) =
+    TextStyle(fontFamily = ArimoFontFamily, fontSize = size, lineHeight = height, fontWeight = weight)
+
 val Typography = Typography(
-    displayLarge = TextStyle(fontFamily = ArimoFontFamily),
-    displayMedium = TextStyle(fontFamily = ArimoFontFamily),
-    displaySmall = TextStyle(fontFamily = ArimoFontFamily),
-    headlineLarge = TextStyle(fontFamily = ArimoFontFamily),
-    headlineMedium = TextStyle(fontFamily = ArimoFontFamily),
-    headlineSmall = TextStyle(fontFamily = ArimoFontFamily),
-    titleLarge = TextStyle(fontFamily = ArimoFontFamily),
-    titleMedium = TextStyle(fontFamily = ArimoFontFamily),
-    titleSmall = TextStyle(fontFamily = ArimoFontFamily),
-    bodyLarge = TextStyle(
-        fontFamily = ArimoFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    ),
-    bodyMedium = TextStyle(fontFamily = ArimoFontFamily),
-    bodySmall = TextStyle(fontFamily = ArimoFontFamily),
-    labelLarge = TextStyle(fontFamily = ArimoFontFamily),
-    labelMedium = TextStyle(fontFamily = ArimoFontFamily),
-    labelSmall = TextStyle(fontFamily = ArimoFontFamily)
+    displayLarge = appTextStyle(AppTextSize.hero, AppLineHeight.hero, FontWeight.Bold),
+    displayMedium = appTextStyle(AppTextSize.hero, AppLineHeight.hero, FontWeight.Bold),
+    displaySmall = appTextStyle(AppTextSize.display, AppLineHeight.display, FontWeight.Bold),
+    headlineLarge = appTextStyle(AppTextSize.hero, AppLineHeight.hero, FontWeight.Bold),
+    headlineMedium = appTextStyle(AppTextSize.heading, AppLineHeight.heading, FontWeight.Bold),
+    headlineSmall = appTextStyle(AppTextSize.section, AppLineHeight.section, FontWeight.SemiBold),
+    titleLarge = appTextStyle(AppTextSize.title, AppLineHeight.title, FontWeight.SemiBold),
+    titleMedium = appTextStyle(AppTextSize.title, AppLineHeight.title, FontWeight.Medium),
+    titleSmall = appTextStyle(AppTextSize.body, AppLineHeight.body, FontWeight.SemiBold),
+    bodyLarge = appTextStyle(AppTextSize.body, AppLineHeight.body, FontWeight.Normal),
+    bodyMedium = appTextStyle(AppTextSize.body, AppLineHeight.body, FontWeight.Normal),
+    bodySmall = appTextStyle(AppTextSize.caption, AppLineHeight.caption, FontWeight.Normal),
+    labelLarge = appTextStyle(AppTextSize.body, AppLineHeight.body, FontWeight.Medium),
+    labelMedium = appTextStyle(AppTextSize.caption, AppLineHeight.caption, FontWeight.Medium),
+    labelSmall = appTextStyle(AppTextSize.caption, AppLineHeight.caption, FontWeight.Medium)
 )

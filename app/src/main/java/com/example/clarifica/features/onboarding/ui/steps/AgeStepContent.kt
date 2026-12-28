@@ -1,5 +1,7 @@
 package com.example.clarifica.features.onboarding.ui.steps
 
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import com.example.clarifica.core.ui.theme.BorderCard
 import androidx.compose.foundation.layout.Box
@@ -41,22 +43,22 @@ fun AgeStepContent(
     ) {
         Text(
             text = "Qual é a sua idade?",
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = AppLineHeight.display
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Esta informação permite-nos recomendar\nlembretes e hábitos adequados.",
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = AppLineHeight.title
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -77,7 +79,7 @@ fun AgeStepContent(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = LocalTextStyle.current.copy(
-                        fontSize = 32.sp,
+                        fontSize = AppTextSize.hero,
                         textAlign = TextAlign.Center,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
@@ -94,7 +96,7 @@ fun AgeStepContent(
                     placeholder = {
                         Text(
                             text = "Ex: 65",
-                            fontSize = 32.sp,
+                            fontSize = AppTextSize.hero,
                             color = TextSecondary.copy(alpha = 0.5f),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
@@ -106,7 +108,7 @@ fun AgeStepContent(
 
                 Text(
                     text = "anos",
-                    fontSize = 18.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Medium,
                     color = TextSecondary
                 )

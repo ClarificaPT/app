@@ -1,5 +1,8 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.GreenContainer
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.background
@@ -41,10 +44,10 @@ fun ShortcutCard(
             .pressFeedback(onClick = onClick)
             .shadow(
                 elevation = 2.dp,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(CornerRadius.largeCard),
                 spotColor = Color(0x1F243040)
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
@@ -81,10 +84,10 @@ fun ShortcutCard(
 
             Text(
                 text = title,
-                fontSize = 18.sp,
+                fontSize = AppTextSize.title,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
-                lineHeight = 22.sp,
+                lineHeight = AppLineHeight.title,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -93,10 +96,10 @@ fun ShortcutCard(
 
             Text(
                 text = subtitle,
-                fontSize = 13.5.sp,
+                fontSize = AppTextSize.caption,
                 fontWeight = FontWeight.Normal,
                 color = TextSecondary,
-                lineHeight = 18.sp,
+                lineHeight = AppLineHeight.caption,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

@@ -81,19 +81,19 @@ fun ArticleDetailScreen(
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(72.dp))
                         Spacer(Modifier.height(20.dp))
-                        Text("Muito bem!", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = GreenPrimary)
+                        Text("Muito bem!", fontSize = AppTextSize.display, fontWeight = FontWeight.Bold, color = GreenPrimary)
                         Spacer(Modifier.height(8.dp))
-                        Text("Terminou este conteúdo.", fontSize = 18.sp, color = TextPrimary)
+                        Text("Terminou este conteúdo.", fontSize = AppTextSize.title, color = TextPrimary)
                         Spacer(Modifier.height(20.dp))
                         OutlinedButton(
                             onClick = { viewModel.resetArticleProgress(subtopic.slug) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(CornerRadius.input),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
                         ) {
                             Icon(Icons.Filled.Replay, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Refazer subtópico", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Refazer subtópico", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(12.dp))
                         Button(
@@ -101,7 +101,7 @@ fun ArticleDetailScreen(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                         ) {
-                            Text("Voltar aos conteúdos", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Voltar aos conteúdos", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -111,10 +111,10 @@ fun ArticleDetailScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = subtopic.title,
-                            fontSize = 26.sp,
+                            fontSize = AppTextSize.display,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary,
-                            lineHeight = 32.sp
+                            lineHeight = AppLineHeight.heading
                         )
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -125,18 +125,18 @@ fun ArticleDetailScreen(
                                 trackColor = GreenContainer
                             )
                             Spacer(Modifier.width(12.dp))
-                            Text("${currentStep + 1}/${steps.size}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("${currentStep + 1}/${steps.size}", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Spacer(Modifier.height(12.dp))
                         OutlinedButton(
                             onClick = { sectionMenuExpanded = !sectionMenuExpanded },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(CornerRadius.input),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
                         ) {
                             Icon(if (sectionMenuExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Ver secções", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Ver secções", fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold)
                         }
                         AnimatedVisibility(visible = sectionMenuExpanded) {
                             Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -165,10 +165,10 @@ fun ArticleDetailScreen(
                                                 modifier = Modifier.size(22.dp)
                                             )
                                             Spacer(Modifier.width(12.dp))
-                                            Text(step.title, Modifier.weight(1f), fontSize = 16.sp,
+                                            Text(step.title, Modifier.weight(1f), fontSize = AppTextSize.body,
                                                 fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
                                                 color = if (accessible) TextPrimary else TextSecondary)
-                                            if (current) Text("Agora", fontSize = 14.sp, color = GreenPrimary, fontWeight = FontWeight.Bold)
+                                            if (current) Text("Agora", fontSize = AppTextSize.caption, color = GreenPrimary, fontWeight = FontWeight.Bold)
                                         }
                                         if (index < steps.lastIndex) HorizontalDivider(color = BorderCard)
                                     }
@@ -184,7 +184,7 @@ fun ArticleDetailScreen(
                         Column(Modifier.fillMaxSize()) {
                             Column(
                                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                                verticalArrangement = Arrangement.spacedBy(Spacing.l)
                             ) {
                                 activeStep?.let { step ->
                                     key(currentStep) {
@@ -217,7 +217,7 @@ fun ArticleDetailScreen(
                                                 } else {
                                                     "Responda à pergunta para continuar."
                                                 },
-                                                fontSize = 16.sp,
+                                                fontSize = AppTextSize.body,
                                                 color = TextSecondary
                                             )
                                         }
@@ -232,10 +232,10 @@ fun ArticleDetailScreen(
                                             viewModel.updateArticleProgress(subtopic.slug) { it.copy(currentSectionIndex = currentStep - 1) }
                                         },
                                         modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = RoundedCornerShape(CornerRadius.input),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
                                     ) {
-                                        Text("Anterior", fontSize = 17.sp)
+                                        Text("Anterior", fontSize = AppTextSize.title)
                                     }
                                     Spacer(Modifier.width(12.dp))
                                 }
@@ -257,7 +257,7 @@ fun ArticleDetailScreen(
                                     },
                                     enabled = canAdvance,
                                     modifier = Modifier.weight(1.4f).heightIn(min = 56.dp),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(CornerRadius.input),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = GreenPrimary,
                                         contentColor = OnGreenPrimary,
@@ -265,7 +265,7 @@ fun ArticleDetailScreen(
                                         disabledContentColor = GreenPrimary
                                     )
                                 ) {
-                                    Text(if (currentStep == steps.lastIndex) "Concluir" else "Próximo", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (currentStep == steps.lastIndex) "Concluir" else "Próximo", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
                                     if (currentStep < steps.lastIndex) {
                                         Spacer(Modifier.width(8.dp))
                                         Icon(Icons.Filled.ArrowForward, contentDescription = null)

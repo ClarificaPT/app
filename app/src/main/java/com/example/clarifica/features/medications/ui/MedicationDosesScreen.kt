@@ -1,5 +1,8 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.GreenContainer
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
@@ -172,18 +175,18 @@ fun MedicationDosesScreen(
     SubpageLayout(title = "Tomas", onBackClick = onBackClick, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = dateHeading(selectedDayMillis, selectedDateKey == dateKey(todayMillis)),
-                    fontSize = 25.sp,
+                    fontSize = AppTextSize.heading,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
                     textAlign = TextAlign.Center
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("▼", fontSize = 16.sp, color = TextSecondary)
+                Text("▼", fontSize = AppTextSize.body, color = TextSecondary)
             }
             Spacer(Modifier.height(10.dp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -220,7 +223,7 @@ fun MedicationDosesScreen(
                     state = dayListState,
                     flingBehavior = snapBehavior,
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                     contentPadding = PaddingValues(horizontal = centerPadding)
                 ) {
                     itemsIndexed(days, key = { _, day -> day.dateKey }) { index, day ->
@@ -236,34 +239,34 @@ fun MedicationDosesScreen(
             Spacer(Modifier.height(26.dp))
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.m)
             ) {
                 val takenCount = selectedEntries.count { it.log?.status == MedicationDoseStatus.TAKEN }
                 val skippedCount = selectedEntries.count { it.log?.status == MedicationDoseStatus.SKIPPED }
                 if (selectedEntries.isNotEmpty() && !selectedDayIsFuture) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(CornerRadius.largeCard),
                         color = com.example.clarifica.core.ui.theme.GreenContainer.copy(alpha = 0.6f)
                     ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Resumo do dia", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text("$takenCount de ${selectedEntries.size} tomas registadas como tomadas", fontSize = 15.sp, color = TextSecondary)
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            Text("Resumo do dia", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("$takenCount de ${selectedEntries.size} tomas registadas como tomadas", fontSize = AppTextSize.body, color = TextSecondary)
                             LinearProgressIndicator(
                                 progress = { takenCount.toFloat() / selectedEntries.size },
                                 modifier = Modifier.fillMaxWidth().height(8.dp),
                                 color = GreenPrimary
                             )
-                            if (skippedCount > 0) Text("$skippedCount não tomada(s)", fontSize = 15.sp, color = TextSecondary)
+                            if (skippedCount > 0) Text("$skippedCount não tomada(s)", fontSize = AppTextSize.body, color = TextSecondary)
                         }
                     }
                 }
-                Text("Tomas programadas", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Tomas programadas", fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
                 if (selectedEntries.isEmpty()) {
                     Text(
                         "Não há tomas planeadas para este dia.",
                         modifier = Modifier.padding(vertical = 12.dp),
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         color = TextSecondary
                     )
                 } else {
@@ -321,11 +324,11 @@ private fun DoseCalendarDayItem(day: DoseCalendarDay, selected: Boolean, onClick
             Text(
                 text = day.initial,
                 color = if (selected) TextPrimary else TextSecondary,
-                fontSize = 15.sp,
+                fontSize = AppTextSize.body,
                 fontWeight = FontWeight.Bold
             )
         }
-        Text(day.dayNumber, fontSize = 13.sp, color = if (selected) TextPrimary else TextSecondary)
+        Text(day.dayNumber, fontSize = AppTextSize.caption, color = if (selected) TextPrimary else TextSecondary)
         Canvas(Modifier.size(48.dp)) {
             drawCircle(color = DosePendingColor)
             if (day.progress > 0f) {
@@ -349,11 +352,11 @@ private fun DoseTimeCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         color = DoseCardColor
     ) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
-            Text(time, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text(time, fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
             entries.forEachIndexed { index, entry ->
                 if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = BorderCard.copy(alpha = 0.8f))
                 Row(
@@ -380,13 +383,13 @@ private fun DoseTimeCard(
                     Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                         Text(
                             entry.medication.displayName.ifBlank { entry.medication.name },
-                            fontSize = 19.sp,
+                            fontSize = AppTextSize.title,
                             fontWeight = FontWeight.SemiBold,
                             color = TextPrimary
                         )
                         Text(
                             "${entry.dose.amount} ${entry.dose.unit}",
-                            fontSize = 15.sp,
+                            fontSize = AppTextSize.body,
                             color = TextSecondary
                         )
                         entry.log?.let { log ->
@@ -396,7 +399,7 @@ private fun DoseTimeCard(
                                 else -> ""
                             }
                             if (statusLine.isNotBlank()) {
-                                Text(statusLine, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DoseProgressGreen)
+                                Text(statusLine, fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = DoseProgressGreen)
                             }
                         }
                     }
@@ -407,7 +410,7 @@ private fun DoseTimeCard(
                     } else if (allowRegistration) {
                         Icon(Icons.Filled.Add, contentDescription = "Registar toma", tint = DoseProgressGreen, modifier = Modifier.size(30.dp))
                     } else {
-                        Text("Futura", fontSize = 14.sp, color = TextSecondary)
+                        Text("Futura", fontSize = AppTextSize.caption, color = TextSecondary)
                     }
                 }
             }
@@ -436,18 +439,18 @@ private fun MedicationDoseActionSheet(
             modifier = Modifier.fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(top = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.l),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(dateHeading(selectedDayMillis, selectedDayMillis == startOfLocalDay(System.currentTimeMillis())), fontSize = 17.sp, color = TextSecondary)
-            Text("${entry.dose.time} · ${entry.medication.displayName.ifBlank { entry.medication.name }}", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center)
-            Text("${entry.dose.amount} ${entry.dose.unit}", fontSize = 18.sp, color = TextSecondary)
+            Text(dateHeading(selectedDayMillis, selectedDayMillis == startOfLocalDay(System.currentTimeMillis())), fontSize = AppTextSize.title, color = TextSecondary)
+            Text("${entry.dose.time} · ${entry.medication.displayName.ifBlank { entry.medication.name }}", fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary, textAlign = TextAlign.Center)
+            Text("${entry.dose.amount} ${entry.dose.unit}", fontSize = AppTextSize.title, color = TextSecondary)
             entry.log?.let { log ->
                 when (log.status) {
-                    MedicationDoseStatus.TAKEN -> Text("Tomada às ${formatTime(log.takenAtMillis)}", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DoseProgressGreen)
-                    MedicationDoseStatus.SKIPPED -> Text("Esta toma foi marcada como ignorada.", fontSize = 16.sp, color = TextSecondary)
+                    MedicationDoseStatus.TAKEN -> Text("Tomada às ${formatTime(log.takenAtMillis)}", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = DoseProgressGreen)
+                    MedicationDoseStatus.SKIPPED -> Text("Esta toma foi marcada como ignorada.", fontSize = AppTextSize.body, color = TextSecondary)
                     else -> Unit
                 }
             }
@@ -455,17 +458,17 @@ private fun MedicationDoseActionSheet(
             Button(
                 onClick = { onStatusSelected(MedicationDoseStatus.TAKEN) },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(CornerRadius.card),
                 colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
             ) {
-                Text("Tomada", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Tomada", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(
                 onClick = { onStatusSelected(MedicationDoseStatus.SKIPPED) },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(CornerRadius.card)
             ) {
-                Text("Ignorada", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Ignorada", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
             }
         }
     }

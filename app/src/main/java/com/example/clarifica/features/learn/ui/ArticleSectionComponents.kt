@@ -22,7 +22,7 @@ fun ContentModuleCard(heading: String, body: String) {
         if (heading.isNotBlank()) {
             Text(
                 text = heading,
-                fontSize = 22.sp,
+                fontSize = AppTextSize.section,
                 fontWeight = FontWeight.Bold,
                 color = GreenPrimary
             )
@@ -30,9 +30,9 @@ fun ContentModuleCard(heading: String, body: String) {
         }
         Text(
             text = body,
-            fontSize = 17.sp,
+            fontSize = AppTextSize.title,
             color = TextPrimary,
-            lineHeight = 25.sp
+            lineHeight = AppLineHeight.body
         )
     }
 }
@@ -44,24 +44,24 @@ fun ClinicalAlertsCard(alerts: List<String>) {
                 Icon(
                     imageVector = Icons.Filled.Warning,
                     contentDescription = null,
-                    tint = Color(0xFFD32F2F),
+                    tint = StatusError,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Alerta Clínico Importante",
-                    fontSize = 15.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFD32F2F)
+                    color = StatusError
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
             alerts.forEach { alert ->
                 Text(
                     text = "• $alert",
-                    fontSize = 13.sp,
+                    fontSize = AppTextSize.caption,
                     color = TextPrimary,
-                    lineHeight = 18.sp
+                    lineHeight = AppLineHeight.caption
                 )
             }
     }
@@ -85,7 +85,7 @@ fun ChecklistCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = title,
-                    fontSize = 17.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary
                 )
@@ -109,7 +109,7 @@ fun ChecklistCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = item,
-                        fontSize = 17.sp,
+                        fontSize = AppTextSize.title,
                         color = if (checked) TextSecondary else TextPrimary
                     )
                 }
@@ -129,7 +129,7 @@ internal fun ChecklistSectionCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Checklist, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(title, fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
             }
             Spacer(Modifier.height(12.dp))
             items.forEachIndexed { index, item ->
@@ -149,10 +149,10 @@ internal fun ChecklistSectionCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f).padding(top = 10.dp)) {
-                        Text(primaryText, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary, lineHeight = 24.sp)
+                        Text(primaryText, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary, lineHeight = AppLineHeight.body)
                         supportingText?.let {
                             Spacer(Modifier.height(3.dp))
-                            Text(it, fontSize = 16.sp, color = TextSecondary, lineHeight = 22.sp)
+                            Text(it, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
                         }
                     }
                 }

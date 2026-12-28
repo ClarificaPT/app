@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +41,7 @@ fun SubpageLayout(
     title: String?,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = Spacing.xl, vertical = Spacing.s),
     trailingAction: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -47,7 +49,7 @@ fun SubpageLayout(
         TopBackgroundHeader(Modifier.fillMaxWidth().height(200.dp))
         Column(Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Spacing.xl, vertical = Spacing.s),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -63,7 +65,7 @@ fun SubpageLayout(
                     Text(
                         text = title,
                         modifier = Modifier.weight(1f),
-                        fontSize = 18.sp,
+                        fontSize = AppTextSize.title,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary,
                         textAlign = TextAlign.Center

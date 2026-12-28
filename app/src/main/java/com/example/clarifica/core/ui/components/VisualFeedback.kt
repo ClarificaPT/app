@@ -50,31 +50,31 @@ fun EmptyStatePanel(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         color = SurfaceColor,
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Column(
             Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.s)
         ) {
             Box(Modifier.size(44.dp).background(GreenContainer, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
             }
-            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-            Text(description, fontSize = 16.sp, color = TextSecondary)
+            Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Text(description, fontSize = AppTextSize.body, color = TextSecondary)
         }
     }
 }
 
 @Composable
 fun ListLoadingPlaceholder(modifier: Modifier = Modifier) {
-    Column(modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         repeat(3) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = SurfaceColor,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(CornerRadius.largeCard),
                 border = BorderStroke(1.dp, BorderCard)
             ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

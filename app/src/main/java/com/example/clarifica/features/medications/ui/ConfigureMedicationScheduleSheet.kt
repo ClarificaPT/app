@@ -109,7 +109,7 @@ fun ConfigureMedicationScheduleSheet(
                         onClick = { currentStep-- },
                         modifier = Modifier.weight(1f).heightIn(min = 56.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
-                    ) { Text("Anterior", fontSize = 16.sp) }
+                    ) { Text("Anterior", fontSize = AppTextSize.body) }
                 }
                 Button(
                     onClick = {
@@ -123,15 +123,15 @@ fun ConfigureMedicationScheduleSheet(
                     enabled = currentStep != 0 || scheduleValid,
                     modifier = Modifier.weight(if (currentStep > 0) 1.35f else 1f).heightIn(min = 56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
-                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold) }
             }
         ) {
                 when (currentStep) {
                 0 -> {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text("Todos os dias", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                            Text(if (everyDay) "A mesma toma em todos os dias" else "Escolha os dias da semana", fontSize = 14.sp, color = TextSecondary)
+                            Text("Todos os dias", fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text(if (everyDay) "A mesma toma em todos os dias" else "Escolha os dias da semana", fontSize = AppTextSize.caption, color = TextSecondary)
                         }
                         Switch(checked = everyDay, onCheckedChange = { everyDay = it })
                     }
@@ -160,17 +160,17 @@ fun ConfigureMedicationScheduleSheet(
                         ) {
                             Icon(Icons.Filled.Add, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("Agendar outros dias", fontSize = 16.sp)
+                            Text("Agendar outros dias", fontSize = AppTextSize.body)
                         }
                     }
-                    if (!scheduleValid) Text("Indique uma hora válida (HH:mm) e uma quantidade superior a zero para cada toma.", fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
-                    Text("Confirme a dose com a receita ou com um profissional de saúde. Este plano serve para organizar os seus registos.", fontSize = 14.sp, lineHeight = 20.sp, color = TextSecondary)
+                    if (!scheduleValid) Text("Indique uma hora válida (HH:mm) e uma quantidade superior a zero para cada toma.", fontSize = AppTextSize.caption, color = MaterialTheme.colorScheme.error)
+                    Text("Confirme a dose com a receita ou com um profissional de saúde. Este plano serve para organizar os seus registos.", fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextSecondary)
                 }
                 1 -> {
                     MedicationIconPreview(iconKey, iconTintHex, iconBackgroundHex, Modifier.size(104.dp))
-                    Text("Toque num ícone para o escolher", fontSize = 15.sp, color = TextSecondary)
+                    Text("Toque num ícone para o escolher", fontSize = AppTextSize.body, color = TextSecondary)
                     iconOptions.chunked(4).forEach { rowIcons ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
                             rowIcons.forEach { option ->
                                 IconChoice(option, iconKey == option, iconTintHex, iconBackgroundHex, Modifier.weight(1f)) { iconKey = option }
                             }
@@ -180,31 +180,31 @@ fun ConfigureMedicationScheduleSheet(
                 }
                 2 -> {
                     MedicationIconPreview(iconKey, iconTintHex, iconBackgroundHex, Modifier.size(96.dp))
-                    Text("Cor do ícone", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Cor do ícone", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                     ColorPalette(shapeColors, iconTintHex) { iconTintHex = it }
-                    Text("Cor de fundo", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Cor de fundo", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                     ColorPalette(backgroundColors, iconBackgroundHex) { iconBackgroundHex = it }
                 }
                 else -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.s), modifier = Modifier.fillMaxWidth()) {
                         MedicationIconPreview(iconKey, iconTintHex, iconBackgroundHex, Modifier.size(112.dp))
-                        Text(displayName.ifBlank { medication.name }, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text(listOf(medication.pharmaceuticalForm, medication.strength).filter(String::isNotBlank).joinToString(", "), fontSize = 16.sp, color = TextSecondary)
+                        Text(displayName.ifBlank { medication.name }, fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text(listOf(medication.pharmaceuticalForm, medication.strength).filter(String::isNotBlank).joinToString(", "), fontSize = AppTextSize.body, color = TextSecondary)
                     }
-                    Text("Plano de toma", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                    Surface(shape = RoundedCornerShape(16.dp), color = BackgroundScreen, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Plano de toma", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Surface(shape = RoundedCornerShape(CornerRadius.card), color = BackgroundScreen, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                             //Text(if (everyDay) "Todos os dias" else "Dias específicos", fontWeight = FontWeight.Bold, color = TextPrimary)
                             val reviewGroups = if (everyDay) listOf("Todos os dias" to (groups.firstOrNull()?.doses.orEmpty())) else groups.map { group ->
                                 weekdays.filter { it.first in group.days }.joinToString(", ") { it.second } to group.doses
                             }
                             reviewGroups.forEach { (daysLabel, doses) ->
-                                if (daysLabel.isNotBlank()) Text(daysLabel, fontSize = 14.sp, color = TextSecondary)
-                                doses.forEach { dose -> Text("${dose.time}  ·  ${dose.amount} ${doseUnitLabel(dose)}", fontSize = 16.sp, color = TextPrimary) }
+                                if (daysLabel.isNotBlank()) Text(daysLabel, fontSize = AppTextSize.caption, color = TextSecondary)
+                                doses.forEach { dose -> Text("${dose.time}  ·  ${dose.amount} ${doseUnitLabel(dose)}", fontSize = AppTextSize.body, color = TextPrimary) }
                             }
                         }
                     }
-                    Text("Detalhes opcionais", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Detalhes opcionais", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                     OutlinedTextField(value = displayName, onValueChange = { displayName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nome a apresentar") }, singleLine = true)
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Notas") }, minLines = 2)
                 }
@@ -252,7 +252,7 @@ private fun MedicationIconPreview(iconKey: String, tintHex: String, backgroundHe
 
 @Composable
 private fun ColorPalette(colors: List<String>, selectedHex: String, onSelect: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         colors.chunked(6).forEach { rowColors ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 rowColors.forEach { hex ->
@@ -279,10 +279,10 @@ private fun ScheduleGroupEditor(
     onRemove: () -> Unit,
     canRemove: Boolean
 ) {
-    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), color = BackgroundScreen) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Surface(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(CornerRadius.largeCard), color = BackgroundScreen) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Nestes dias", modifier = Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Nestes dias", modifier = Modifier.weight(1f), fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                 if (canRemove) IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = "Remover grupo de dias", tint = TextSecondary)
                 }
@@ -305,7 +305,7 @@ private fun ScheduleGroupEditor(
                             color = if (selected) GreenPrimary else Color.Transparent
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text(initial, fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                Text(initial, fontSize = AppTextSize.body, fontWeight = FontWeight.Bold,
                                     color = when { selected -> OnGreenPrimary; enabled -> TextPrimary; else -> TextSecondary.copy(alpha = 0.45f) })
                             }
                         }
@@ -336,7 +336,7 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m)
             ) {
                 Box(
                     modifier = Modifier.size(32.dp).background(Color(0xFFFF453A), CircleShape)
@@ -349,10 +349,10 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
                 Surface(
                     modifier = Modifier.clickable { editingTimeIndex = index }
                         .semantics { contentDescription = "Alterar hora da toma, ${dose.time}" },
-                    shape = RoundedCornerShape(11.dp),
+                    shape = RoundedCornerShape(CornerRadius.input),
                     color = TextPrimary
                 ) {
-                    Text(dose.time, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontSize = 19.sp, fontWeight = FontWeight.Medium, color = GreenPrimary)
+                    Text(dose.time, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontSize = AppTextSize.title, fontWeight = FontWeight.Medium, color = GreenPrimary)
                 }
                 Spacer(Modifier.weight(1f))
                 BasicTextField(
@@ -366,7 +366,7 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
                         .onFocusChanged { state -> if (state.isFocused) quantityCursor = TextRange(dose.amount.length) }
                         .semantics { contentDescription = "Quantidade da toma" },
                     singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.End),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = GreenPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.End),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
                 Text(
@@ -375,7 +375,7 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
                         quantityCursor = TextRange(dose.amount.length)
                         focusRequester.requestFocus()
                     }.semantics { contentDescription = "Quantidade, ${dose.amount} ${doseUnitLabel(dose)}. Tocar para editar." },
-                    fontSize = 16.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.SemiBold,
                     color = GreenPrimary
                 )
@@ -392,7 +392,7 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
                 Icon(Icons.Filled.Add, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
-            Text("Adicionar hora", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+            Text("Adicionar hora", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
         }
     }
 
@@ -417,7 +417,7 @@ private fun DoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange: (L
                         },
                         modifier = Modifier.weight(1f).height(190.dp)
                     )
-                    Text(":", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text(":", fontSize = AppTextSize.heading, fontWeight = FontWeight.Bold, color = TextPrimary)
                     AndroidView(
                         factory = { context ->
                             NumberPicker(context).apply {

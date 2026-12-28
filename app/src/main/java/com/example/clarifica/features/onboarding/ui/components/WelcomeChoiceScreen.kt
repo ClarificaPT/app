@@ -62,7 +62,7 @@ fun WelcomeChoiceScreen(
 
             Text(
                 text = "Clarifica",
-                fontSize = 24.sp,
+                fontSize = AppTextSize.heading,
                 fontWeight = FontWeight.Bold,
                 color = GreenPrimary,
                 letterSpacing = 0.5.sp
@@ -72,21 +72,21 @@ fun WelcomeChoiceScreen(
 
             Text(
                 text = "A sua saúde,\ncom toda a clareza.",
-                fontSize = 26.sp,
+                fontSize = AppTextSize.display,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
-                lineHeight = 32.sp
+                lineHeight = AppLineHeight.heading
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = "Uma aplicação para aprender,\nprevenir e cuidar melhor de si.",
-                fontSize = 14.sp,
+                fontSize = AppTextSize.caption,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
-                lineHeight = 20.sp
+                lineHeight = AppLineHeight.caption
             )
         }
 
@@ -117,7 +117,7 @@ fun WelcomeChoiceScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // "Entrar" Button (Secondary Outlined)
@@ -143,7 +143,7 @@ fun WelcomeChoiceScreen(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Entrar",
-                    fontSize = 16.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.Bold,
                     color = GreenPrimary
                 )
@@ -176,7 +176,7 @@ fun WelcomeChoiceScreen(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Criar Conta",
-                    fontSize = 16.sp,
+                    fontSize = AppTextSize.body,
                     fontWeight = FontWeight.Bold,
                     color = OnGreenPrimary
                 )

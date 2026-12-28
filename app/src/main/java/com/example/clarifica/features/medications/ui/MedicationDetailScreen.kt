@@ -71,10 +71,10 @@ fun MedicationDetailScreen(
     ) {
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.xl)
             ) {
                 // Header Info
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     Surface(shape = CircleShape, color = medicationColor(medication.iconBackgroundHex, GreenPrimary), modifier = Modifier.size(64.dp)) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(34.dp))
@@ -83,22 +83,22 @@ fun MedicationDetailScreen(
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = medication.displayName.ifBlank { medication.name },
-                            fontSize = 26.sp,
+                            fontSize = AppTextSize.display,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = medication.activeSubstance,
-                            fontSize = 16.sp,
+                            fontSize = AppTextSize.body,
                             fontWeight = FontWeight.Medium,
                             color = GreenAccent
                         )
                         val productDetails = listOf(medication.strength, medication.pharmaceuticalForm, medication.route)
                             .filter(String::isNotBlank)
                             .joinToString(" · ")
-                        if (productDetails.isNotBlank()) Text(productDetails, fontSize = 15.sp, color = TextSecondary)
-                        if (medication.requiresRx) Text("Sujeito a receita médica", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
+                        if (productDetails.isNotBlank()) Text(productDetails, fontSize = AppTextSize.body, color = TextSecondary)
+                        if (medication.requiresRx) Text("Sujeito a receita médica", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     }
                 }
                 if (medication.notes.isNotBlank()) MedicationInfoSection(title = "As minhas notas", body = medication.notes)
@@ -109,17 +109,17 @@ fun MedicationDetailScreen(
                         onEditPlan = { viewModel.promptConfigureMedication(medication) }
                     )
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
 
                         Button(
                             onClick = { viewModel.promptConfigureMedication(medication) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(CornerRadius.input),
                             colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                         ) {
                             Icon(Icons.Filled.BookmarkAdd, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Adicionar à minha medicação", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("Adicionar à minha medicação", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -154,7 +154,7 @@ fun MedicationDetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.QrCode, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("Código EAN-13: ${medication.barcode}", fontSize = 14.sp, color = TextSecondary)
+                        Text("Código EAN-13: ${medication.barcode}", fontSize = AppTextSize.caption, color = TextSecondary)
                     }
                 }
                 Spacer(modifier = Modifier.height(40.dp))
@@ -181,18 +181,18 @@ private fun MedicationTodaySchedule(medication: Medication, onEditPlan: () -> Un
         else medication.scheduleDays.firstOrNull { it.dayOfWeek == dayOfWeek }
     val doses = todaySchedule?.doses.orEmpty()
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
         NextMedicationDoseCard(medication)
         HorizontalDivider(color = BorderCard)
-        Text("Plano de toma", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-        Text(if (medication.scheduleEveryDay) "Todos os dias" else weekdaysLabel(dayOfWeek), fontSize = 15.sp, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
+        Text("Plano de toma", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(if (medication.scheduleEveryDay) "Todos os dias" else weekdaysLabel(dayOfWeek), fontSize = AppTextSize.body, color = GreenPrimary, fontWeight = FontWeight.SemiBold)
         if (doses.isEmpty()) {
-            Text("Não há tomas configuradas para hoje.", fontSize = 16.sp, color = TextSecondary)
+            Text("Não há tomas configuradas para hoje.", fontSize = AppTextSize.body, color = TextSecondary)
         } else {
             doses.forEach { dose ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(dose.time, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.width(72.dp))
-                    Text("${dose.amount} ${dose.unit}", fontSize = 16.sp, color = TextSecondary)
+                    Text(dose.time, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary, modifier = Modifier.width(72.dp))
+                    Text("${dose.amount} ${dose.unit}", fontSize = AppTextSize.body, color = TextSecondary)
                 }
             }
         }
@@ -200,11 +200,11 @@ private fun MedicationTodaySchedule(medication: Medication, onEditPlan: () -> Un
             onClick = onEditPlan,
             colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(CornerRadius.input)
         ) {
             Icon(Icons.Filled.Edit, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Editar plano", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("Editar plano", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -224,9 +224,9 @@ private fun MedicationInfoLine(text: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Text("•", color = GreenPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text("•", color = GreenPrimary, fontWeight = FontWeight.Bold, fontSize = AppTextSize.body)
         Spacer(Modifier.width(10.dp))
-        Text(text, modifier = Modifier.weight(1f), fontSize = 15.sp, color = TextSecondary, lineHeight = 21.sp)
+        Text(text, modifier = Modifier.weight(1f), fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.title)
     }
 }
 
@@ -234,12 +234,12 @@ private fun MedicationInfoLine(text: String) {
 private fun MedicationInfoSection(title: String, body: String, note: String? = null) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s)
     ) {
         HorizontalDivider(color = BorderCard)
-        Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-        Text(body, fontSize = 16.sp, color = TextSecondary, lineHeight = 24.sp)
-        note?.let { Text(it, fontSize = 14.sp, color = TextSecondary, lineHeight = 20.sp) }
+        Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(body, fontSize = AppTextSize.body, color = TextSecondary, lineHeight = AppLineHeight.body)
+        note?.let { Text(it, fontSize = AppTextSize.caption, color = TextSecondary, lineHeight = AppLineHeight.caption) }
     }
 }
 
@@ -247,10 +247,10 @@ private fun MedicationInfoSection(title: String, body: String, note: String? = n
 private fun MedicationBulletSection(title: String, items: List<String>) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.s)
     ) {
         HorizontalDivider(color = BorderCard)
-        Text(title, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
         items.forEach { MedicationInfoLine(it) }
     }
 }

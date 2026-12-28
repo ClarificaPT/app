@@ -27,22 +27,22 @@ fun IntroStepContent(
     ) {
         Text(
             text = page.title,
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = AppLineHeight.display
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = page.subtitle,
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = AppLineHeight.title
         )
 
         Spacer(modifier = Modifier.height(16.dp))

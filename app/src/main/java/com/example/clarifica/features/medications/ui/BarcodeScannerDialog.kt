@@ -30,7 +30,7 @@ fun BarcodeScannerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SurfaceColor,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         title = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -47,7 +47,7 @@ fun BarcodeScannerDialog(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "Scanner EAN-13",
-                        fontSize = 20.sp,
+                        fontSize = AppTextSize.section,
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
@@ -69,7 +69,7 @@ fun BarcodeScannerDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(140.dp)
-                        .background(GreenContainer, RoundedCornerShape(16.dp)),
+                        .background(GreenContainer, RoundedCornerShape(CornerRadius.card)),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -82,7 +82,7 @@ fun BarcodeScannerDialog(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Aponte a câmara para o código de barras\nda embalagem do medicamento",
-                            fontSize = 13.sp,
+                            fontSize = AppTextSize.caption,
                             color = TextSecondary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 16.dp)
@@ -94,7 +94,7 @@ fun BarcodeScannerDialog(
 
                 Text(
                     text = "Ou introduza o código EAN-13 manualmente:",
-                    fontSize = 13.sp,
+                    fontSize = AppTextSize.caption,
                     color = TextSecondary,
                     modifier = Modifier.align(Alignment.Start)
                 )
@@ -106,7 +106,7 @@ fun BarcodeScannerDialog(
                     onValueChange = { manualBarcode = it },
                     placeholder = { Text("Ex: 5601145001234") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(CornerRadius.input),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = GreenAccent,
                         unfocusedBorderColor = BorderCard
@@ -118,7 +118,7 @@ fun BarcodeScannerDialog(
 
                 Text(
                     text = "Atalhos rápidos de demonstração:",
-                    fontSize = 12.sp,
+                    fontSize = AppTextSize.caption,
                     fontWeight = FontWeight.SemiBold,
                     color = TextPrimary,
                     modifier = Modifier.align(Alignment.Start)
@@ -128,7 +128,7 @@ fun BarcodeScannerDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s)
                 ) {
                     Button(
                         onClick = { onBarcodeScanned("5601145001234") },
@@ -136,7 +136,7 @@ fun BarcodeScannerDialog(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Ben-u-ron", fontSize = 11.sp, color = GreenPrimary)
+                        Text("Ben-u-ron", fontSize = AppTextSize.caption, color = GreenPrimary)
                     }
                     Button(
                         onClick = { onBarcodeScanned("5601145005678") },
@@ -144,7 +144,7 @@ fun BarcodeScannerDialog(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Brufen", fontSize = 11.sp, color = GreenPrimary)
+                        Text("Brufen", fontSize = AppTextSize.caption, color = GreenPrimary)
                     }
                     Button(
                         onClick = { onBarcodeScanned("5601145009012") },
@@ -152,7 +152,7 @@ fun BarcodeScannerDialog(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Clamoxyl", fontSize = 11.sp, color = GreenPrimary)
+                        Text("Clamoxyl", fontSize = AppTextSize.caption, color = GreenPrimary)
                     }
                 }
             }
@@ -165,7 +165,7 @@ fun BarcodeScannerDialog(
                     }
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(CornerRadius.input)
             ) {
                 Text("Pesquisar Código", color = OnGreenPrimary)
             }

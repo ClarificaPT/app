@@ -1,5 +1,8 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.theme.CornerRadius
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +104,7 @@ fun AddMedicationScreen(
                             presentations = emptyList(), dos = emptyList(), donts = emptyList()
                         )
                     )
-                }) { Text("+  Adicionar manualmente", color = GreenPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+                }) { Text("+  Adicionar manualmente", color = GreenPrimary, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold) }
 
                 when (val state = medicationState) {
                     Resource.Loading -> CircularProgressIndicator(
@@ -110,22 +113,22 @@ fun AddMedicationScreen(
                     )
                     is Resource.Error -> Column(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.m)
                     ) {
-                        Text(state.message, fontSize = 16.sp, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = viewModel::loadCatalog) { Text("Tentar novamente", fontSize = 16.sp) }
+                        Text(state.message, fontSize = AppTextSize.body, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = viewModel::loadCatalog) { Text("Tentar novamente", fontSize = AppTextSize.body) }
                     }
                     is Resource.Success -> {
                         if (viewModel.medications.isEmpty()) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(Spacing.s)
                             ) {
-                                Text("Não encontrámos medicamentos", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                                Text("Tenta outro nome ou princípio ativo.", fontSize = 16.sp, color = TextSecondary)
+                                Text("Não encontrámos medicamentos", fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
+                                Text("Tenta outro nome ou princípio ativo.", fontSize = AppTextSize.body, color = TextSecondary)
                                 if (viewModel.searchQuery.isNotBlank()) {
                                     TextButton(onClick = { viewModel.updateSearchQuery("") }) {
-                                        Text("Limpar pesquisa", fontSize = 16.sp, color = GreenPrimary)
+                                        Text("Limpar pesquisa", fontSize = AppTextSize.body, color = GreenPrimary)
                                     }
                                 }
                             }
@@ -177,7 +180,7 @@ private fun MedicationSearchField(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(17.dp),
+        shape = RoundedCornerShape(CornerRadius.card),
         color = SurfaceColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
     ) {
@@ -192,9 +195,9 @@ private fun MedicationSearchField(
                 onValueChange = onQueryChange,
                 modifier = Modifier.weight(1f),
                 singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, color = TextPrimary),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = AppTextSize.title, color = TextPrimary),
                 decorationBox = { innerTextField ->
-                    if (query.isBlank()) Text("Nome ou princípio ativo", fontSize = 16.sp, color = TextSecondary)
+                    if (query.isBlank()) Text("Nome ou princípio ativo", fontSize = AppTextSize.body, color = TextSecondary)
                     innerTextField()
                 }
             )
@@ -213,16 +216,16 @@ private fun MedicationRow(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(medication.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(medication.name, fontSize = AppTextSize.title, fontWeight = FontWeight.Bold, color = TextPrimary)
                 val productDetails = listOf(medication.activeSubstance, medication.strength, medication.pharmaceuticalForm)
                     .filter(String::isNotBlank)
                     .joinToString(" · ")
                 if (productDetails.isNotBlank()) {
-                    Text(productDetails, fontSize = 15.sp, color = TextSecondary)
+                    Text(productDetails, fontSize = AppTextSize.body, color = TextSecondary)
                 }
                 if (medication.requiresRx || isSaved) {
                     Text(
@@ -231,7 +234,7 @@ private fun MedicationRow(
                             medication.requiresRx -> "Sujeito a receita médica"
                             else -> "Já adicionado"
                         },
-                        fontSize = 13.sp,
+                        fontSize = AppTextSize.caption,
                         fontWeight = FontWeight.Medium,
                         color = GreenPrimary
                     )

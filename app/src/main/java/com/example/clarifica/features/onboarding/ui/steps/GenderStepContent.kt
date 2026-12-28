@@ -1,5 +1,8 @@
 package com.example.clarifica.features.onboarding.ui.steps
 
+import com.example.clarifica.core.ui.theme.Spacing
+import com.example.clarifica.core.ui.theme.AppLineHeight
+import com.example.clarifica.core.ui.theme.AppTextSize
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
@@ -48,22 +51,22 @@ fun GenderStepContent(
     ) {
         Text(
             text = "Qual é o seu sexo?",
-            fontSize = 28.sp,
+            fontSize = AppTextSize.display,
             fontWeight = FontWeight.Bold,
             color = TextPrimary,
             textAlign = TextAlign.Center,
-            lineHeight = 34.sp
+            lineHeight = AppLineHeight.display
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = "Esta informação ajuda-nos a personalizar\nconteúdos relevantes para si.",
-            fontSize = 16.sp,
+            fontSize = AppTextSize.body,
             fontWeight = FontWeight.Normal,
             color = TextSecondary,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp
+            lineHeight = AppLineHeight.title
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -75,7 +78,7 @@ fun GenderStepContent(
             contentAlignment = Alignment.Center
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.l),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 GenderSelectionButton( // Repurposing your existing button code
@@ -135,7 +138,7 @@ fun GenderSelectionButton(
 
             Text(
                 text = text,
-                fontSize = 20.sp,
+                fontSize = AppTextSize.section,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
             )
         }

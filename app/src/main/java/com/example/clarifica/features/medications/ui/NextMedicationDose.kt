@@ -83,16 +83,16 @@ internal fun NextMedicationDoseCard(medication: Medication, modifier: Modifier =
     }
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(CornerRadius.largeCard),
         color = SurfaceColor,
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.m)
         ) {
-            Text("Próxima toma", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Text("Próxima toma", fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
             if (next != null) {
                 val remainingMillis = (next.first - now).coerceAtLeast(0L)
                 val interval = previous?.let { next.first - it }
@@ -106,14 +106,14 @@ internal fun NextMedicationDoseCard(medication: Medication, modifier: Modifier =
                 CircularDoseTimer(progress = progress, remaining = remaining)
                 Text(
                     "${scheduledDoseDay(next.first, now)} às ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(next.first))}",
-                    fontSize = 17.sp,
+                    fontSize = AppTextSize.title,
                     fontWeight = FontWeight.SemiBold,
                     color = GreenPrimary,
                     textAlign = TextAlign.Center
                 )
-                Text(next.second, fontSize = 15.sp, color = TextSecondary, textAlign = TextAlign.Center)
+                Text(next.second, fontSize = AppTextSize.body, color = TextSecondary, textAlign = TextAlign.Center)
             } else {
-                Text("Sem horário definido", fontSize = 16.sp, color = TextSecondary)
+                Text("Sem horário definido", fontSize = AppTextSize.body, color = TextSecondary)
             }
         }
     }
@@ -146,12 +146,12 @@ private fun CircularDoseTimer(progress: Float, remaining: String) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 remaining,
-                fontSize = 25.sp,
+                fontSize = AppTextSize.heading,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center
             )
-            Text("restantes", fontSize = 15.sp, color = TextSecondary)
+            Text("restantes", fontSize = AppTextSize.body, color = TextSecondary)
         }
     }
 }

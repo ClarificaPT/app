@@ -54,8 +54,8 @@ fun GoogleSignUpStepContent(
                 Spacer(Modifier.height(20.dp))
                 Text(
                     text = "Registar o seu perfil",
-                    fontSize = 28.sp,
-                    lineHeight = 34.sp,
+                    fontSize = AppTextSize.display,
+                    lineHeight = AppLineHeight.display,
                     fontWeight = FontWeight.Bold,
                     color = TextPrimary,
                     textAlign = TextAlign.Center
@@ -63,8 +63,8 @@ fun GoogleSignUpStepContent(
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = "Continue com a sua conta Google para concluir o registo no Clarifica.",
-                    fontSize = 17.sp,
-                    lineHeight = 24.sp,
+                    fontSize = AppTextSize.title,
+                    lineHeight = AppLineHeight.body,
                     color = TextSecondary,
                     textAlign = TextAlign.Center
                 )
@@ -75,7 +75,7 @@ fun GoogleSignUpStepContent(
                 Text(
                     text = errorMessage,
                     color = MaterialTheme.colorScheme.error,
-                    fontSize = 15.sp,
+                    fontSize = AppTextSize.body,
                     textAlign = TextAlign.Center
                 )
             }
@@ -121,7 +121,7 @@ fun GoogleContinueButton(
         Spacer(Modifier.width(12.dp))
         Text(
             text = if (isAuthenticating) "A continuar..." else "Continuar com o Google",
-            fontSize = 18.sp,
+            fontSize = AppTextSize.title,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
