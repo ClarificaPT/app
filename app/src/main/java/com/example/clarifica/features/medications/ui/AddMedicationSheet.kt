@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -65,6 +66,7 @@ private fun AddSelectionList(options: List<String>, selected: String, onSelect: 
 fun AddMedicationSheet(
     medication: Medication,
     startAt: MedicationSheetStart,
+    initialPhotoMessage: String? = null,
     onDismiss: () -> Unit,
     onConfirm: (Medication, everyDay: Boolean, days: List<MedicationDaySchedule>, iconKey: String, iconTintHex: String, iconBackgroundHex: String, displayName: String, notes: String) -> Unit
 ) {
@@ -81,6 +83,19 @@ fun AddMedicationSheet(
     var iconBackgroundHex by remember(medication.slug) { mutableStateOf(medication.iconBackgroundHex) }
     var displayName by remember(medication.slug) { mutableStateOf(medication.displayName) }
     var notes by remember(medication.slug) { mutableStateOf(medication.notes) }
+    var isReadingMedicationPhoto by remember(medication.slug) { mutableStateOf(false) }
+    var medicationPhotoMessage by remember(medication.slug) { mutableStateOf(initialPhotoMessage) }
+    val launchMedicationLabelCapture = rememberMedicationLabelCapture(
+        onResult = { result ->
+            result.fields.name?.let { name = it }
+            result.fields.form?.let { form = it }
+            if (result.fields.strength != null) strength = result.fields.strength
+            if (result.fields.unit != null && result.fields.unit in units) unit = result.fields.unit
+            medicationPhotoMessage = result.message
+        },
+        onError = { medicationPhotoMessage = it },
+        onLoadingChanged = { isReadingMedicationPhoto = it }
+    )
     var everyDay by remember(medication.slug) { mutableStateOf(medication.scheduleEveryDay) }
     val initialGroups = remember(medication.slug, medication.scheduleDays) {
         val savedDays: List<MedicationDaySchedule> = medication.scheduleDays.filter { daySchedule ->
@@ -152,7 +167,7 @@ fun AddMedicationSheet(
                             onConfirm(configured, everyDay, schedule, iconKey, iconTintHex, iconBackgroundHex, displayName.trim(), notes.trim())
                         }
                     },
-                    enabled = when (currentStep) { -3 -> name.isNotBlank(); -2 -> form.isNotBlank(); -1 -> strength.isNotBlank(); 0 -> scheduleValid; else -> true },
+                    enabled = when (currentStep) { -3 -> name.isNotBlank() && !isReadingMedicationPhoto; -2 -> form.isNotBlank(); -1 -> strength.isNotBlank(); 0 -> scheduleValid; else -> true },
                     modifier = Modifier.weight(1.35f).heightIn(min = 56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                 ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold) }
@@ -161,6 +176,29 @@ fun AddMedicationSheet(
                 when (currentStep) {
                 -3 -> {
                     OutlinedTextField(value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Adicionar nome da medicação") }, singleLine = true)
+                    OutlinedButton(
+                        onClick = launchMedicationLabelCapture,
+                        enabled = !isReadingMedicationPhoto,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary)
+                    ) {
+                        if (isReadingMedicationPhoto) {
+                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = GreenPrimary)
+                        } else {
+                            Icon(Icons.Filled.CameraAlt, contentDescription = null)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(if (isReadingMedicationPhoto) "A analisar embalagem…" else "Fotografar embalagem", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text(
+                        "Vamos tentar preencher o nome, o tipo e a dosagem. Revê os dados antes de continuar.",
+                        fontSize = 14.sp,
+                        color = TextSecondary,
+                        lineHeight = 20.sp
+                    )
+                    medicationPhotoMessage?.let { message ->
+                        Text(message, fontSize = 14.sp, color = if (message.startsWith("Encontrámos")) GreenPrimary else TextSecondary, lineHeight = 20.sp)
+                    }
                 }
                 -2 -> {
                     Text("Tipos comuns", fontSize = AppTextSize.section, fontWeight = FontWeight.Bold, color = TextPrimary)
