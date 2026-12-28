@@ -116,7 +116,7 @@ fun QuizCard(
                                 onClick = { onAnswer(question.id, optionId) }
                             ),
                         shape = RoundedCornerShape(14.dp),
-                        color = if (selected) selectionColor.copy(alpha = 0.10f) else Color.White,
+                        color = if (selected) selectionColor.copy(alpha = 0.10f) else SurfaceColor,
                         border = BorderStroke(1.dp, if (selected) selectionColor else BorderCard)
                     ) {
                         Row(

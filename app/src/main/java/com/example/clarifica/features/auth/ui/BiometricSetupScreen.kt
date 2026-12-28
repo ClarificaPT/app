@@ -33,7 +33,7 @@ fun BiometricSetupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(BackgroundScreen)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 20.dp),
@@ -106,14 +106,14 @@ fun BiometricSetupScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
                 shape = RoundedCornerShape(28.dp)
             ) {
                 Text(
                     text = "Sim, usar biometria",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OnGreenPrimary
                 )
             }
 

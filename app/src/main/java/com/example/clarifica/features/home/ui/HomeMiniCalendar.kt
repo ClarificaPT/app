@@ -57,7 +57,7 @@ internal fun HomeMiniCalendar(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = Color.White,
+        color = SurfaceColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -92,11 +92,11 @@ internal fun HomeMiniCalendar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Text(weekday, fontSize = 12.sp, color = if (isSelected) Color.White else TextSecondary)
-                        Text(number, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (isSelected) Color.White else TextPrimary)
+                        Text(weekday, fontSize = 12.sp, color = if (isSelected) OnGreenPrimary else TextSecondary)
+                        Text(number, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (isSelected) OnGreenPrimary else TextPrimary)
                         Box(
                             Modifier.size(5.dp).background(
-                                if (hasEvents) (if (isSelected) Color.White else GreenPrimary) else Color.Transparent,
+                                if (hasEvents) (if (isSelected) OnGreenPrimary else GreenPrimary) else Color.Transparent,
                                 CircleShape
                             )
                         )

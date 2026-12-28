@@ -1,5 +1,6 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +118,7 @@ fun ProceduresScreen(
                 Surface(
                     modifier = Modifier.height(48.dp).clickable { viewModel.selectCategory(categoryCode) },
                     shape = RoundedCornerShape(50),
-                    color = if (selected) GreenContainer else Color.White,
+                    color = if (selected) GreenContainer else SurfaceColor,
                     border = BorderStroke(1.dp, if (selected) GreenContainer else BorderCard)
                 ) {
                     Box(Modifier.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
@@ -173,7 +174,7 @@ fun ProceduresScreen(
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                            colors = CardDefaults.cardColors(containerColor = SurfaceColor)
                         ) {
                             Column(
                                 Modifier.fillMaxWidth().padding(20.dp),
@@ -214,7 +215,7 @@ private fun ProcedureCard(procedure: Procedure, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(BorderCard, BorderCard)))
     ) {
         Row(

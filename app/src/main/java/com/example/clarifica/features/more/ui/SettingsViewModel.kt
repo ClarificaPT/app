@@ -21,7 +21,7 @@ class SettingsViewModel @Inject constructor(
 ) : ViewModel() {
     private val prefs: SharedPreferences = context.getSharedPreferences("clarifica_settings", Context.MODE_PRIVATE)
 
-    var isDarkTheme by mutableStateOf(prefs.getBoolean("is_dark_theme", false))
+    var isDarkTheme by mutableStateOf(prefs.getBoolean("is_dark_theme", (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES))
         private set
 
     var isColorBlindMode by mutableStateOf(prefs.getBoolean("is_colorblind_mode", false))

@@ -170,7 +170,7 @@ private fun HomeQuickTile(
 ) {
     Surface(
         modifier = modifier.clickable(onClick = onClick),
-        color = Color.White,
+        color = SurfaceColor,
         shape = RoundedCornerShape(22.dp),
         border = BorderStroke(1.dp, BorderCard)
     ) {
@@ -235,7 +235,7 @@ private fun HomeSectionTitle(title: String, action: String, onClick: () -> Unit)
 private fun HomeSummary(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        color = Color.White,
+        color = SurfaceColor,
         shape = RoundedCornerShape(20.dp),
         border = BorderStroke(1.dp, BorderCard)
     ) {

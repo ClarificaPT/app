@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,12 +40,12 @@ fun BottomNavigationBar(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.White
+        color = SurfaceColor
     ) {
         Column(
             modifier = Modifier.navigationBarsPadding()
         ) {
-            HorizontalDivider(color = Color(0xFFDCE2E5), thickness = 1.dp)
+            HorizontalDivider(color = BorderCard, thickness = 1.dp)
 
             Row(
                 modifier = Modifier

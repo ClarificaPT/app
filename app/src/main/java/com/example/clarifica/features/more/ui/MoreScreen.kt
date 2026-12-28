@@ -13,6 +13,8 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -50,7 +52,7 @@ fun MoreScreen(
                     SettingsSectionHeader(title = "Aparência & Acessibilidade")
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
                         )
@@ -74,7 +76,7 @@ fun MoreScreen(
                             HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
                             SettingsClickableItem(
                                 icon = Icons.Filled.FormatSize,
-                                title = "Tamanho do Conteúdo",
+                                title = "Tamanho da letra",
                                 subtitle = when (viewModel.fontScale) {
                                     1.15f -> "Grande (115%)"
                                     1.3f -> "Muito Grande (130%)"
@@ -89,7 +91,7 @@ fun MoreScreen(
                     SettingsSectionHeader(title = "Segurança & Emergência")
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
                         )
@@ -118,7 +120,7 @@ fun MoreScreen(
                     SettingsSectionHeader(title = "Sobre & Credenciação")
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
                         )
@@ -145,7 +147,7 @@ fun MoreScreen(
                     SettingsSectionHeader(title = "Conta")
                     Card(
                         shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                         border = CardDefaults.outlinedCardBorder().copy(
                             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
                         )
@@ -170,40 +172,27 @@ fun MoreScreen(
     if (showFontDialog) {
         AlertDialog(
             onDismissRequest = { showFontDialog = false },
-            title = { Text("Tamanho da Letra (Acessibilidade)") },
+            title = { Text("Tamanho da letra") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Escolha a dimensão ideal para leitura confortável:")
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        ElevatedButton(
-                            onClick = {
-                                viewModel.updateFontScale(1.0f)
-                                showFontDialog = false
-                            },
-                            modifier = Modifier.weight(1f)
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Escolha o tamanho mais confortável para ler.", color = TextSecondary)
+                    listOf("Normal" to 1f, "Grande" to 1.15f, "Muito grande" to 1.3f).forEach { (label, scale) ->
+                        val selected = viewModel.fontScale == scale
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = selected, role = Role.RadioButton) {
+                                    viewModel.updateFontScale(scale)
+                                    showFontDialog = false
+                                }
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text("100%")
-                        }
-                        ElevatedButton(
-                            onClick = {
-                                viewModel.updateFontScale(1.15f)
-                                showFontDialog = false
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("115%")
-                        }
-                        ElevatedButton(
-                            onClick = {
-                                viewModel.updateFontScale(1.3f)
-                                showFontDialog = false
-                            },
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text("130%")
+                            RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = GreenPrimary))
+                            Text(label, color = TextPrimary, fontSize = 17.sp)
                         }
                     }
                 }
@@ -239,7 +228,7 @@ fun MoreScreen(
                         viewModel.updateEmergencyContact(tempContact)
                         showEmergencyDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                 ) {
                     Text("Guardar")
                 }
@@ -289,7 +278,7 @@ fun MoreScreen(
                     onClick = {
                         showPinDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                 ) {
                     Text("Atualizar PIN")
                 }
@@ -350,7 +339,7 @@ fun SettingsSwitchItem(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
+                checkedThumbColor = OnGreenPrimary,
                 checkedTrackColor = GreenPrimary
             )
         )

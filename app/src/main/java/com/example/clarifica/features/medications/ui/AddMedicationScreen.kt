@@ -1,5 +1,6 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -177,7 +178,7 @@ private fun MedicationSearchField(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(17.dp),
-        color = Color.White,
+        color = SurfaceColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
     ) {
         Row(

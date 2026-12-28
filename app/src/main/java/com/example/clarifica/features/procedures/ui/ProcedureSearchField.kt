@@ -1,5 +1,6 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,7 @@ fun ProcedureSearchField(
     Surface(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
-        color = Color.White,
+        color = SurfaceColor,
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Row(

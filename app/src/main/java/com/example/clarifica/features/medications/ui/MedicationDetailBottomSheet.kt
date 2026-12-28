@@ -70,7 +70,7 @@ fun MedicationDetailBottomSheet(
                     IconButton(
                         onClick = onToggleSave,
                         modifier = Modifier
-                            .background(if (isSaved) GreenContainer else Color.White, CircleShape)
+                            .background(if (isSaved) GreenContainer else SurfaceColor, CircleShape)
                     ) {
                         Icon(
                             imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
@@ -96,7 +96,7 @@ fun MedicationDetailBottomSheet(
                 Button(
                     onClick = onRecordDose,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                 ) {
                     Text("Registar toma", fontWeight = FontWeight.Bold)
                 }
@@ -107,7 +107,7 @@ fun MedicationDetailBottomSheet(
             // Barcode badge
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = Color.White,
+                color = SurfaceColor,
                 border = BorderStroke(1.dp, BorderCard)
             ) {
                 Row(
@@ -168,7 +168,7 @@ fun MedicationDetailBottomSheet(
             // Max Daily Dose Card
             Card(
                 shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = SurfaceColor),
                 border = BorderStroke(1.dp, BorderCard),
                 modifier = Modifier.fillMaxWidth()
             ) {

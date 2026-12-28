@@ -44,7 +44,7 @@ fun CourseProgressCard(
                 spotColor = Color(0x1F243040)
             ),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
         )
@@ -109,7 +109,7 @@ fun CourseProgressCard(
                             .height(7.dp)
                             .clip(CircleShape),
                         color = GreenAccent,
-                        trackColor = Color(0xFFE6E8EB)
+                        trackColor = BorderCard
                     )
 
                     Spacer(modifier = Modifier.width(10.dp))

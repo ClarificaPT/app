@@ -1,5 +1,7 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.theme.OnGreenPrimary
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -123,7 +125,7 @@ fun MedicationsScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { onNavigate(Screen.MedicationDoses.route) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White
+                    color = SurfaceColor
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
@@ -207,7 +209,7 @@ fun MedicationsScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { onNavigate(Screen.AddMedication.route) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White
+                    color = SurfaceColor
                 ) {
                     Text("+  Adicionar medicamento", modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                 }
@@ -240,7 +242,7 @@ fun MedicationsScreen(
                     Text("Cancelar", color = GreenPrimary)
                 }
             },
-            containerColor = Color.White
+            containerColor = SurfaceColor
         )
     }
 }
@@ -263,7 +265,7 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
         Button(
             onClick = onAddMedication,
             modifier = Modifier.fillMaxWidth().height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
         ) {
             Text("Adicionar medicamento", fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
@@ -294,7 +296,7 @@ private fun SavedMedicationRow(
             .zIndex(if (dragOffsetY != 0f) 1f else 0f)
             .clickable(enabled = !isEditing, onClick = onOpen),
         shape = RoundedCornerShape(20.dp),
-        color = Color.White
+        color = SurfaceColor
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Box(

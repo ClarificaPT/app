@@ -75,7 +75,7 @@ fun TopicDetailScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                    color = Color.White
+                    color = SurfaceColor
                 ) {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(4.dp),

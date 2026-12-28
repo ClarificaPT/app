@@ -129,7 +129,7 @@ fun WelcomeChoiceScreen(
                 shape = RoundedCornerShape(28.dp),
                 border = BorderStroke(1.5.dp, GreenPrimary.copy(alpha = 0.35f)),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
+                    containerColor = SurfaceColor,
                     contentColor = GreenPrimary
                 ),
                 contentPadding = PaddingValues(horizontal = 12.dp)
@@ -162,7 +162,7 @@ fun WelcomeChoiceScreen(
                     ),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = GreenPrimary,
-                    contentColor = Color.White
+                    contentColor = OnGreenPrimary
                 ),
                 shape = RoundedCornerShape(28.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp)
@@ -170,7 +170,7 @@ fun WelcomeChoiceScreen(
                 Icon(
                     imageVector = Icons.Filled.PersonAdd,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = OnGreenPrimary,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -178,7 +178,7 @@ fun WelcomeChoiceScreen(
                     text = "Criar Conta",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OnGreenPrimary
                 )
             }
         }

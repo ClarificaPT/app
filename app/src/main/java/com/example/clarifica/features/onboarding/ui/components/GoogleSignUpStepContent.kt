@@ -98,7 +98,7 @@ fun GoogleContinueButton(
         shape = RoundedCornerShape(28.dp),
         border = BorderStroke(1.dp, BorderCard),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.White,
+            containerColor = SurfaceColor,
             contentColor = TextPrimary,
             disabledContainerColor = BackgroundScreen,
             disabledContentColor = TextSecondary

@@ -1,5 +1,9 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.theme.GreenContainer
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.OnGreenPrimary
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapPosition
@@ -77,9 +81,9 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
-private val DoseProgressGreen = GreenAccent
-private val DoseCardColor = Color(0xFFEAF3F6)
-private val DosePendingColor = Color(0xFFE1E5E8)
+private val DoseProgressGreen get() = GreenAccent
+private val DoseCardColor get() = GreenContainer.copy(alpha = 0.55f)
+private val DosePendingColor get() = BorderCard
 
 private data class ScheduledDoseEntry(
     val medication: Medication,
@@ -313,10 +317,10 @@ private fun DoseCalendarDayItem(day: DoseCalendarDay, selected: Boolean, onClick
             modifier = Modifier.size(28.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (selected) Surface(shape = CircleShape, color = Color.White, modifier = Modifier.fillMaxSize()) { }
+            if (selected) Surface(shape = CircleShape, color = SurfaceColor, modifier = Modifier.fillMaxSize()) { }
             Text(
                 text = day.initial,
-                color = if (selected) Color(0xFF111111) else TextSecondary,
+                color = if (selected) TextPrimary else TextSecondary,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -351,7 +355,7 @@ private fun DoseTimeCard(
         Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(time, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             entries.forEachIndexed { index, entry ->
-                if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = Color.White.copy(alpha = 0.8f))
+                if (index > 0) HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = BorderCard.copy(alpha = 0.8f))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -425,7 +429,7 @@ private fun MedicationDoseActionSheet(
         dragHandle = null,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetMaxWidth = 640.dp,
-        containerColor = Color.White
+        containerColor = SurfaceColor
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
@@ -451,7 +455,7 @@ private fun MedicationDoseActionSheet(
                 onClick = { onStatusSelected(MedicationDoseStatus.TAKEN) },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
             ) {
                 Text("Tomada", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }

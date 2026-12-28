@@ -1,5 +1,6 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,7 +53,7 @@ fun SubpageLayout(
             ) {
                 IconButton(
                     onClick = onBackClick,
-                    modifier = Modifier.background(Color.White.copy(alpha = 0.9f), CircleShape).size(40.dp)
+                    modifier = Modifier.background(SurfaceColor.copy(alpha = 0.95f), CircleShape).size(40.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar", tint = TextPrimary)
                 }

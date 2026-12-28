@@ -1,5 +1,6 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +41,7 @@ fun HealthInfoBannerCard(modifier: Modifier = Modifier, onExplore: (() -> Unit)?
                 Surface(
                     modifier = Modifier.size(48.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White
+                    color = SurfaceColor
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         HeartPlusIcon(modifier = Modifier.size(26.dp))

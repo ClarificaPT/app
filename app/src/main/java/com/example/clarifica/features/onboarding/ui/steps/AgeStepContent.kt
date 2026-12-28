@@ -1,5 +1,7 @@
 package com.example.clarifica.features.onboarding.ui.steps
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
+import com.example.clarifica.core.ui.theme.BorderCard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -82,9 +84,9 @@ fun AgeStepContent(
                     ),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = GreenPrimary,
-                        unfocusedBorderColor = Color(0xFFE2EBE6),
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color(0xFFF9FBF9)
+                        unfocusedBorderColor = BorderCard,
+                        focusedContainerColor = SurfaceColor,
+                        unfocusedContainerColor = SurfaceColor
                     ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.width(160.dp).height(80.dp),

@@ -154,7 +154,7 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(BackgroundScreen)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -220,7 +220,7 @@ fun OnboardingScreen(
                             .weight(1f)
                             .height(4.dp)
                             .background(
-                                color = if (isActive) GreenPrimary else Color(0xFFE2EBE6),
+                                color = if (isActive) GreenPrimary else BorderCard,
                                 shape = RoundedCornerShape(50)
                             )
                     )
@@ -328,7 +328,7 @@ fun OnboardingScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = isNextEnabled
             ) {
@@ -336,7 +336,7 @@ fun OnboardingScreen(
                     text = if (currentStep < 3) onboardingPages[currentStep].buttonText else "Continuar",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OnGreenPrimary
                 )
             }
         }

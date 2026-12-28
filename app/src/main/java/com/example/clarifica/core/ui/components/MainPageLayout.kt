@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.*
@@ -113,8 +115,8 @@ fun MainPageLayout(
                         .width(250.dp)
                         .shadow(12.dp, RoundedCornerShape(16.dp), spotColor = Color(0x22000000)),
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    color = SurfaceColor,
+                    border = BorderStroke(1.dp, BorderCard)
                 ) {
                     Column(
                         modifier = Modifier.padding(8.dp),
@@ -138,7 +140,7 @@ fun MainPageLayout(
                             }
                         )
 
-                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                        HorizontalDivider(color = BorderCard, thickness = 1.dp)
 
                         // SNS 24 with official vector logo
                         CompactDropdownCallRow(
@@ -157,7 +159,7 @@ fun MainPageLayout(
                             }
                         )
 
-                        HorizontalDivider(color = Color(0xFFF1F5F9), thickness = 1.dp)
+                        HorizontalDivider(color = BorderCard, thickness = 1.dp)
 
                         // ULS Barcelos
                         CompactDropdownCallRow(

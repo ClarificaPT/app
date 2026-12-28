@@ -211,13 +211,13 @@ fun BadgeItemCard(badge: Badge) {
     Card(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (badge.isUnlocked) Color.White else Color(0xFFFAFAFA)
+            containerColor = SurfaceColor
         ),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(
                 listOf(
-                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0),
-                    if (badge.isUnlocked) BorderCard else Color(0xFFE2E8F0)
+                    BorderCard,
+                    BorderCard
                 )
             )
         )
@@ -230,7 +230,7 @@ fun BadgeItemCard(badge: Badge) {
         ) {
             Surface(
                 shape = CircleShape,
-                color = if (badge.isUnlocked) GreenContainer else Color(0xFFEDF2F7),
+                color = if (badge.isUnlocked) GreenContainer else BorderCard,
                 modifier = Modifier.size(52.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -249,7 +249,7 @@ fun BadgeItemCard(badge: Badge) {
                     Icon(
                         imageVector = iconVector,
                         contentDescription = null,
-                        tint = if (badge.isUnlocked) GreenPrimary else Color(0xFFA0AEC0),
+                        tint = if (badge.isUnlocked) GreenPrimary else TextSecondary,
                         modifier = Modifier.size(28.dp)
                     )
                 }

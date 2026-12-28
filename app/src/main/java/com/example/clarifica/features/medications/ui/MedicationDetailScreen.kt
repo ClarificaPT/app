@@ -58,7 +58,7 @@ fun MedicationDetailScreen(
                     else viewModel.promptConfigureMedication(medication)
                 },
                 modifier = Modifier
-                    .background(if (isSaved) GreenContainer else Color.White.copy(alpha = 0.9f), CircleShape)
+                    .background(if (isSaved) GreenContainer else SurfaceColor.copy(alpha = 0.95f), CircleShape)
                     .size(40.dp)
             ) {
                 Icon(
@@ -115,7 +115,7 @@ fun MedicationDetailScreen(
                             onClick = { viewModel.promptConfigureMedication(medication) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                         ) {
                             Icon(Icons.Filled.BookmarkAdd, contentDescription = null)
                             Spacer(Modifier.width(8.dp))
@@ -198,7 +198,7 @@ private fun MedicationTodaySchedule(medication: Medication, onEditPlan: () -> Un
         }
         Button(
             onClick = onEditPlan,
-            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
             modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
             shape = RoundedCornerShape(14.dp)
         ) {

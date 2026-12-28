@@ -1,5 +1,7 @@
 package com.example.clarifica.features.onboarding.ui.steps
 
+import com.example.clarifica.core.ui.theme.BorderCard
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,8 +103,8 @@ fun GenderSelectionButton(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    val backgroundColor = if (isSelected) GreenContainer else Color.White
-    val borderColor = if (isSelected) GreenPrimary else Color(0xFFE2EBE6)
+    val backgroundColor = if (isSelected) GreenContainer else SurfaceColor
+    val borderColor = if (isSelected) GreenPrimary else BorderCard
     val contentColor = if (isSelected) GreenPrimary else TextPrimary
 
     OutlinedButton(

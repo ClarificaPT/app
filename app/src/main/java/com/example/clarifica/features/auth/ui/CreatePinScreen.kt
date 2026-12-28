@@ -48,7 +48,7 @@ fun CreatePinScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(BackgroundScreen)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp, vertical = 12.dp),
@@ -199,7 +199,7 @@ fun NumericKeypad(
                                     .clickable {
                                         if (key == "delete") onDeleteClick() else onDigitClick(key)
                                     },
-                                color = Color(0xFFF2F4F5),
+                                color = ControlSurface,
                                 shape = RoundedCornerShape(26.dp)
                             ) {
                                 Box(

@@ -84,7 +84,7 @@ internal fun NextMedicationDoseCard(medication: Medication, modifier: Modifier =
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = Color.White,
+        color = SurfaceColor,
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Column(

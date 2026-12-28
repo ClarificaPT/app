@@ -53,7 +53,7 @@ fun MedicationReminderDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = Color.White, contentColor = TextPrimary) {
+        Surface(modifier = Modifier.fillMaxSize(), color = SurfaceColor, contentColor = TextPrimary) {
             Column(
                 Modifier.fillMaxSize()
                     .safeDrawingPadding()

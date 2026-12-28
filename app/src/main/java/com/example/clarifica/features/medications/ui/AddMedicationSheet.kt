@@ -117,7 +117,7 @@ fun AddMedicationSheet(
         dragHandle = null,
         sheetState = sheetState,
         sheetMaxWidth = 640.dp,
-        containerColor = Color.White,
+        containerColor = SurfaceColor,
         contentColor = TextPrimary
     ) {
         MedicationSheetLayout(
@@ -153,7 +153,7 @@ fun AddMedicationSheet(
                     },
                     enabled = when (currentStep) { -3 -> name.isNotBlank(); -2 -> form.isNotBlank(); -1 -> strength.isNotBlank(); 0 -> scheduleValid; else -> true },
                     modifier = Modifier.weight(1.35f).heightIn(min = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                 ) { Text(if (currentStep == 3) "Guardar" else "Seguinte", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
             }
         ) {
@@ -352,7 +352,7 @@ private fun addScheduleGroupEditor(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(initial, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                                    color = when { selected -> Color.White; enabled -> TextPrimary; else -> TextSecondary.copy(alpha = 0.45f) })
+                                    color = when { selected -> OnGreenPrimary; enabled -> TextPrimary; else -> TextSecondary.copy(alpha = 0.45f) })
                             }
                         }
                     }
@@ -396,7 +396,7 @@ private fun addDoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange:
                     modifier = Modifier.clickable { editingTimeIndex = index }
                         .semantics { contentDescription = "Alterar hora da toma, ${dose.time}" },
                     shape = RoundedCornerShape(11.dp),
-                    color = Color.White
+                    color = TextPrimary
                 ) {
                     Text(dose.time, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), fontSize = 19.sp, fontWeight = FontWeight.Medium, color = GreenPrimary)
                 }
@@ -491,7 +491,7 @@ private fun addDoseScheduleEditor(doses: List<MedicationDoseSchedule>, onChange:
                 }) { Text("Concluído", color = GreenPrimary, fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton(onClick = { editingTimeIndex = null }) { Text("Cancelar", color = TextSecondary) } },
-            containerColor = Color.White
+            containerColor = SurfaceColor
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import com.example.clarifica.core.ui.theme.GreenContainer
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -43,7 +45,7 @@ fun ShortcutCard(
                 spotColor = Color(0x1F243040)
             ),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = SurfaceColor),
         border = CardDefaults.outlinedCardBorder().copy(
             brush = Brush.linearGradient(listOf(BorderCard, BorderCard))
         )
@@ -60,7 +62,7 @@ fun ShortcutCard(
                 Box(
                     modifier = Modifier
                         .size(48.dp)
-                        .background(Color(0xFFE4F2EB), CircleShape),
+                        .background(GreenContainer, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     iconContent()

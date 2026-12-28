@@ -83,7 +83,7 @@ fun LearnScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = SurfaceColor,
                     border = androidx.compose.foundation.BorderStroke(1.dp, BorderCard)
                 ) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -159,7 +159,7 @@ fun LearnScreen(
                     Spacer(Modifier.height(14.dp))
 
                     if (filteredTopics.isEmpty()) {
-                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("Ainda não existem temas neste espaço.", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                             }
@@ -218,7 +218,7 @@ fun LearnScreen(
 
                     if (filteredTopics.isEmpty() && matchingSubtopics.isEmpty()) {
                         Spacer(Modifier.height(14.dp))
-                        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                        Card(colors = CardDefaults.cardColors(containerColor = SurfaceColor), shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("Não encontrámos esse conteúdo", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                                 Spacer(Modifier.height(6.dp))

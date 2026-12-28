@@ -89,14 +89,14 @@ fun BiometricStepContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
                 shape = RoundedCornerShape(28.dp)
             ) {
                 Text(
                     text = "Sim, usar biometria",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = OnGreenPrimary
                 )
             }
 

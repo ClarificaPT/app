@@ -1,5 +1,7 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.OnGreenPrimary
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -149,7 +151,7 @@ private fun ChecklistTabButton(
                 "$title ($count)",
                 fontSize = 15.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) Color.White else GreenPrimary
+                color = if (selected) OnGreenPrimary else TextPrimary
             )
         }
     }
@@ -171,7 +173,7 @@ private fun ChecklistSummaryRow(
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
-        color = Color.White
+        color = SurfaceColor
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

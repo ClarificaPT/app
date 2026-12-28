@@ -66,14 +66,14 @@ fun ArticleDetailScreen(
                 Surface(
                     Modifier.fillMaxWidth().weight(1f),
                     shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp),
-                    color = Color.White
+                    color = SurfaceColor
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = GreenPrimary)
                     }
                 }
             } else if (isFinished) {
-                Surface(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp), color = Color.White) {
+                Surface(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp), color = SurfaceColor) {
                     Column(
                         Modifier.fillMaxSize().padding(28.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -99,7 +99,7 @@ fun ArticleDetailScreen(
                         Button(
                             onClick = onBackClick,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White)
+                            colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
                         ) {
                             Text("Voltar aos conteúdos", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
@@ -179,7 +179,7 @@ fun ArticleDetailScreen(
                     Surface(
                         Modifier.fillMaxWidth().weight(1f),
                         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
-                        color = Color.White
+                        color = SurfaceColor
                     ) {
                         Column(Modifier.fillMaxSize()) {
                             Column(
@@ -260,7 +260,7 @@ fun ArticleDetailScreen(
                                     shape = RoundedCornerShape(14.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = GreenPrimary,
-                                        contentColor = Color.White,
+                                        contentColor = OnGreenPrimary,
                                         disabledContainerColor = GreenContainer,
                                         disabledContentColor = GreenPrimary
                                     )

@@ -1,5 +1,6 @@
 package com.example.clarifica.features.procedures.ui
 
+import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,7 @@ internal fun ProcedurePlanButton(
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = GreenPrimary,
-            contentColor = Color.White,
+            contentColor = OnGreenPrimary,
             disabledContainerColor = GreenPrimary.copy(alpha = 0.75f),
             disabledContentColor = Color.White
         ),
@@ -34,7 +35,7 @@ internal fun ProcedurePlanButton(
         elevation = null
     ) {
         if (isLoading) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+            CircularProgressIndicator(modifier = Modifier.size(20.dp), color = OnGreenPrimary, strokeWidth = 2.dp)
         } else {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(22.dp))
         }

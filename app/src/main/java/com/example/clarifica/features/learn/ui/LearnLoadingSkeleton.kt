@@ -1,5 +1,6 @@
 package com.example.clarifica.features.learn.ui
 
+import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -34,7 +35,7 @@ internal fun LearnLoadingSkeleton() {
         Surface(
             Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(18.dp),
-            color = Color.White,
+            color = SurfaceColor,
             border = outline
         ) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -48,7 +49,7 @@ internal fun LearnLoadingSkeleton() {
         Surface(
             Modifier.fillMaxWidth().height(126.dp),
             shape = RoundedCornerShape(18.dp),
-            color = Color.White,
+            color = SurfaceColor,
             border = outline
         ) {
             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -69,7 +70,7 @@ internal fun LearnLoadingSkeleton() {
                     Surface(
                         Modifier.weight(1f).height(178.dp),
                         shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
+                        color = SurfaceColor,
                         border = outline
                     ) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -88,7 +89,7 @@ internal fun LearnLoadingSkeleton() {
             Surface(
                 Modifier.fillMaxWidth().height(126.dp),
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = SurfaceColor,
                 border = outline
             ) {
                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -37,7 +37,7 @@ fun NotificationsScreen(onBackClick: () -> Unit) {
                 Text("Ainda não tem notificações. Os lembretes de medicação aparecem aqui.", fontSize = 17.sp, color = TextSecondary)
             }
             entries.forEach { entry ->
-                Surface(shape = RoundedCornerShape(18.dp), color = ColorWhite) {
+                Surface(shape = RoundedCornerShape(18.dp), color = SurfaceColor) {
                     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(Icons.Outlined.Notifications, null, tint = GreenPrimary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -51,5 +51,3 @@ fun NotificationsScreen(onBackClick: () -> Unit) {
         }
     }
 }
-
-private val ColorWhite = androidx.compose.ui.graphics.Color.White

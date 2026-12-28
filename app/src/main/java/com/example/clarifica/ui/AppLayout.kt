@@ -13,7 +13,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.clarifica.core.ui.components.BottomNavigationBar
 import com.example.clarifica.core.ui.components.AppHeaderActions
 import com.example.clarifica.core.ui.components.LocalAppHeaderActions
-import com.example.clarifica.core.ui.theme.ClarificaTheme
+import com.example.clarifica.core.ui.theme.AppAppearanceTheme
+import com.example.clarifica.core.ui.theme.BackgroundScreen
 import com.example.clarifica.navigation.Screen
 import com.example.clarifica.navigation.bottomNavScreens
 import com.example.clarifica.features.medications.ui.MedicationReminderEvents
@@ -47,7 +48,7 @@ fun AppLayout(
     val selectedTabIndex = bottomNavScreens.indexOfFirst { it.route == currentRoute }
         .coerceAtLeast(0)
 
-    ClarificaTheme {
+    AppAppearanceTheme {
         CompositionLocalProvider(
             LocalAppHeaderActions provides AppHeaderActions(
                 onNotifications = { navController.navigate(Screen.Notifications.route) { launchSingleTop = true } },
@@ -82,7 +83,7 @@ fun AppLayout(
                     )
                 }
             },
-            containerColor = Color(0xFFF6F8F9),
+            containerColor = BackgroundScreen,
             contentWindowInsets = WindowInsets(0, 0, 0, 0)
         ) { innerPadding ->
             Box(

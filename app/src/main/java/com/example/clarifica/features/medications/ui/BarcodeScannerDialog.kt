@@ -29,7 +29,7 @@ fun BarcodeScannerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.White,
+        containerColor = SurfaceColor,
         shape = RoundedCornerShape(24.dp),
         title = {
             Row(
@@ -164,10 +164,10 @@ fun BarcodeScannerDialog(
                         onBarcodeScanned(manualBarcode)
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Pesquisar Código", color = Color.White)
+                Text("Pesquisar Código", color = OnGreenPrimary)
             }
         }
     )
