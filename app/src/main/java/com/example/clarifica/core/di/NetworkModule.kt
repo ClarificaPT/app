@@ -12,6 +12,7 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.plugins.logging.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -43,6 +44,23 @@ object NetworkModule {
                     }
                 }
                 level = LogLevel.ALL
+            }
+        }
+    }
+
+    @Provides
+    @Singleton
+    @Named("GroqHttpClient")
+    fun provideGroqHttpClient(): HttpClient {
+        return HttpClient(CIO) {
+            expectSuccess = false
+            install(HttpTimeout) {
+                requestTimeoutMillis = 30_000
+                connectTimeoutMillis = 15_000
+                socketTimeoutMillis = 30_000
+            }
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
             }
         }
     }

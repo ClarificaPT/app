@@ -47,6 +47,7 @@ fun MedicationDetailScreen(
     }
 
     val isSaved = savedMeds.any { it.slug == medication.slug }
+    var isAssistantOpen by remember(medication.slug) { mutableStateOf(false) }
 
     SubpageLayout(
         title = "Detalhes Clínicos",
@@ -69,8 +70,9 @@ fun MedicationDetailScreen(
             }
         }
     ) {
+        Box(Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 78.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 // Header Info
@@ -159,6 +161,32 @@ fun MedicationDetailScreen(
                 }
                 Spacer(modifier = Modifier.height(40.dp))
             }
+            ExtendedFloatingActionButton(
+                onClick = {
+                    viewModel.resetMedicationAssistant()
+                    isAssistantOpen = true
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp),
+                containerColor = GreenPrimary,
+                contentColor = Color.White,
+                icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                text = { Text("Ajuda sobre o medicamento", fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            )
+        }
+    }
+
+    if (isAssistantOpen) {
+        MedicationAssistantSheet(
+            medication = medication,
+            answer = viewModel.medicationAssistantAnswer,
+            isLoading = viewModel.isMedicationAssistantLoading,
+            error = viewModel.medicationAssistantError,
+            onAsk = viewModel::askMedicationAssistant,
+            onDismiss = {
+                isAssistantOpen = false
+                viewModel.resetMedicationAssistant()
+            }
+        )
     }
 
     viewModel.configuringMedication?.takeIf { it.slug == medication.slug }?.let { configuringMedication ->

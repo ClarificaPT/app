@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,14 @@ plugins {
     id("com.google.gms.google-services")
     kotlin("plugin.serialization") version "2.1.10"
 }
+
+val localProperties = Properties().apply {
+    val propertiesFile = rootProject.file("local.properties")
+    if (propertiesFile.exists()) propertiesFile.inputStream().use { stream -> load(stream) }
+}
+val groqApiKey = localProperties.getProperty("GROQ_API_KEY", "")
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 android {
     namespace = "com.example.clarifica"
@@ -24,7 +34,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKey\"")
+        }
         release {
+            buildConfigField("String", "GROQ_API_KEY", "\"\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
