@@ -70,9 +70,6 @@ class MedicationsViewModel @Inject constructor(
     var configuringMedication by mutableStateOf<Medication?>(null)
         private set
 
-    private var _isScannerOpen by mutableStateOf(false)
-    val isScannerOpen: Boolean get() = _isScannerOpen
-
     var scanResultSuccessMessage by mutableStateOf<String?>(null)
         private set
 
@@ -263,20 +260,6 @@ class MedicationsViewModel @Inject constructor(
         saveDoseStatus(reminder.slug, dateKey, time, index, status, onResult)
     }
 
-    fun scanBarcode(barcode: String) {
-        viewModelScope.launch {
-            errorMessage = null
-            val result = repository.getMedicationByBarcode(barcode.trim())
-            if (result is Resource.Success && result.data != null) {
-                configuringMedication = result.data
-                scanResultSuccessMessage = "Medicamento '${result.data.name}' encontrado! Configure o plano de toma."
-            } else {
-                errorMessage = "Nenhum medicamento encontrado para o código de barras: $barcode"
-            }
-            setScannerOpen(false)
-        }
-    }
-
     fun promptConfigureMedication(medication: Medication) {
         configuringMedication = medication
     }
@@ -399,15 +382,12 @@ class MedicationsViewModel @Inject constructor(
         selectedMedicationDetail = medication
     }
 
+    fun clearScanMessage() {
+        scanResultSuccessMessage = null
+    }
+
     fun closeDetail() {
         selectedMedicationDetail = null
     }
 
-    fun setScannerOpen(open: Boolean) {
-        _isScannerOpen = open
-    }
-
-    fun clearScanMessage() {
-        scanResultSuccessMessage = null
-    }
 }

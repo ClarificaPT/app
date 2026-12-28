@@ -80,6 +80,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.2")
 
     // Google Sign-In & Credential Manager
     implementation("androidx.credentials:credentials:1.3.0")
