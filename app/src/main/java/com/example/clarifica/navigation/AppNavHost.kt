@@ -22,6 +22,7 @@ import com.example.clarifica.features.auth.ui.BiometricSetupScreen
 import com.example.clarifica.features.auth.ui.CreatePinScreen
 import com.example.clarifica.features.home.ui.HomeScreen
 import com.example.clarifica.features.health.ui.HealthToolsScreen
+import com.example.clarifica.features.questions.ui.QuestionsScreen
 import com.example.clarifica.features.learn.ui.ArticleDetailScreen
 import com.example.clarifica.features.learn.ui.LearnScreen
 import com.example.clarifica.features.learn.ui.LearnCollectionScreen
@@ -131,6 +132,10 @@ fun AppNavHost(
                 innerPadding = innerPadding,
                 onNavigate = { route ->
                     when {
+                        route == Screen.AddMedication.route -> {
+                            navController.navigate(Screen.Medications.route) { launchSingleTop = true }
+                            navController.navigate(route)
+                        }
                         route == Screen.MedicationDoses.route -> {
                             navController.navigate(Screen.Medications.route) { launchSingleTop = true }
                             navController.navigate(route)
@@ -229,6 +234,16 @@ fun AppNavHost(
                 onBackClick = { navController.popBackStack() }
             )
         }
+        composable(
+            route = Screen.Questions.route,
+            arguments = listOf(navArgument("context") { type = NavType.StringType; defaultValue = "" })
+        ) { entry ->
+            QuestionsScreen(contextLabel = entry.arguments?.getString("context").orEmpty(),
+                onBackClick = { navController.popBackStack() })
+        }
+        composable(Screen.HealthDiary.route) {
+            HealthToolsScreen(initialSection = 2, onBackClick = { navController.popBackStack() })
+        }
         composable(Screen.HealthStock.route) {
             HealthToolsScreen(initialSection = 4, onBackClick = { navController.popBackStack() })
         }
@@ -259,6 +274,7 @@ fun AppNavHost(
             MedicationDetailScreen(
                 medicationSlug = slug,
                 viewModel = viewModel,
+                onAskQuestion = { label -> navController.navigate(Screen.Questions.createRoute(label)) },
                 onBackClick = { navController.popBackStack() }
             )
         }
@@ -277,6 +293,7 @@ fun AppNavHost(
             ProcedureDetailScreen(
                 procedureSlug = slug,
                 viewModel = proceduresViewModel,
+                onAskQuestion = { label -> navController.navigate(Screen.Questions.createRoute(label)) },
                 onBackClick = { navController.popBackStack() },
                 onCreateInstance = { procedureSlug -> navController.navigate(Screen.ProcedureInstanceCreate.createRoute(procedureSlug)) }
             )

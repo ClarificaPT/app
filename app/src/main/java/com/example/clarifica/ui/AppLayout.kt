@@ -23,6 +23,8 @@ import com.example.clarifica.features.medications.ui.DueMedicationReminder
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.data.MedicationDoseStatus
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.clarifica.features.home.ui.QuickActionsSheet
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import android.util.Log
@@ -45,6 +47,7 @@ fun AppLayout(
     }
 
     val isBottomBarVisible = bottomNavScreens.any { it.route == currentRoute }
+    var quickActionsOpen by rememberSaveable { mutableStateOf(false) }
     val selectedTabIndex = bottomNavScreens.indexOfFirst { it.route == currentRoute }
         .coerceAtLeast(0)
 
@@ -61,6 +64,8 @@ fun AppLayout(
                 if (isBottomBarVisible) {
                     BottomNavigationBar(
                         selectedTab = selectedTabIndex,
+                        quickActionsOpen = quickActionsOpen,
+                        onQuickActions = { quickActionsOpen = true },
                         onTabSelected = { index ->
                             val targetScreen = bottomNavScreens.getOrNull(index) ?: return@BottomNavigationBar
                             val isAlreadySelected = currentRoute == targetScreen.route
@@ -91,6 +96,18 @@ fun AppLayout(
             ) {
                 content(innerPadding)
             }
+        }
+        if (quickActionsOpen && isBottomBarVisible) {
+            QuickActionsSheet(onDismiss = { quickActionsOpen = false }, onNavigate = { route ->
+                if (route == Screen.AddMedication.route) {
+                    if (currentRoute != Screen.Medications.route) {
+                        navController.navigate(Screen.Medications.route) { launchSingleTop = true }
+                    }
+                    navController.navigate(route)
+                } else {
+                    navController.navigate(route) { launchSingleTop = true }
+                }
+            })
         }
         dueReminder?.let { reminder ->
             MedicationReminderActions(reminder)

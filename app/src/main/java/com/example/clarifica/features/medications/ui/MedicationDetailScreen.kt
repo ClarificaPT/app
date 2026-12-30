@@ -25,7 +25,8 @@ import com.example.clarifica.features.medications.data.Medication
 fun MedicationDetailScreen(
     medicationSlug: String,
     viewModel: MedicationsViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onAskQuestion: (String) -> Unit = {}
 ) {
     val savedMeds = viewModel.savedMedications
     val catalogMeds = viewModel.medications
@@ -103,6 +104,10 @@ fun MedicationDetailScreen(
                         if (medication.requiresRx) Text("Sujeito a receita médica", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                     }
                 }
+                OutlinedButton(
+                    onClick = { onAskQuestion(medication.displayName.ifBlank { medication.name }) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                ) { Text("Guardar pergunta para a consulta") }
                 if (medication.notes.isNotBlank()) MedicationInfoSection(title = "As minhas notas", body = medication.notes)
 
                 if (isSaved) {

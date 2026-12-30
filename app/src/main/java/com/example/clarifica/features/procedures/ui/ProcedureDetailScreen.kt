@@ -25,6 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -52,6 +53,7 @@ fun ProcedureDetailScreen(
     procedureSlug: String,
     viewModel: ProceduresViewModel,
     onBackClick: () -> Unit,
+    onAskQuestion: (String) -> Unit = {},
     onCreateInstance: (String) -> Unit = {}
 ) {
     val detailState by viewModel.procedureDetailState.collectAsState()
@@ -78,7 +80,7 @@ fun ProcedureDetailScreen(
                         fontSize = AppTextSize.title
                     )
                 } else {
-                    ProcedureDetailContent(procedure, onCreateInstance)
+                    ProcedureDetailContent(procedure, onCreateInstance, onAskQuestion)
                 }
             }
         }
@@ -86,7 +88,7 @@ fun ProcedureDetailScreen(
 }
 
 @Composable
-private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (String) -> Unit) {
+private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (String) -> Unit, onAskQuestion: (String) -> Unit) {
     val checklistCount = procedure.preparationTimeline.sumOf { it.checklistItems.size }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
@@ -114,6 +116,10 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
             }.filter(String::isNotBlank).joinToString(". ")
         }
         ReadAloudButton(readingText, "Ouvir informações do procedimento")
+        OutlinedButton(onClick = { onAskQuestion(procedure.title) },
+            modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text("Guardar pergunta para a consulta")
+        }
 
         if (checklistCount > 0) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {

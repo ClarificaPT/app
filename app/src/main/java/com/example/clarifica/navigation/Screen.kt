@@ -23,6 +23,10 @@ sealed class Screen(
     data object AddMedication : Screen(route = "add_medication", title = "Adicionar medicação")
     data object More : Screen(route = "more", title = "Definições")
     data object HealthStock : Screen(route = "health_stock", title = "Stock de medicação")
+    data object HealthDiary : Screen(route = "health_diary", title = "Diário")
+    data object Questions : Screen(route = "consultation_questions?context={context}", title = "Perguntas para a consulta") {
+        fun createRoute(context: String = "") = "consultation_questions?context=${android.net.Uri.encode(context)}"
+    }
     data object HealthTools : Screen(route = "health_tools", title = "A minha saúde")
     data object Notifications : Screen(route = "notifications", title = "Notificações")
 

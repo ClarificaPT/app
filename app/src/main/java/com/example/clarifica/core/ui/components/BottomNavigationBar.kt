@@ -8,9 +8,18 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material3.HorizontalDivider
@@ -36,11 +45,16 @@ import com.example.clarifica.core.ui.icons.PillOutlineIcon
 import com.example.clarifica.core.ui.icons.ThreeDotsIcon
 import com.example.clarifica.core.ui.theme.ClarificaTheme
 import com.example.clarifica.core.ui.theme.GreenAccent
+import com.example.clarifica.core.ui.theme.GreenContainer
+import com.example.clarifica.core.ui.theme.GreenPrimary
+import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import com.example.clarifica.core.ui.theme.TextSecondary
 
 @Composable
 fun BottomNavigationBar(
     selectedTab: Int = 0,
+    quickActionsOpen: Boolean = false,
+    onQuickActions: () -> Unit = {},
     onTabSelected: (Int) -> Unit = {}
 ) {
     Surface(
@@ -89,6 +103,12 @@ fun BottomNavigationBar(
                     modifier = Modifier.weight(1f)
                 )
 
+                QuickActionsNavButton(
+                    open = quickActionsOpen,
+                    onClick = onQuickActions,
+                    modifier = Modifier.weight(1f)
+                )
+
                 BottomNavItem(
                     label = "Medicação",
                     iconContent = {
@@ -122,6 +142,43 @@ fun BottomNavigationBar(
 
             }
         }
+    }
+}
+
+@Composable
+private fun QuickActionsNavButton(open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.90f else 1f,
+        animationSpec = tween(160),
+        label = "quick-action-press"
+    )
+    val rotation by animateFloatAsState(
+        targetValue = if (open) 45f else 0f,
+        animationSpec = tween(220),
+        label = "quick-action-icon"
+    )
+    Column(
+        modifier = modifier.heightIn(min = 72.dp).clickable(
+            interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(3.dp))
+        Box(
+            Modifier.size(46.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+                .background(GreenContainer, CircleShape)
+                .border(1.dp, GreenPrimary.copy(alpha = 0.16f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(38.dp).background(GreenPrimary, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Add, contentDescription = "Abrir ações rápidas", tint = OnGreenPrimary,
+                    modifier = Modifier.size(23.dp).graphicsLayer { rotationZ = rotation })
+            }
+        }
+        Spacer(Modifier.height(2.dp))
+        Text("Ações", fontSize = AppTextSize.caption, color = TextSecondary)
     }
 }
 
