@@ -21,6 +21,7 @@ import com.example.clarifica.features.achievements.ui.AchievementsViewModel
 import com.example.clarifica.features.auth.ui.BiometricSetupScreen
 import com.example.clarifica.features.auth.ui.CreatePinScreen
 import com.example.clarifica.features.home.ui.HomeScreen
+import com.example.clarifica.features.health.ui.HealthToolsScreen
 import com.example.clarifica.features.learn.ui.ArticleDetailScreen
 import com.example.clarifica.features.learn.ui.LearnScreen
 import com.example.clarifica.features.learn.ui.LearnCollectionScreen
@@ -227,6 +228,12 @@ fun AppNavHost(
                 onNavigate = { route -> navController.navigate(route) },
                 onBackClick = { navController.popBackStack() }
             )
+        }
+        composable(Screen.HealthStock.route) {
+            HealthToolsScreen(initialSection = 4, onBackClick = { navController.popBackStack() })
+        }
+        composable(Screen.HealthTools.route) {
+            HealthToolsScreen(onBackClick = { navController.popBackStack() })
         }
         composable(Screen.Notifications.route) {
             NotificationsScreen(onBackClick = { navController.popBackStack() })

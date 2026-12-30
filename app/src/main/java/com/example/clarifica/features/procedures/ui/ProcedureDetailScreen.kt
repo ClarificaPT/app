@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.clarifica.features.learn.ui.ReadAloudButton
 import com.example.clarifica.core.result.Resource
 import com.example.clarifica.core.ui.components.SubpageLayout
 import com.example.clarifica.core.ui.theme.GreenContainer
@@ -99,6 +101,19 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
             Spacer(Modifier.height(10.dp))
             Text(procedure.summary, fontSize = AppTextSize.title, color = TextSecondary, lineHeight = AppLineHeight.body)
         }
+
+        val readingText = remember(procedure) {
+            buildList {
+                add(procedure.title)
+                add(procedure.summary)
+                add(procedure.description)
+                procedure.preparationTimeline.forEach { step ->
+                    add(step.title); add(step.description)
+                    step.checklistItems.forEach { item -> add(item.text); add(item.details) }
+                }
+            }.filter(String::isNotBlank).joinToString(". ")
+        }
+        ReadAloudButton(readingText, "Ouvir informações do procedimento")
 
         if (checklistCount > 0) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {

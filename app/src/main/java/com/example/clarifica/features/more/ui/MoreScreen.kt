@@ -75,6 +75,14 @@ fun MoreScreen(
                                 onCheckedChange = { viewModel.toggleColorBlindMode(it) }
                             )
                             HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
+                            SettingsSwitchItem(
+                                icon = Icons.Filled.Accessibility,
+                                title = "Modo simplificado",
+                                subtitle = "Texto maior e menos informação no início",
+                                checked = viewModel.simplifiedMode,
+                                onCheckedChange = viewModel::toggleSimplifiedMode
+                            )
+                            HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
                             SettingsClickableItem(
                                 icon = Icons.Filled.FormatSize,
                                 title = "Tamanho da letra",

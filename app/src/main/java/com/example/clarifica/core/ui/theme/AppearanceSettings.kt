@@ -16,10 +16,14 @@ internal class AppearanceSettings private constructor(private val preferences: S
     var fontScale by mutableFloatStateOf(preferences.getFloat(FONT_KEY, 1f))
         private set
 
+    var simplified by mutableStateOf(preferences.getBoolean("simplified_mode", false))
+        private set
+
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
             DARK_KEY -> isDark = preferences.getBoolean(DARK_KEY, currentSystemDark)
             FONT_KEY -> fontScale = preferences.getFloat(FONT_KEY, 1f)
+            "simplified_mode" -> simplified = preferences.getBoolean("simplified_mode", false)
         }
     }
     private var currentSystemDark = systemDark
@@ -36,6 +40,11 @@ internal class AppearanceSettings private constructor(private val preferences: S
     fun updateDarkAppearance(dark: Boolean) {
         isDark = dark
         preferences.edit { putBoolean(DARK_KEY, dark) }
+    }
+
+    fun updateSimplifiedMode(enabled: Boolean) {
+        simplified = enabled
+        preferences.edit { putBoolean("simplified_mode", enabled) }
     }
 
     fun updateTextSize(scale: Float) {

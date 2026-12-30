@@ -22,6 +22,8 @@ sealed class Screen(
     data object MedicationDoses : Screen(route = "medication_doses", title = "Tomas")
     data object AddMedication : Screen(route = "add_medication", title = "Adicionar medicação")
     data object More : Screen(route = "more", title = "Definições")
+    data object HealthStock : Screen(route = "health_stock", title = "Stock de medicação")
+    data object HealthTools : Screen(route = "health_tools", title = "A minha saúde")
     data object Notifications : Screen(route = "notifications", title = "Notificações")
 
     data object CourseDetail : Screen(route = "course_detail/{courseId}", title = "Detalhes do Curso") {

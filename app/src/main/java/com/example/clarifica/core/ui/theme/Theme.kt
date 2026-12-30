@@ -43,7 +43,7 @@ fun AppAppearanceTheme(content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(
-        LocalDensity provides Density(density.density, density.fontScale * textScale.coerceIn(1f, 1.3f))
+        LocalDensity provides Density(density.density, density.fontScale * maxOf(textScale.coerceIn(1f, 1.3f), if (appearance.simplified) 1.15f else 1f))
     ) {
         ClarificaTheme(darkTheme = dark, content = content)
     }

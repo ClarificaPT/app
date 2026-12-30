@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.clarifica.core.ui.components.MainPageLayout
 import com.example.clarifica.core.ui.theme.*
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import com.example.clarifica.features.health.ui.StockAlertsViewModel
 import com.example.clarifica.features.learn.ui.LearnViewModel
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.ui.nextScheduledMedicationDose
@@ -42,7 +44,8 @@ fun HomeScreen(
     onNavigate: (String) -> Unit = {},
     medications: MedicationsViewModel = hiltViewModel(),
     procedures: ProceduresViewModel = hiltViewModel(),
-    learn: LearnViewModel = hiltViewModel()
+    learn: LearnViewModel = hiltViewModel(),
+    stockAlerts: StockAlertsViewModel = hiltViewModel()
 ) {
     LaunchedEffect(learn) { learn.observeArticleProgress() }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -63,6 +66,7 @@ fun HomeScreen(
             .firstOrNull { it.slug == progress.subtopicSlug }?.let { progress to it }
     }
 
+    val simplified = AppearanceSettings.get(androidx.compose.ui.platform.LocalContext.current).simplified
     MainPageLayout(
         title = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
             in 5..11 -> "Bom dia"
@@ -76,16 +80,27 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
         ) {
-            if (medications.savedMedications.isNotEmpty()) {
+            if (!simplified && medications.savedMedications.isNotEmpty()) {
                 HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
             }
-            HomeQuickAccess(onNavigate)
+            if (simplified) {
+                HomeWideQuickTile("Medicação", "Ver o seu plano", Icons.Outlined.Medication) { onNavigate(Screen.Medications.route) }
+                HomeWideQuickTile("Tomas", "Registar uma toma", Icons.Outlined.Schedule) { onNavigate(Screen.MedicationDoses.route) }
+                HomeWideQuickTile("Exames", "Consultar procedimentos", Icons.Outlined.Event) { onNavigate(Screen.Procedures.route) }
+            } else HomeQuickAccess(onNavigate)
+            HomeWideQuickTile("A minha saúde", "Resumo, agenda e diário", Icons.Outlined.FavoriteBorder) { onNavigate(Screen.HealthTools.route) }
+            val lowStock = stockAlerts.lowStock.filter { stock -> medications.savedMedications.any { it.slug == stock.medicationSlug } }
+            if (lowStock.isNotEmpty()) {
+                HomeSummary(Icons.Outlined.Medication, "Stock baixo", "${lowStock.size} medicamento(s) a verificar") {
+                    onNavigate(Screen.HealthStock.route)
+                }
+            }
 
             HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
                 if (nextDoses.isEmpty()) {
                     HomeEmpty("Ainda não tem tomas planeadas.", "Adicionar medicação") { onNavigate(Screen.Medications.route) }
                 } else {
-                    nextDoses.take(3).forEach { (medication, dose) ->
+                    nextDoses.take(if (simplified) 1 else 3).forEach { (medication, dose) ->
                         HomeSummary(
                             icon = Icons.Outlined.Medication,
                             title = medication.displayName.ifBlank { medication.name },
@@ -95,7 +110,7 @@ fun HomeScreen(
                 }
             }
 
-            HomeSection("Procedimentos", "Ver exames", { onNavigate(Screen.Procedures.route) }) {
+            if (!simplified) HomeSection("Procedimentos", "Ver exames", { onNavigate(Screen.Procedures.route) }) {
                 if (upcomingProcedures.isEmpty()) {
                     HomeEmpty("Não tem procedimentos próximos no plano.", "Explorar procedimentos") { onNavigate(Screen.Procedures.route) }
                 } else {
@@ -109,7 +124,7 @@ fun HomeScreen(
                 }
             }
 
-            HomeSection("Continuar a aprender", "Ver conteúdos", { onNavigate(Screen.Learn.route) }) {
+            if (!simplified) HomeSection("Continuar a aprender", "Ver conteúdos", { onNavigate(Screen.Learn.route) }) {
                 if (continuing != null) {
                     val (progress, item) = continuing
                     HomeSummary(
@@ -122,7 +137,7 @@ fun HomeScreen(
                 }
             }
 
-            TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
+            if (!simplified) TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
                 Icon(Icons.Outlined.EmojiEvents, contentDescription = null, tint = GreenPrimary)
                 Spacer(Modifier.width(8.dp))
                 Text("As minhas conquistas", fontSize = AppTextSize.body, color = GreenPrimary)

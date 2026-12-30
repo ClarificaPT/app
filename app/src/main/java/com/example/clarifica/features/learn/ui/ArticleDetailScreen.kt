@@ -128,6 +128,10 @@ fun ArticleDetailScreen(
                             Text("${currentStep + 1}/${steps.size}", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Spacer(Modifier.height(12.dp))
+                        activeStep?.let { step ->
+                            ReadAloudButton(remember(step) { step.speechText() })
+                            Spacer(Modifier.height(8.dp))
+                        }
                         OutlinedButton(
                             onClick = { sectionMenuExpanded = !sectionMenuExpanded },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),

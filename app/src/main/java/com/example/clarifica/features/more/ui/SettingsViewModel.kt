@@ -29,6 +29,9 @@ class SettingsViewModel @Inject constructor(
         private set
 
     val fontScale: Float get() = appearance.fontScale
+    val simplifiedMode: Boolean get() = appearance.simplified
+
+    fun toggleSimplifiedMode(enabled: Boolean) = appearance.updateSimplifiedMode(enabled)
 
     var emergencyContact by mutableStateOf(prefs.getString("emergency_contact", "112 / SNS 24 (808 24 24 24)") ?: "")
         private set
