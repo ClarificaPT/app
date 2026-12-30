@@ -51,6 +51,7 @@ fun MainPageLayout(
     subtitle: String,
     innerPadding: PaddingValues = PaddingValues(),
     titleEmoji: String? = null,
+    titleAction: (@Composable () -> Unit)? = null,
     headerIllustration: @Composable (BoxScope.() -> Unit)? = null,
     remainderBackground: Color = Color.Transparent,
     content: @Composable ColumnScope.() -> Unit
@@ -247,20 +248,31 @@ fun MainPageLayout(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Title
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = title,
-                        fontSize = AppTextSize.hero,
-                        fontWeight = FontWeight.Bold,
-                        color = GreenPrimary
-                    )
-                    if (titleEmoji != null) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = titleEmoji,
-                            fontSize = AppTextSize.display
-                        )
+                // Keep the action beside the title when there is room for both.
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val inlineAction = titleAction != null && maxWidth >= 300.dp && LocalDensity.current.fontScale <= 1.3f
+                    Column {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = title,
+                                modifier = if (inlineAction) Modifier.weight(1f) else Modifier,
+                                fontSize = AppTextSize.hero,
+                                fontWeight = FontWeight.Bold,
+                                color = GreenPrimary
+                            )
+                            if (titleEmoji != null) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(text = titleEmoji, fontSize = AppTextSize.display)
+                            }
+                            if (inlineAction) {
+                                Spacer(Modifier.width(8.dp))
+                                titleAction?.invoke()
+                            }
+                        }
+                        if (titleAction != null && !inlineAction) {
+                            Spacer(Modifier.height(8.dp))
+                            titleAction()
+                        }
                     }
                 }
 

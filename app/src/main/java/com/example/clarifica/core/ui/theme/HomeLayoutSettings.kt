@@ -5,7 +5,7 @@ import androidx.compose.runtime.*
 import androidx.core.content.edit
 
 enum class HomeSectionId(val label: String) {
-    CALENDAR("Calendário"), SHORTCUTS("Acesso rápido"), HEALTH("A minha saúde"),
+    CALENDAR("Calendário"), SHORTCUTS("Acesso rápido"),
     DOSES("Próximas tomas"), PROCEDURES("Procedimentos"), LEARNING("Continuar a aprender"), ACHIEVEMENTS("Conquistas")
 }
 

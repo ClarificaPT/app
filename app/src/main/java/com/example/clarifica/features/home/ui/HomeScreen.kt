@@ -1,6 +1,7 @@
 package com.example.clarifica.features.home.ui
 
 import com.example.clarifica.core.ui.components.pressFeedback
+import com.example.clarifica.core.ui.icons.HeartPulseIcon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -74,6 +75,7 @@ fun HomeScreen(
             else -> "Boa noite"
         },
         subtitle = "Bem-vindo ao Clarifica.",
+        titleAction = { HomeHealthHeaderCard { onNavigate(Screen.HealthTools.route) } },
         innerPadding = innerPadding
     ) {
         Column(
@@ -102,9 +104,6 @@ fun HomeScreen(
                                 HomeWideQuickTile("Tomas", "Registar uma toma", Icons.Outlined.Schedule) { onNavigate(Screen.MedicationDoses.route) }
                                 HomeWideQuickTile("Exames", "Consultar procedimentos", Icons.Outlined.Event) { onNavigate(Screen.Procedures.route) }
                             } else HomeQuickAccess(onNavigate)
-                        }
-                        HomeSectionId.HEALTH -> HomeWideQuickTile("A minha saúde", "Resumo, agenda e diário", Icons.Outlined.FavoriteBorder) {
-                            onNavigate(Screen.HealthTools.route)
                         }
                         HomeSectionId.DOSES -> HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
                             if (nextDoses.isEmpty()) {
@@ -159,6 +158,33 @@ fun HomeScreen(
                 }
             }
             Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeHealthHeaderCard(onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.pressFeedback(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        color = SurfaceColor,
+        border = BorderStroke(1.dp, BorderCard),
+        shadowElevation = 1.dp
+    ) {
+        Row(
+            Modifier.heightIn(min = 52.dp).padding(start = 7.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(shape = RoundedCornerShape(13.dp), color = GreenContainer, modifier = Modifier.size(36.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    HeartPulseIcon(modifier = Modifier.size(22.dp), color = GreenPrimary)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text("A minha saúde", fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Spacer(Modifier.width(3.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
+                tint = GreenPrimary, modifier = Modifier.size(15.dp))
         }
     }
 }
