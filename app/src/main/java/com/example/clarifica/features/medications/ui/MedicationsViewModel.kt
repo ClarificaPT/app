@@ -11,6 +11,7 @@ import com.example.clarifica.features.medications.data.Medication
 import com.example.clarifica.features.medications.data.MedicationDoseLog
 import com.example.clarifica.features.medications.data.MedicationDoseStatus
 import com.example.clarifica.features.medications.data.MedicationRepository
+import com.example.clarifica.features.medications.data.MedicationAssistantRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +20,9 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.catch
 import android.util.Log
 import javax.inject.Inject
@@ -26,6 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MedicationsViewModel @Inject constructor(
     private val repository: MedicationRepository,
+    private val medicationAssistantRepository: MedicationAssistantRepository,
     private val authRepository: AuthRepository,
     @ApplicationContext context: Context
 ) : ViewModel() {
@@ -35,6 +40,7 @@ class MedicationsViewModel @Inject constructor(
     private var searchJob: Job? = null
     private var savedMedicationsJob: Job? = null
     private var doseLogsJob: Job? = null
+    private var medicationAssistantJob: Job? = null
     private var observedDoseLogsRange: Pair<String, String>? = null
 
     var selectedTab by mutableStateOf(0)
@@ -64,13 +70,19 @@ class MedicationsViewModel @Inject constructor(
     var configuringMedication by mutableStateOf<Medication?>(null)
         private set
 
-    private var _isScannerOpen by mutableStateOf(false)
-    val isScannerOpen: Boolean get() = _isScannerOpen
-
     var scanResultSuccessMessage by mutableStateOf<String?>(null)
         private set
 
     var errorMessage by mutableStateOf<String?>(null)
+        private set
+
+    var medicationAssistantAnswer by mutableStateOf<String?>(null)
+        private set
+
+    var isMedicationAssistantLoading by mutableStateOf(false)
+        private set
+
+    var medicationAssistantError by mutableStateOf<String?>(null)
         private set
 
     init {
@@ -80,6 +92,35 @@ class MedicationsViewModel @Inject constructor(
 
     fun selectTab(index: Int) {
         selectedTab = index
+    }
+
+    fun resetMedicationAssistant() {
+        medicationAssistantJob?.cancel()
+        medicationAssistantAnswer = null
+        medicationAssistantError = null
+        isMedicationAssistantLoading = false
+    }
+
+    fun askMedicationAssistant(medication: Medication, question: String) {
+        medicationAssistantJob?.cancel()
+        medicationAssistantAnswer = null
+        medicationAssistantError = null
+        isMedicationAssistantLoading = true
+        medicationAssistantJob = viewModelScope.launch {
+            val requestJob = currentCoroutineContext()[Job]
+            try {
+                medicationAssistantAnswer = medicationAssistantRepository.ask(medication, question)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.w("MedicationAssistant", "Could not get medication information from assistant", error)
+                medicationAssistantError = "Não foi possível obter uma resposta agora. Tenta novamente mais tarde."
+            } finally {
+                if (medicationAssistantJob === requestJob && currentCoroutineContext().isActive) {
+                    isMedicationAssistantLoading = false
+                }
+            }
+        }
     }
 
     fun updateSearchQuery(query: String) {
@@ -219,20 +260,6 @@ class MedicationsViewModel @Inject constructor(
         saveDoseStatus(reminder.slug, dateKey, time, index, status, onResult)
     }
 
-    fun scanBarcode(barcode: String) {
-        viewModelScope.launch {
-            errorMessage = null
-            val result = repository.getMedicationByBarcode(barcode.trim())
-            if (result is Resource.Success && result.data != null) {
-                configuringMedication = result.data
-                scanResultSuccessMessage = "Medicamento '${result.data.name}' encontrado! Configure o plano de toma."
-            } else {
-                errorMessage = "Nenhum medicamento encontrado para o código de barras: $barcode"
-            }
-            setScannerOpen(false)
-        }
-    }
-
     fun promptConfigureMedication(medication: Medication) {
         configuringMedication = medication
     }
@@ -355,15 +382,12 @@ class MedicationsViewModel @Inject constructor(
         selectedMedicationDetail = medication
     }
 
+    fun clearScanMessage() {
+        scanResultSuccessMessage = null
+    }
+
     fun closeDetail() {
         selectedMedicationDetail = null
     }
 
-    fun setScannerOpen(open: Boolean) {
-        _isScannerOpen = open
-    }
-
-    fun clearScanMessage() {
-        scanResultSuccessMessage = null
-    }
 }
