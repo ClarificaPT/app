@@ -66,6 +66,7 @@ class HealthToolsViewModel @Inject constructor(
         error = null
         val user = auth.currentUserId
         if (user == null) {
+            logsFailed = true; diaryFailed = true; stockFailed = true
             error = "Inicie sessão para consultar os seus dados."
         } else {
             jobs += viewModelScope.launch {
@@ -74,7 +75,7 @@ class HealthToolsViewModel @Inject constructor(
                     .collect { logs = it; logsLoaded = true }
             }
             jobs += viewModelScope.launch {
-                tools.stock(user).catch { error = "Não foi possível carregar o stock." }
+                tools.stock(user).catch { stockFailed = true; error = "Não foi possível carregar o stock." }
                     .collect { stocks = it; stockLoaded = true }
             }
             jobs += viewModelScope.launch {

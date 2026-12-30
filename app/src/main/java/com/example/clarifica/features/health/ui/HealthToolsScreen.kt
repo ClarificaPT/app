@@ -130,9 +130,14 @@ private fun WeeklyChart(days: List<DayAdherence>) {
             days.forEach { day ->
                 Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Bottom) {
-                    Column(Modifier.weight(1f).fillMaxWidth(.65f), verticalArrangement = Arrangement.Bottom) {
-                        listOf(day.unrecorded to BorderCard, day.skipped to StatusError, day.taken to GreenPrimary).forEach { (count, color) ->
-                            if (count > 0) Box(Modifier.fillMaxWidth().weight(count.toFloat()).background(color))
+                    val total = day.taken + day.skipped + day.unrecorded
+                    Box(Modifier.weight(1f).fillMaxWidth(.65f), contentAlignment = Alignment.BottomCenter) {
+                        if (total > 0) {
+                            Column(Modifier.fillMaxWidth().fillMaxHeight(total.toFloat() / max)) {
+                                listOf(day.unrecorded to BorderCard, day.skipped to StatusError, day.taken to GreenPrimary).forEach { (count, color) ->
+                                    if (count > 0) Box(Modifier.fillMaxWidth().weight(count.toFloat()).background(color))
+                                }
+                            }
                         }
                     }
                     Text(healthFormat(day.day, "EEE").take(3), fontSize = AppTextSize.caption, color = TextSecondary)
@@ -204,7 +209,7 @@ private fun DiarySection(viewModel: HealthToolsViewModel) {
             }
         }
     }
-    if (dialog) DiaryDialog(editing, viewModel.saving, onDismiss = { dialog = false }) { mood, note ->
+    if (dialog) DiaryDialog(editing, viewModel.saving, viewModel.error, onDismiss = { dialog = false; viewModel.dismissError() }) { mood, note ->
         viewModel.saveDiary(editing?.id, mood, note) { dialog = false }
     }
     deleting?.let { entry ->
@@ -216,7 +221,7 @@ private fun DiarySection(viewModel: HealthToolsViewModel) {
 }
 
 @Composable
-private fun DiaryDialog(entry: DiaryEntry?, saving: Boolean, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+private fun DiaryDialog(entry: DiaryEntry?, saving: Boolean, error: String?, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
     var mood by remember(entry) { mutableStateOf(entry?.mood.orEmpty()) }
     var note by remember(entry) { mutableStateOf(entry?.note.orEmpty()) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(if (entry == null) "Novo registo" else "Editar registo") },
@@ -228,6 +233,7 @@ private fun DiaryDialog(entry: DiaryEntry?, saving: Boolean, onDismiss: () -> Un
                 }
                 OutlinedTextField(value = note, onValueChange = { if (it.length <= 4000) note = it },
                     label = { Text("Notas pessoais") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                if (error != null) Text(error, color = StatusError)
             }
         },
         confirmButton = { TextButton(enabled = !saving && (mood.isNotBlank() || note.isNotBlank()), onClick = { onSave(mood, note) }) { Text("Guardar") } },
@@ -252,14 +258,14 @@ private fun StockSection(medications: List<Medication>, viewModel: HealthToolsVi
     }
     editing?.let { med ->
         val stock = viewModel.stocks.find { it.medicationSlug == med.slug }
-        StockDialog(stock, viewModel.saving, { editing = null }) { quantity, threshold, unit ->
+        StockDialog(stock, viewModel.saving, viewModel.error, { editing = null; viewModel.dismissError() }) { quantity, threshold, unit ->
             viewModel.saveStock(med.slug, quantity, threshold, unit) { editing = null }
         }
     }
 }
 
 @Composable
-private fun StockDialog(stock: StockEntry?, saving: Boolean, onDismiss: () -> Unit, onSave: (Int, Int, String) -> Unit) {
+private fun StockDialog(stock: StockEntry?, saving: Boolean, error: String?, onDismiss: () -> Unit, onSave: (Int, Int, String) -> Unit) {
     var quantity by remember(stock) { mutableStateOf(stock?.quantity?.toString().orEmpty()) }
     var threshold by remember(stock) { mutableStateOf(stock?.threshold?.toString() ?: "5") }
     var unit by remember(stock) { mutableStateOf(stock?.unit ?: "comprimidos") }
@@ -272,6 +278,7 @@ private fun StockDialog(stock: StockEntry?, saving: Boolean, onDismiss: () -> Un
             OutlinedTextField(threshold, { threshold = it.filter(Char::isDigit).take(7) }, label = { Text("Limite do aviso") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             OutlinedTextField(unit, { unit = it.take(30) }, label = { Text("Unidade") })
+            if (error != null) Text(error, color = StatusError)
         }
     }, confirmButton = {
         TextButton(enabled = !saving && q != null && t != null && unit.isNotBlank(), onClick = { if (q != null && t != null) onSave(q, t, unit) }) { Text("Guardar") }
