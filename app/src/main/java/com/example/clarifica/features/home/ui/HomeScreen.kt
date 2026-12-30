@@ -80,15 +80,6 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxl)
         ) {
-            if (!simplified && medications.savedMedications.isNotEmpty()) {
-                HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
-            }
-            if (simplified) {
-                HomeWideQuickTile("Medicação", "Ver o seu plano", Icons.Outlined.Medication) { onNavigate(Screen.Medications.route) }
-                HomeWideQuickTile("Tomas", "Registar uma toma", Icons.Outlined.Schedule) { onNavigate(Screen.MedicationDoses.route) }
-                HomeWideQuickTile("Exames", "Consultar procedimentos", Icons.Outlined.Event) { onNavigate(Screen.Procedures.route) }
-            } else HomeQuickAccess(onNavigate)
-            HomeWideQuickTile("A minha saúde", "Resumo, agenda e diário", Icons.Outlined.FavoriteBorder) { onNavigate(Screen.HealthTools.route) }
             val lowStock = stockAlerts.lowStock.filter { stock -> medications.savedMedications.any { it.slug == stock.medicationSlug } }
             if (lowStock.isNotEmpty()) {
                 HomeSummary(Icons.Outlined.Medication, "Stock baixo", "${lowStock.size} medicamento(s) a verificar") {
@@ -96,51 +87,76 @@ fun HomeScreen(
                 }
             }
 
-            HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
-                if (nextDoses.isEmpty()) {
-                    HomeEmpty("Ainda não tem tomas planeadas.", "Adicionar medicação") { onNavigate(Screen.Medications.route) }
-                } else {
-                    nextDoses.take(if (simplified) 1 else 3).forEach { (medication, dose) ->
-                        HomeSummary(
-                            icon = Icons.Outlined.Medication,
-                            title = medication.displayName.ifBlank { medication.name },
-                            subtitle = "${homeDate(dose.first, now)} · ${dose.second}"
-                        ) { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) }
+            val layout = HomeLayoutSettings.get(androidx.compose.ui.platform.LocalContext.current)
+            layout.order.filter { it.name !in layout.hidden }.forEach { section ->
+                key(section) {
+                    when (section) {
+                        HomeSectionId.CALENDAR -> {
+                            if (!simplified && medications.savedMedications.isNotEmpty()) {
+                                HomeMiniCalendar(medications.savedMedications, procedures.checklistInstances, now)
+                            }
+                        }
+                        HomeSectionId.SHORTCUTS -> {
+                            if (simplified) {
+                                HomeWideQuickTile("Medicação", "Ver o seu plano", Icons.Outlined.Medication) { onNavigate(Screen.Medications.route) }
+                                HomeWideQuickTile("Tomas", "Registar uma toma", Icons.Outlined.Schedule) { onNavigate(Screen.MedicationDoses.route) }
+                                HomeWideQuickTile("Exames", "Consultar procedimentos", Icons.Outlined.Event) { onNavigate(Screen.Procedures.route) }
+                            } else HomeQuickAccess(onNavigate)
+                        }
+                        HomeSectionId.HEALTH -> HomeWideQuickTile("A minha saúde", "Resumo, agenda e diário", Icons.Outlined.FavoriteBorder) {
+                            onNavigate(Screen.HealthTools.route)
+                        }
+                        HomeSectionId.DOSES -> HomeSection("Próximas tomas", "Ver medicação", { onNavigate(Screen.Medications.route) }) {
+                            if (nextDoses.isEmpty()) {
+                                HomeEmpty("Ainda não tem tomas planeadas.", "Adicionar medicação") { onNavigate(Screen.Medications.route) }
+                            } else {
+                                nextDoses.take(if (simplified) 1 else 3).forEach { (medication, dose) ->
+                                    HomeSummary(
+                                        icon = Icons.Outlined.Medication,
+                                        title = medication.displayName.ifBlank { medication.name },
+                                        subtitle = "${homeDate(dose.first, now)} · ${dose.second}"
+                                    ) { onNavigate(Screen.MedicationDetail.createRoute(medication.slug)) }
+                                }
+                            }
+                        }
+                        HomeSectionId.PROCEDURES -> if (!simplified) {
+                            HomeSection("Procedimentos", "Ver exames", { onNavigate(Screen.Procedures.route) }) {
+                                if (upcomingProcedures.isEmpty()) {
+                                    HomeEmpty("Não tem procedimentos próximos no plano.", "Explorar procedimentos") { onNavigate(Screen.Procedures.route) }
+                                } else {
+                                    upcomingProcedures.take(2).forEach { instance ->
+                                        HomeSummary(
+                                            icon = Icons.Outlined.Event,
+                                            title = instance.procedureTitle.ifBlank { instance.title },
+                                            subtitle = homeDate(instance.procedureDateMillis, now)
+                                        ) { onNavigate(Screen.ProcedureChecklist.createRoute(instance.id)) }
+                                    }
+                                }
+                            }
+                        }
+                        HomeSectionId.LEARNING -> if (!simplified) {
+                            HomeSection("Continuar a aprender", "Ver conteúdos", { onNavigate(Screen.Learn.route) }) {
+                                if (continuing != null) {
+                                    val (progress, item) = continuing
+                                    HomeSummary(
+                                        icon = Icons.AutoMirrored.Outlined.MenuBook,
+                                        title = item.title,
+                                        subtitle = "Retomar na etapa ${progress.currentSectionIndex + 1}"
+                                    ) { onNavigate(Screen.ArticleDetail.createRoute(item.topicSlug, item.slug)) }
+                                } else {
+                                    HomeEmpty("Não tem conteúdos por terminar.", "Explorar conteúdos") { onNavigate(Screen.Learn.route) }
+                                }
+                            }
+                        }
+                        HomeSectionId.ACHIEVEMENTS -> if (!simplified) {
+                            TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
+                                Icon(Icons.Outlined.EmojiEvents, contentDescription = null, tint = GreenPrimary)
+                                Spacer(Modifier.width(8.dp))
+                                Text("As minhas conquistas", fontSize = AppTextSize.body, color = GreenPrimary)
+                            }
+                        }
                     }
                 }
-            }
-
-            if (!simplified) HomeSection("Procedimentos", "Ver exames", { onNavigate(Screen.Procedures.route) }) {
-                if (upcomingProcedures.isEmpty()) {
-                    HomeEmpty("Não tem procedimentos próximos no plano.", "Explorar procedimentos") { onNavigate(Screen.Procedures.route) }
-                } else {
-                    upcomingProcedures.take(2).forEach { instance ->
-                        HomeSummary(
-                            icon = Icons.Outlined.Event,
-                            title = instance.procedureTitle.ifBlank { instance.title },
-                            subtitle = homeDate(instance.procedureDateMillis, now)
-                        ) { onNavigate(Screen.ProcedureChecklist.createRoute(instance.id)) }
-                    }
-                }
-            }
-
-            if (!simplified) HomeSection("Continuar a aprender", "Ver conteúdos", { onNavigate(Screen.Learn.route) }) {
-                if (continuing != null) {
-                    val (progress, item) = continuing
-                    HomeSummary(
-                        icon = Icons.AutoMirrored.Outlined.MenuBook,
-                        title = item.title,
-                        subtitle = "Retomar na etapa ${progress.currentSectionIndex + 1}"
-                    ) { onNavigate(Screen.ArticleDetail.createRoute(item.topicSlug, item.slug)) }
-                } else {
-                    HomeEmpty("Não tem conteúdos por terminar.", "Explorar conteúdos") { onNavigate(Screen.Learn.route) }
-                }
-            }
-
-            if (!simplified) TextButton(onClick = { onNavigate(Screen.Achievements.route) }) {
-                Icon(Icons.Outlined.EmojiEvents, contentDescription = null, tint = GreenPrimary)
-                Spacer(Modifier.width(8.dp))
-                Text("As minhas conquistas", fontSize = AppTextSize.body, color = GreenPrimary)
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -263,30 +279,30 @@ private fun HomeSectionTitle(title: String, action: String, onClick: () -> Unit)
 
 @Composable
 private fun HomeSummary(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().pressFeedback(onClick = onClick),
-        color = SurfaceColor,
-        shape = RoundedCornerShape(CornerRadius.largeCard),
-        border = BorderStroke(1.dp, BorderCard)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = RoundedCornerShape(CornerRadius.input), color = GreenContainer, modifier = Modifier.size(48.dp)) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().pressFeedback(onClick = onClick).padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(shape = RoundedCornerShape(CornerRadius.input), color = GreenContainer, modifier = Modifier.size(44.dp)) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = GreenPrimary, modifier = Modifier.size(25.dp))
+                    Icon(icon, null, tint = GreenPrimary, modifier = Modifier.size(23.dp))
                 }
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, fontSize = AppTextSize.title, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 Text(subtitle, fontSize = AppTextSize.body, color = TextSecondary)
             }
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = GreenPrimary, modifier = Modifier.size(20.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = GreenPrimary, modifier = Modifier.size(18.dp))
         }
+        HorizontalDivider(color = BorderCard.copy(alpha = 0.7f))
     }
 }
 
 @Composable
 private fun HomeEmpty(message: String, action: String, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Icon(Icons.Outlined.Event, contentDescription = null, tint = GreenPrimary, modifier = Modifier.size(24.dp))
         Text(message, fontSize = AppTextSize.body, color = TextSecondary)
         TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 0.dp)) {
             Text(action, fontSize = AppTextSize.body, fontWeight = FontWeight.SemiBold, color = GreenPrimary)

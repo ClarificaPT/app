@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +51,7 @@ fun HealthToolsScreen(
 ) {
     var section by rememberSaveable { mutableIntStateOf(initialSection.coerceIn(sections.indices)) }
     val scope = rememberCoroutineScope()
+    val snackbars = remember { SnackbarHostState() }
     val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
     var message by remember { mutableStateOf<String?>(null) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -68,6 +70,7 @@ fun HealthToolsScreen(
         }
     }
     SubpageLayout(title = "A minha saúde", onBackClick = onBackClick) {
+        SnackbarHost(snackbars, modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f))
         Column(Modifier.fillMaxSize()) {
             ScrollableTabRow(selectedTabIndex = section, containerColor = Color.Transparent, contentColor = GreenPrimary,
                 edgePadding = 0.dp) {
@@ -99,7 +102,13 @@ fun HealthToolsScreen(
                         ReportButton(enabled = viewModel.logsLoaded) { export.launch("clarifica-tomas.pdf") }
                     }
                     1 -> AgendaSection(medications.savedMedications, procedures.checklistInstances)
-                    2 -> DiarySection(viewModel)
+                    2 -> DiarySection(viewModel) { entry ->
+                        scope.launch {
+                            if (snackbars.showSnackbar("Registo eliminado", actionLabel = "Desfazer") == SnackbarResult.ActionPerformed) {
+                                viewModel.restoreDiary(entry) {}
+                            }
+                        }
+                    }
                     3 -> {
                         ReportButton(enabled = viewModel.logsLoaded) { export.launch("clarifica-tomas.pdf") }
                         HistorySection(viewModel.logs, medications.savedMedications, viewModel.diary, procedures.checklistInstances)
@@ -189,7 +198,7 @@ private fun AgendaSection(medications: List<Medication>, procedures: List<Proced
 }
 
 @Composable
-private fun DiarySection(viewModel: HealthToolsViewModel) {
+private fun DiarySection(viewModel: HealthToolsViewModel, onDeleted: (DiaryEntry) -> Unit) {
     var editing by remember { mutableStateOf<DiaryEntry?>(null) }
     var dialog by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<DiaryEntry?>(null) }
@@ -215,7 +224,7 @@ private fun DiarySection(viewModel: HealthToolsViewModel) {
     deleting?.let { entry ->
         AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Eliminar registo?") },
             text = { Text("Esta ação remove a nota do diário.") },
-            confirmButton = { TextButton(enabled = !viewModel.saving, onClick = { viewModel.deleteDiary(entry.id) { deleting = null } }) { Text("Eliminar", color = StatusError) } },
+            confirmButton = { TextButton(enabled = !viewModel.saving, onClick = { viewModel.deleteDiary(entry.id) { deleting = null; onDeleted(entry) } }) { Text("Eliminar", color = StatusError) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } })
     }
 }

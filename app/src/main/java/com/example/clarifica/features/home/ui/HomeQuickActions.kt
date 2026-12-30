@@ -11,8 +11,12 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,12 +35,16 @@ private data class QuickAction(val title: String, val subtitle: String, val icon
 @Composable
 fun QuickActionsSheet(onDismiss: () -> Unit, onNavigate: (String) -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var query by rememberSaveable { mutableStateOf("") }
     val actions = remember {
         listOf(
             QuickAction("Adicionar medicação", "Atualizar o seu plano", Icons.Outlined.Medication, Screen.AddMedication.route),
             QuickAction("Planear exame", "Consultar exames e procedimentos", Icons.Outlined.Event, Screen.Procedures.route),
             QuickAction("Escrever no diário", "Registar como se sente", Icons.Outlined.Edit, Screen.HealthDiary.route),
-            QuickAction("Perguntas para a consulta", "Guardar dúvidas para a próxima consulta", Icons.Outlined.QuestionAnswer, Screen.Questions.createRoute())
+            QuickAction("Perguntas para a consulta", "Guardar dúvidas para a próxima consulta", Icons.Outlined.QuestionAnswer, Screen.Questions.createRoute()),
+            QuickAction("Início", "Voltar à página inicial", Icons.Outlined.Home, Screen.Home.route),
+            QuickAction("Aprender", "Explorar conteúdos de saúde", Icons.AutoMirrored.Outlined.MenuBook, Screen.Learn.route),
+            QuickAction("Ver medicação", "Consultar o seu plano", Icons.Outlined.Medication, Screen.Medications.route)
         )
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = SurfaceColor) {
@@ -48,8 +56,15 @@ fun QuickActionsSheet(onDismiss: () -> Unit, onNavigate: (String) -> Unit) {
             Text("Ações rápidas", style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold, color = TextPrimary)
             Text("O que quer fazer?", style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
-            Spacer(Modifier.height(12.dp))
-            actions.forEachIndexed { index, action ->
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = query, onValueChange = { query = it }, singleLine = true,
+                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                placeholder = { Text("Pesquisar ações") }, modifier = Modifier.fillMaxWidth()
+            )
+            val filtered = actions.filter { query.isBlank() || "${it.title} ${it.subtitle}".contains(query.trim(), ignoreCase = true) }
+            if (filtered.isEmpty()) Text("Nenhuma ação encontrada.", color = TextSecondary)
+            filtered.forEachIndexed { index, action ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 70.dp)
                         .clickable { onDismiss(); onNavigate(action.route) }
@@ -68,7 +83,7 @@ fun QuickActionsSheet(onDismiss: () -> Unit, onNavigate: (String) -> Unit) {
                     }
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = TextSecondary)
                 }
-                if (index < actions.lastIndex) HorizontalDivider(color = TextSecondary.copy(alpha = 0.12f))
+                if (index < filtered.lastIndex) HorizontalDivider(color = TextSecondary.copy(alpha = 0.12f))
             }
         }
     }

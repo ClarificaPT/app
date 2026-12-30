@@ -1,5 +1,7 @@
 package com.example.clarifica.features.procedures.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+
 import com.example.clarifica.core.ui.theme.CornerRadius
 import com.example.clarifica.core.ui.theme.Spacing
 import com.example.clarifica.core.ui.theme.AppTextSize
@@ -73,7 +75,7 @@ fun ProceduresScreen(
     onNavigate: (String) -> Unit = {}
 ) {
     val proceduresResource by viewModel.proceduresState.collectAsState()
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val query = searchQuery.trim()
 
     MainPageLayout(

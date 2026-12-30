@@ -1,5 +1,8 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.components.medicationSharedIcon
+import com.example.clarifica.core.ui.components.medicationSharedTitle
+
 import com.example.clarifica.core.ui.components.SubpageLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -80,12 +83,13 @@ fun MedicationDetailScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.l)) {
                     Surface(shape = CircleShape, color = medicationColor(medication.iconBackgroundHex, GreenPrimary), modifier = Modifier.size(64.dp)) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(34.dp))
+                            Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(34.dp).medicationSharedIcon(medication.slug))
                         }
                     }
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = medication.displayName.ifBlank { medication.name },
+                            modifier = Modifier.medicationSharedTitle(medication.slug),
                             fontSize = AppTextSize.display,
                             fontWeight = FontWeight.Bold,
                             color = TextPrimary

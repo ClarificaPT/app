@@ -1,5 +1,7 @@
 package com.example.clarifica.core.ui.components
 
+import androidx.compose.animation.core.tween
+
 import com.example.clarifica.core.ui.theme.Spacing
 import com.example.clarifica.core.ui.theme.CornerRadius
 import com.example.clarifica.core.ui.theme.AppTextSize
@@ -31,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +58,11 @@ fun MainPageLayout(
     val horizontalPadding = Spacing.xl
     var isEmergencyExpanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val scrollState = rememberScrollState()
+    val compactThreshold = with(LocalDensity.current) { 145.dp.toPx() }
+    val compactHeader by remember(scrollState, compactThreshold) {
+        derivedStateOf { scrollState.value > compactThreshold }
+    }
 
     fun callNumber(number: String) {
         val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number"))
@@ -191,7 +199,7 @@ fun MainPageLayout(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
         ) {
             // Header Content
             Column(
@@ -282,6 +290,24 @@ fun MainPageLayout(
                         .padding(horizontal = horizontalPadding, vertical = 20.dp)
                 ) {
                     content()
+                }
+            }
+        }
+        AnimatedVisibility(
+            visible = compactHeader,
+            modifier = Modifier.align(Alignment.TopCenter).zIndex(5f),
+            enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { -it / 3 },
+            exit = fadeOut(tween(130)) + slideOutVertically(tween(130)) { -it / 3 }
+        ) {
+            Surface(color = SurfaceColor, shadowElevation = 2.dp) {
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 56.dp)
+                        .padding(horizontal = horizontalPadding),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(title, Modifier.weight(1f), fontSize = AppTextSize.section,
+                        fontWeight = FontWeight.Bold, color = GreenPrimary)
+                    HeaderActionButtons()
                 }
             }
         }

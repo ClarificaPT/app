@@ -1,5 +1,13 @@
 package com.example.clarifica.features.medications.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.launch
+
 import com.example.clarifica.core.ui.theme.CornerRadius
 import com.example.clarifica.core.ui.theme.Spacing
 import com.example.clarifica.core.ui.theme.AppTextSize
@@ -110,6 +118,8 @@ fun MedicationDosesScreen(
     viewModel: MedicationsViewModel,
     onBackClick: () -> Unit
 ) {
+    val snackbars = remember { SnackbarHostState() }
+    val feedbackScope = rememberCoroutineScope()
     val todayMillis = remember { startOfLocalDay(System.currentTimeMillis()) }
     val firstMedicationDay = viewModel.savedMedications
         .map { medication -> medication.savedAtMillis.takeIf { it > 0L }?.let(::startOfLocalDay) ?: todayMillis }
@@ -123,7 +133,7 @@ fun MedicationDosesScreen(
     }
     val rangeStartKey = dateKeys.firstOrNull() ?: dateKey(todayMillis)
     val rangeEndKey = dateKeys.lastOrNull() ?: dateKey(todayMillis)
-    var selectedDayMillis by remember { mutableLongStateOf(todayMillis) }
+    var selectedDayMillis by rememberSaveable { mutableLongStateOf(todayMillis) }
     var selectedDose by remember { mutableStateOf<ScheduledDoseEntry?>(null) }
 
     LaunchedEffect(rangeStartKey, rangeEndKey) {
@@ -173,6 +183,7 @@ fun MedicationDosesScreen(
     }.sortedWith(compareBy<ScheduledDoseEntry> { it.dose.time }.thenBy { it.medication.savedOrder })
 
     SubpageLayout(title = "Tomas", onBackClick = onBackClick, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
+        SnackbarHost(snackbars, modifier = Modifier.align(Alignment.BottomCenter).zIndex(2f))
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl),
@@ -296,7 +307,20 @@ fun MedicationDosesScreen(
                     doseTime = entry.dose.time,
                     doseIndex = entry.doseIndex,
                     status = status
-                )
+                ) { saved ->
+                    feedbackScope.launch {
+                        if (saved) {
+                            val id = doseLogId(entry.dateKey, entry.medication.slug, entry.dose.time, entry.doseIndex)
+                            val updatedAt = viewModel.medicationDoseLogs.firstOrNull { it.id == id }?.updatedAtMillis
+                            val result = snackbars.showSnackbar("Toma registada", actionLabel = "Desfazer")
+                            if (result == SnackbarResult.ActionPerformed) {
+                                if (updatedAt != null) viewModel.undoDoseStatus(id, entry.log, updatedAt) { undone ->
+                                    if (!undone) feedbackScope.launch { snackbars.showSnackbar("Não foi possível desfazer.") }
+                                }
+                            }
+                        } else snackbars.showSnackbar("Não foi possível guardar a toma.")
+                    }
+                }
                 selectedDose = null
             }
         )

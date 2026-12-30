@@ -114,6 +114,8 @@ class HealthToolsViewModel @Inject constructor(
         write({ tools.saveDiary(it, entry) }, done)
     }
 
+    fun restoreDiary(entry: DiaryEntry, done: () -> Unit) = write({ tools.saveDiary(it, entry) }, done)
+
     fun deleteDiary(id: String, done: () -> Unit) = write({ tools.deleteDiary(it, id) }, done)
     fun dismissError() { error = null }
 }

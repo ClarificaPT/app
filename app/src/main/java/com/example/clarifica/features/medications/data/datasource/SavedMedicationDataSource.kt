@@ -17,6 +17,7 @@ import javax.inject.Inject
 interface SavedMedicationDataSource {
     fun observeSavedMedications(userId: String): Flow<List<Medication>>
     fun observeDoseLogs(userId: String, startDateKey: String, endDateKey: String): Flow<List<MedicationDoseLog>>
+    suspend fun deleteDoseLog(userId: String, id: String)
     suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog)
     suspend fun saveMedication(userId: String, medication: Medication)
     suspend fun removeMedication(userId: String, slug: String)
@@ -61,6 +62,10 @@ class SavedMedicationDataSourceImpl @Inject constructor(
                 trySend(logs)
             }
         awaitClose { registration.remove() }
+    }
+
+    override suspend fun deleteDoseLog(userId: String, id: String) {
+        doseLogs(userId).document(id).delete().await()
     }
 
     override suspend fun saveDoseLog(userId: String, doseLog: MedicationDoseLog) {

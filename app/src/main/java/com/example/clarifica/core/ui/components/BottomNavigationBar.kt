@@ -66,6 +66,15 @@ fun BottomNavigationBar(
         ) {
             HorizontalDivider(color = BorderCard, thickness = 1.dp)
 
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val slotWidth = maxWidth / 5
+                val visualIndex = if (selectedTab >= 2) selectedTab + 1 else selectedTab
+                val indicatorOffset by animateDpAsState(
+                    slotWidth * visualIndex + (slotWidth - 28.dp) / 2,
+                    tween(240), label = "navigation-indicator"
+                )
+                Box(Modifier.offset(x = indicatorOffset).width(28.dp).height(3.dp)
+                    .background(GreenAccent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -141,6 +150,7 @@ fun BottomNavigationBar(
 
 
             }
+            }
         }
     }
 }
@@ -190,7 +200,9 @@ fun BottomNavItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val indicatorWidth by animateDpAsState(if (isSelected) 32.dp else 0.dp, tween(180), label = "tab-indicator")
+    val iconScale by animateFloatAsState(
+        if (isSelected) 1.08f else 1f, tween(200), label = "tab-icon-scale"
+    )
     val labelColor by animateColorAsState(if (isSelected) GreenAccent else TextSecondary, tween(180), label = "tab-label")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -199,20 +211,11 @@ fun BottomNavItem(
             .semantics { selected = isSelected }
             .clickable(role = Role.Tab, onClick = onClick)
     ) {
-        // Active indicator line at top of selected tab
-        Box(
-            modifier = Modifier
-                .width(indicatorWidth)
-                .height(3.dp)
-                .background(
-                    GreenAccent,
-                    RoundedCornerShape(bottomStart = 1.dp, bottomEnd = 1.dp)
-                )
-        )
+        Spacer(Modifier.height(3.dp))
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        iconContent()
+        Box(Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }) { iconContent() }
 
         Spacer(modifier = Modifier.height(4.dp))
 

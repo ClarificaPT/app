@@ -51,6 +51,22 @@ fun AppLayout(
     val selectedTabIndex = bottomNavScreens.indexOfFirst { it.route == currentRoute }
         .coerceAtLeast(0)
 
+    fun selectTab(index: Int) {
+        val targetScreen = bottomNavScreens.getOrNull(index) ?: return
+        val startDestination = navController.graph.findStartDestination()
+        if (currentRoute != targetScreen.route) {
+            if (targetScreen.route == startDestination.route) {
+                navController.popBackStack(startDestination.id, inclusive = false)
+            } else {
+                navController.navigate(targetScreen.route) {
+                    popUpTo(startDestination.id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        }
+    }
+
     AppAppearanceTheme {
         CompositionLocalProvider(
             LocalAppHeaderActions provides AppHeaderActions(
@@ -66,25 +82,7 @@ fun AppLayout(
                         selectedTab = selectedTabIndex,
                         quickActionsOpen = quickActionsOpen,
                         onQuickActions = { quickActionsOpen = true },
-                        onTabSelected = { index ->
-                            val targetScreen = bottomNavScreens.getOrNull(index) ?: return@BottomNavigationBar
-                            val isAlreadySelected = currentRoute == targetScreen.route
-                            val startDestination = navController.graph.findStartDestination()
-
-                            if (!isAlreadySelected) {
-                                if (targetScreen.route == startDestination.route) {
-                                    navController.popBackStack(startDestination.id, inclusive = false)
-                                } else {
-                                    navController.navigate(targetScreen.route) {
-                                        popUpTo(startDestination.id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            }
-                        }
+                        onTabSelected = { index -> selectTab(index) }
                     )
                 }
             },
@@ -99,7 +97,10 @@ fun AppLayout(
         }
         if (quickActionsOpen && isBottomBarVisible) {
             QuickActionsSheet(onDismiss = { quickActionsOpen = false }, onNavigate = { route ->
-                if (route == Screen.AddMedication.route) {
+                val tabIndex = bottomNavScreens.indexOfFirst { it.route == route }
+                if (tabIndex >= 0) {
+                    selectTab(tabIndex)
+                } else if (route == Screen.AddMedication.route) {
                     if (currentRoute != Screen.Medications.route) {
                         navController.navigate(Screen.Medications.route) { launchSingleTop = true }
                     }

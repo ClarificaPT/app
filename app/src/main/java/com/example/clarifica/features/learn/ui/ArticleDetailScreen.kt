@@ -14,6 +14,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,6 +58,8 @@ fun ArticleDetailScreen(
     val furthestStep = progress.furthestSectionIndex.coerceIn(0, steps.lastIndex.coerceAtLeast(0))
     val completedSteps = steps.indices.filterTo(mutableSetOf()) { index -> steps[index].isComplete(progress) }
     var sectionMenuExpanded by remember(subtopic.slug) { mutableStateOf(false) }
+    var comfortableReading by rememberSaveable(subtopic.slug) { mutableStateOf(false) }
+    val sectionScrollStates = rememberSaveableStateHolder()
     val isFinished = progress.isCompleted
     val activeStep = steps.getOrNull(currentStep)
     val canAdvance = activeStep?.requiresAnswer != true || activeStep.isComplete(progress)
@@ -128,6 +132,10 @@ fun ArticleDetailScreen(
                             Text("${currentStep + 1}/${steps.size}", fontSize = AppTextSize.body, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Spacer(Modifier.height(12.dp))
+                        FilterChip(
+                            selected = comfortableReading, onClick = { comfortableReading = !comfortableReading },
+                            label = { Text("Leitura confortável") }
+                        )
                         activeStep?.let { step ->
                             ReadAloudButton(remember(step) { step.speechText() })
                             Spacer(Modifier.height(8.dp))
@@ -186,8 +194,12 @@ fun ArticleDetailScreen(
                         color = SurfaceColor
                     ) {
                         Column(Modifier.fillMaxSize()) {
+                            Box(Modifier.weight(1f)) {
+                            sectionScrollStates.SaveableStateProvider(currentStep) {
+                            CompositionLocalProvider(LocalComfortableReading provides comfortableReading) {
                             Column(
-                                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+                                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(
+                                    horizontal = if (comfortableReading) 24.dp else 20.dp, vertical = 24.dp),
                                 verticalArrangement = Arrangement.spacedBy(Spacing.l)
                             ) {
                                 activeStep?.let { step ->
@@ -227,6 +239,9 @@ fun ArticleDetailScreen(
                                         }
                                     }
                                 }
+                            }
+                            }
+                            }
                             }
                             HorizontalDivider(color = BorderCard)
                             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {

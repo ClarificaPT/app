@@ -1,5 +1,8 @@
 package com.example.clarifica.features.medications.ui
 
+import com.example.clarifica.core.ui.components.medicationSharedIcon
+import com.example.clarifica.core.ui.components.medicationSharedTitle
+
 import androidx.compose.foundation.BorderStroke
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.CornerRadius
@@ -10,6 +13,15 @@ import com.example.clarifica.core.ui.components.pressFeedback
 import com.example.clarifica.core.ui.theme.OnGreenPrimary
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +92,9 @@ fun MedicationsScreen(
     onNavigate: (String) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val viewPrefs = remember(context) { context.getSharedPreferences("medication_view", android.content.Context.MODE_PRIVATE) }
+    var compact by rememberSaveable { mutableStateOf(viewPrefs.getBoolean("compact", false)) }
     var isEditing by remember { mutableStateOf(false) }
     var draggedSlug by remember { mutableStateOf<String?>(null) }
     var draggedOffsetY by remember { mutableStateOf(0f) }
@@ -125,6 +140,13 @@ fun MedicationsScreen(
                     color = TextPrimary
                 )
                 if (viewModel.savedMedications.isNotEmpty()) {
+                    IconButton(onClick = {
+                        compact = !compact
+                        viewPrefs.edit().putBoolean("compact", compact).apply()
+                    }) {
+                        Icon(if (compact) Icons.Filled.ViewAgenda else Icons.Filled.ViewList,
+                            if (compact) "Vista detalhada" else "Vista compacta", tint = GreenPrimary)
+                    }
                     TextButton(onClick = {
                         if (isEditing) viewModel.persistSavedMedicationOrder()
                         isEditing = !isEditing
@@ -169,6 +191,9 @@ fun MedicationsScreen(
                                 medication = medication,
                                 now = now,
                                 isEditing = isEditing,
+                                compact = compact,
+                                onAsk = { onNavigate(Screen.Questions.createRoute(medication.displayName.ifBlank { medication.name })) },
+                                onDoses = { onNavigate(Screen.MedicationDoses.route) },
                                 dragOffsetY = if (draggedSlug == medication.slug) draggedOffsetY else 0f,
                                 onPositioned = { medicationCenters[medication.slug] = it },
                                 onDragStart = {
@@ -289,11 +314,15 @@ private fun EmptyMedicationPlan(onAddMedication: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SavedMedicationRow(
     medication: Medication,
     now: Long,
     isEditing: Boolean,
+    compact: Boolean,
+    onAsk: () -> Unit,
+    onDoses: () -> Unit,
     dragOffsetY: Float,
     onPositioned: (Float) -> Unit,
     onDragStart: () -> Unit,
@@ -302,8 +331,10 @@ private fun SavedMedicationRow(
     onOpen: () -> Unit,
     onRemove: () -> Unit
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
     Surface(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 124.dp)
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (compact) 76.dp else 124.dp)
             .onGloballyPositioned { coordinates -> onPositioned(coordinates.boundsInRoot().center.y) }
             .graphicsLayer {
                 translationY = dragOffsetY
@@ -312,22 +343,22 @@ private fun SavedMedicationRow(
                 scaleY = if (dragOffsetY != 0f) 1.015f else 1f
             }
             .zIndex(if (dragOffsetY != 0f) 1f else 0f)
-            .pressFeedback(enabled = !isEditing, onClick = onOpen),
+            .combinedClickable(enabled = !isEditing, onClick = onOpen, onLongClick = { menuOpen = true }),
         shape = RoundedCornerShape(CornerRadius.largeCard),
         color = SurfaceColor,
         border = BorderStroke(1.dp, BorderCard)
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.width(96.dp).fillMaxHeight().background(medicationColor(medication.iconBackgroundHex, GreenPrimary)),
+                modifier = Modifier.width(if (compact) 64.dp else 96.dp).fillMaxHeight().background(medicationColor(medication.iconBackgroundHex, GreenPrimary)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(44.dp))
+                Icon(medicationIcon(medication.iconKey), contentDescription = null, tint = medicationColor(medication.iconTintHex, Color.White), modifier = Modifier.size(44.dp).medicationSharedIcon(medication.slug))
             }
             Column(modifier = Modifier.weight(1f).padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(medication.displayName.ifBlank { medication.name }, fontSize = AppTextSize.title, lineHeight = AppLineHeight.title, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
+                Text(medication.displayName.ifBlank { medication.name }, modifier = Modifier.medicationSharedTitle(medication.slug), fontSize = AppTextSize.title, lineHeight = AppLineHeight.title, fontWeight = FontWeight.Bold, color = TextPrimary, maxLines = 2)
                 val presentation = listOf(medication.pharmaceuticalForm, medication.strength).filter { it.isNotBlank() }.joinToString(" · ")
-                if (presentation.isNotBlank()) Text(presentation, fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextPrimary, maxLines = 1)
+                if (!compact && presentation.isNotBlank()) Text(presentation, fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextPrimary, maxLines = 1)
                 val nextDose = remember(medication, now) { nextScheduledMedicationDose(medication, now) }
                 if (nextDose != null) {
                     val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.forLanguageTag("pt-PT")).format(java.util.Date(nextDose.first))
@@ -336,7 +367,7 @@ private fun SavedMedicationRow(
                     Text("Próxima toma · $day, $time", fontSize = AppTextSize.caption, fontWeight = FontWeight.SemiBold, color = GreenPrimary)
                 }
                 Spacer(Modifier.height(3.dp))
-                medicationScheduleLines(medication).forEach { line ->
+                if (!compact) medicationScheduleLines(medication).forEach { line ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Icon(Icons.Filled.CalendarToday, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
                         Text(line, fontSize = AppTextSize.caption, lineHeight = AppLineHeight.caption, color = TextSecondary, maxLines = 1)
@@ -368,6 +399,12 @@ private fun SavedMedicationRow(
             } else {
                 Icon(Icons.Filled.ChevronRight, contentDescription = "Abrir detalhes", tint = TextSecondary, modifier = Modifier.padding(horizontal = 10.dp).size(22.dp))
             }
+        }
+    }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(text = { Text("Abrir detalhes") }, onClick = { menuOpen = false; onOpen() })
+            DropdownMenuItem(text = { Text("Ver tomas") }, onClick = { menuOpen = false; onDoses() })
+            DropdownMenuItem(text = { Text("Guardar pergunta") }, onClick = { menuOpen = false; onAsk() })
         }
     }
 }

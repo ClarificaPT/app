@@ -1,5 +1,10 @@
 package com.example.clarifica.navigation
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.runtime.CompositionLocalProvider
+import com.example.clarifica.core.ui.components.LocalMedicationSharedScope
+import com.example.clarifica.core.ui.components.LocalMedicationVisibilityScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -48,6 +53,7 @@ import com.example.clarifica.features.auth.ui.UnlockScreen
 
 import androidx.fragment.app.FragmentActivity
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppNavHost(
     navController: NavHostController,
@@ -55,6 +61,8 @@ fun AppNavHost(
     activity: FragmentActivity,
     startDestination: String = Screen.Onboarding.route
 ) {
+    SharedTransitionLayout {
+    CompositionLocalProvider(LocalMedicationSharedScope provides this) {
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -207,10 +215,12 @@ fun AppNavHost(
             )
         }
         composable(Screen.Medications.route) {
+            CompositionLocalProvider(LocalMedicationVisibilityScope provides this) {
             MedicationsScreen(
                 innerPadding = innerPadding,
                 onNavigate = { route -> navController.navigate(route) }
             )
+            }
         }
         composable(Screen.MedicationDoses.route) { backStackEntry ->
             val medicationListEntry = remember(backStackEntry) {
@@ -271,12 +281,14 @@ fun AppNavHost(
                 navController.getBackStackEntry(Screen.Medications.route)
             }
             val viewModel: MedicationsViewModel = hiltViewModel(medicationListEntry)
+            CompositionLocalProvider(LocalMedicationVisibilityScope provides this) {
             MedicationDetailScreen(
                 medicationSlug = slug,
                 viewModel = viewModel,
                 onAskQuestion = { label -> navController.navigate(Screen.Questions.createRoute(label)) },
                 onBackClick = { navController.popBackStack() }
             )
+            }
         }
         composable(Screen.Procedures.route) {
             val proceduresViewModel: ProceduresViewModel = hiltViewModel()
@@ -335,5 +347,7 @@ fun AppNavHost(
                 viewModel = achievementsViewModel
             )
         }
+    }
+    }
     }
 }

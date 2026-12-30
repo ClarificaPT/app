@@ -16,6 +16,8 @@ import com.example.clarifica.core.ui.theme.*
 import com.example.clarifica.features.learn.data.Quiz
 import com.example.clarifica.features.learn.data.SectionItem
 
+val LocalComfortableReading = staticCompositionLocalOf { false }
+
 @Composable
 fun ContentModuleCard(heading: String, body: String) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -30,9 +32,9 @@ fun ContentModuleCard(heading: String, body: String) {
         }
         Text(
             text = body,
-            fontSize = AppTextSize.title,
+            fontSize = if (LocalComfortableReading.current) AppTextSize.section else AppTextSize.title,
             color = TextPrimary,
-            lineHeight = AppLineHeight.body
+            lineHeight = if (LocalComfortableReading.current) AppTextSize.section * 1.65f else AppLineHeight.body
         )
     }
 }

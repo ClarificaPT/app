@@ -237,6 +237,26 @@ class MedicationsViewModel @Inject constructor(
     }
 
 
+    fun undoDoseStatus(id: String, previous: MedicationDoseLog?, expectedUpdatedAt: Long, onResult: (Boolean) -> Unit) {
+        if (medicationDoseLogs.firstOrNull { it.id == id }?.updatedAtMillis != expectedUpdatedAt) {
+            onResult(false)
+            return
+        }
+        val user = authRepository.currentUserId ?: run { onResult(false); return }
+        viewModelScope.launch {
+            try {
+                if (previous == null) repository.deleteDoseLog(user, id)
+                else repository.saveDoseLog(user, previous)
+                medicationDoseLogs = medicationDoseLogs.filterNot { it.id == id } + listOfNotNull(previous)
+                onResult(true)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                errorMessage = "Não foi possível desfazer o registo."
+                onResult(false)
+            }
+        }
+    }
+
     fun saveReminderDoseStatus(reminder: DueMedicationReminder, status: String, onResult: (Boolean) -> Unit) {
         val medication = savedMedications.find { it.slug == reminder.slug }
         if (medication == null || reminder.scheduledAtMillis <= 0L) {

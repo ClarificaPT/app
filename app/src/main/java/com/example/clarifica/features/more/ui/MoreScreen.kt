@@ -37,6 +37,7 @@ fun MoreScreen(
     onSignOut: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
+    var showHomeLayout by remember { mutableStateOf(false) }
     var showFontDialog by remember { mutableStateOf(false) }
     var showEmergencyDialog by remember { mutableStateOf(false) }
     var showPinDialog by remember { mutableStateOf(false) }
@@ -83,6 +84,13 @@ fun MoreScreen(
                                 onCheckedChange = viewModel::toggleSimplifiedMode
                             )
                             HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
+                            SettingsClickableItem(
+                                icon = Icons.Filled.Dashboard,
+                                title = "Personalizar início",
+                                subtitle = "Organizar e escolher as secções",
+                                onClick = { showHomeLayout = true }
+                            )
+                            HorizontalDivider(color = BorderCard, modifier = Modifier.padding(start = 52.dp))
                             SettingsClickableItem(
                                 icon = Icons.Filled.FormatSize,
                                 title = "Tamanho da letra",
@@ -178,6 +186,7 @@ fun MoreScreen(
     }
 
     // Font Scale Dialog
+    if (showHomeLayout) HomeLayoutDialog { showHomeLayout = false }
     if (showFontDialog) {
         AlertDialog(
             onDismissRequest = { showFontDialog = false },
