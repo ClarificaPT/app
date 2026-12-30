@@ -40,7 +40,7 @@ internal fun ArticleStep.speechText(): String {
 }
 
 @Composable
-internal fun ReadAloudButton(text: String, label: String = "Ouvir esta secção") {
+internal fun ReadAloudButton(text: String, label: String = "Ouvir esta secção", compact: Boolean = false) {
     val context = LocalContext.current.applicationContext
     var initResult by remember { mutableStateOf<Int?>(null) }
     var available by remember { mutableStateOf(false) }
@@ -75,6 +75,7 @@ internal fun ReadAloudButton(text: String, label: String = "Ouvir esta secção"
         speaking = speaking,
         initialized = initResult != null,
         label = label,
+        compact = compact,
         onClick = {
             if (speaking) { engine.stop(); speaking = false }
             else {
@@ -90,7 +91,14 @@ internal fun ReadAloudButton(text: String, label: String = "Ouvir esta secção"
 }
 
 @Composable
-private fun ColumnForSpeech(available: Boolean, speaking: Boolean, initialized: Boolean, label: String, onClick: () -> Unit) {
+private fun ColumnForSpeech(available: Boolean, speaking: Boolean, initialized: Boolean, label: String, compact: Boolean, onClick: () -> Unit) {
+    if (compact) {
+        TextButton(onClick = onClick, enabled = available) {
+            Icon(if (speaking) Icons.Outlined.Stop else Icons.Outlined.VolumeUp, contentDescription = null)
+            Text(if (speaking) "Parar" else label)
+        }
+        return
+    }
     androidx.compose.foundation.layout.Column {
         OutlinedButton(onClick = onClick, enabled = available, modifier = Modifier.fillMaxWidth()) {
             Icon(if (speaking) Icons.Outlined.Stop else Icons.Outlined.VolumeUp, null)

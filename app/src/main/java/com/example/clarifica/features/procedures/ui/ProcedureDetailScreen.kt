@@ -25,7 +25,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.outlined.QuestionAnswer
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -80,15 +87,18 @@ fun ProcedureDetailScreen(
                         fontSize = AppTextSize.title
                     )
                 } else {
-                    ProcedureDetailContent(procedure, onCreateInstance, onAskQuestion)
+                    ProcedureDetailContent(procedure, viewModel, onCreateInstance, onAskQuestion)
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (String) -> Unit, onAskQuestion: (String) -> Unit) {
+private fun ProcedureDetailContent(procedure: Procedure, viewModel: ProceduresViewModel, onCreateInstance: (String) -> Unit, onAskQuestion: (String) -> Unit) {
+    var assistantOpen by androidx.compose.runtime.remember(procedure.slug) { mutableStateOf(false) }
+    DisposableEffect(procedure.slug) { onDispose { viewModel.resetAssistant() } }
     val checklistCount = procedure.preparationTimeline.sumOf { it.checklistItems.size }
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
@@ -115,10 +125,22 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
                 }
             }.filter(String::isNotBlank).joinToString(". ")
         }
-        ReadAloudButton(readingText, "Ouvir informações do procedimento")
-        OutlinedButton(onClick = { onAskQuestion(procedure.title) },
-            modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Guardar pergunta para a consulta")
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            ReadAloudButton(readingText, "Ouvir", compact = true)
+            TextButton(onClick = { onAskQuestion(procedure.title) }) {
+                Icon(Icons.Outlined.QuestionAnswer, contentDescription = null, modifier = Modifier.size(19.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Pergunta")
+            }
+            TextButton(onClick = { viewModel.resetAssistant(); assistantOpen = true }) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(19.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Ajuda IA")
+            }
         }
 
         if (checklistCount > 0) {
@@ -182,6 +204,9 @@ private fun ProcedureDetailContent(procedure: Procedure, onCreateInstance: (Stri
             }
         }
         Spacer(Modifier.height(20.dp))
+    }
+    if (assistantOpen) {
+        ProcedureAssistantSheet(procedure = procedure, viewModel = viewModel, onDismiss = { assistantOpen = false })
     }
 }
 

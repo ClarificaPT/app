@@ -10,6 +10,11 @@ import com.example.clarifica.core.result.Resource
 import com.example.clarifica.features.procedures.data.Procedure
 import com.example.clarifica.features.procedures.data.ProcedureChecklistInstance
 import com.example.clarifica.features.procedures.data.ProcedureRepository
+import com.example.clarifica.features.procedures.data.ProcedureAssistantRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeout
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,8 +31,44 @@ import javax.inject.Inject
 @HiltViewModel
 class ProceduresViewModel @Inject constructor(
     private val repository: ProcedureRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val assistantRepository: ProcedureAssistantRepository
 ) : ViewModel() {
+
+    var assistantAnswer by mutableStateOf<String?>(null)
+        private set
+    var assistantError by mutableStateOf<String?>(null)
+        private set
+    var assistantLoading by mutableStateOf(false)
+        private set
+    private var assistantJob: Job? = null
+
+    fun resetAssistant() {
+        assistantJob?.cancel()
+        assistantJob = null
+        assistantAnswer = null
+        assistantError = null
+        assistantLoading = false
+    }
+
+    fun askAssistant(procedure: Procedure, question: String) {
+        if (question.isBlank()) return
+        resetAssistant()
+        assistantLoading = true
+        assistantJob = viewModelScope.launch {
+            try {
+                assistantAnswer = withTimeout(30_000L) { assistantRepository.ask(procedure, question) }
+            } catch (e: TimeoutCancellationException) {
+                assistantError = "A resposta demorou demasiado. Tenta novamente."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                assistantError = "Não foi possível obter uma resposta. Tenta novamente."
+            } finally {
+                if (kotlin.coroutines.coroutineContext[Job] == assistantJob) assistantLoading = false
+            }
+        }
+    }
 
     var procedures by mutableStateOf<List<Procedure>>(emptyList())
         private set
