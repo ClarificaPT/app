@@ -39,6 +39,7 @@ import com.example.clarifica.features.medications.ui.MedicationsScreen
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.ui.MedicationDosesScreen
 import com.example.clarifica.features.more.ui.MoreScreen
+import com.example.clarifica.features.more.ui.ChangePinScreen
 import com.example.clarifica.features.notifications.ui.NotificationsScreen
 import com.example.clarifica.features.procedures.ui.ProcedureDetailScreen
 import com.example.clarifica.features.procedures.ui.ProcedureChecklistScreen
@@ -267,12 +268,19 @@ fun AppNavHost(
             MoreScreen(
                 innerPadding = innerPadding,
                 onBackClick = { navController.popBackStack() },
+                onChangePin = { navController.navigate(Screen.ChangePin.route) },
                 onSignOut = {
                     navController.navigate(Screen.Onboarding.route) {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
+            )
+        }
+        composable(Screen.ChangePin.route) {
+            ChangePinScreen(
+                onBackClick = { navController.popBackStack() },
+                onPinUpdated = { navController.popBackStack() }
             )
         }
         composable(Screen.MedicationDetail.route) { backStackEntry ->

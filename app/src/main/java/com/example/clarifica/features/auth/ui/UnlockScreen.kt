@@ -194,16 +194,6 @@ fun UnlockScreen(
                 color = TextPrimary,
                 textAlign = TextAlign.Center
             )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = if (!userEmail.isNullOrBlank()) userEmail else "Introduza o seu PIN para aceder",
-                fontSize = AppTextSize.caption,
-                fontWeight = FontWeight.Normal,
-                color = TextSecondary,
-                textAlign = TextAlign.Center
-            )
         }
 
         Spacer(modifier = Modifier.height(28.dp))

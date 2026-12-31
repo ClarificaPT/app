@@ -30,6 +30,7 @@ import com.example.clarifica.core.ui.theme.*
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import com.example.clarifica.features.health.ui.StockAlertsViewModel
 import com.example.clarifica.features.learn.ui.LearnViewModel
+import com.example.clarifica.features.medications.ui.MedicationScheduleWidgetProvider
 import com.example.clarifica.features.medications.ui.MedicationsViewModel
 import com.example.clarifica.features.medications.ui.nextScheduledMedicationDose
 import com.example.clarifica.features.procedures.ui.ProceduresViewModel
@@ -48,7 +49,11 @@ fun HomeScreen(
     learn: LearnViewModel = hiltViewModel(),
     stockAlerts: StockAlertsViewModel = hiltViewModel()
 ) {
+    val homeContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(learn) { learn.observeArticleProgress() }
+    LaunchedEffect(procedures.checklistInstances) {
+        MedicationScheduleWidgetProvider.syncProcedures(homeContext, procedures.checklistInstances)
+    }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {

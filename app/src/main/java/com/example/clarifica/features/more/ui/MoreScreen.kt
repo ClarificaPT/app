@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -22,8 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,13 +32,12 @@ fun MoreScreen(
     innerPadding: PaddingValues = PaddingValues(),
     viewModel: SettingsViewModel = hiltViewModel(),
     onSignOut: () -> Unit = {},
+    onChangePin: () -> Unit = {},
     onBackClick: () -> Unit = {}
 ) {
     var showHomeLayout by remember { mutableStateOf(false) }
     var showFontDialog by remember { mutableStateOf(false) }
     var showEmergencyDialog by remember { mutableStateOf(false) }
-    var showPinDialog by remember { mutableStateOf(false) }
-    var pinMessage by remember { mutableStateOf<String?>(null) }
 
     SubpageLayout(title = "Definições", onBackClick = onBackClick) {
         Column(
@@ -118,17 +114,7 @@ fun MoreScreen(
                                 icon = Icons.Filled.LockReset,
                                 title = "Alterar Código PIN",
                                 subtitle = "Atualize o seu código de acesso de 6 dígitos",
-                                onClick = {
-                                    pinMessage = null
-                                    showPinDialog = true
-                                }
-                            )
-                            HorizontalDivider(color = BorderCard, thickness = 1.dp, modifier = Modifier.padding(start = 52.dp))
-                            SettingsClickableItem(
-                                icon = Icons.Filled.LocalHospital,
-                                title = "Contacto de Emergência (ICE)",
-                                subtitle = viewModel.emergencyContact,
-                                onClick = { showEmergencyDialog = true }
+                                onClick = onChangePin
                             )
                         }
                     }
@@ -257,55 +243,6 @@ fun MoreScreen(
         )
     }
 
-    // PIN Dialog
-    if (showPinDialog) {
-        var oldPin by remember { mutableStateOf("") }
-        var newPin by remember { mutableStateOf("") }
-
-        AlertDialog(
-            onDismissRequest = { showPinDialog = false },
-            title = { Text("Alterar Código PIN") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                    Text("Introduza o PIN atual e o novo código de 6 dígitos.", fontSize = AppTextSize.caption, color = TextSecondary)
-                    OutlinedTextField(
-                        value = oldPin,
-                        onValueChange = { if (it.length <= 6) oldPin = it },
-                        label = { Text("PIN Atual") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newPin,
-                        onValueChange = { if (it.length <= 6) newPin = it },
-                        label = { Text("Novo PIN (6 dígitos)") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    pinMessage?.let {
-                        Text(text = it, color = MaterialTheme.colorScheme.error, fontSize = AppTextSize.caption)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showPinDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary, contentColor = OnGreenPrimary)
-                ) {
-                    Text("Atualizar PIN")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPinDialog = false }) { Text("Cancelar") }
-            }
-        )
-    }
 }
 
 @Composable

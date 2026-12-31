@@ -1,28 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_medication_background"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="12dp">
-<TextView android:id="@+id/widget_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="@color/widget_accent" android:textStyle="bold" android:text="Próxima toma" />
-    <LinearLayout android:id="@+id/widget_content"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingTop="4dp">
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <TextView android:id="@+id/widget_item_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="26sp" android:textColor="@color/widget_accent" android:textStyle="bold"  />
-            <Chronometer android:id="@+id/widget_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/widget_secondary" android:format="Faltam %s" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_calendar_card" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/calendar_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="O meu calendário" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <TextView android:id="@+id/calendar_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#52645D" />
         </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical" android:paddingStart="14dp">
-            <TextView android:id="@+id/widget_item_medication" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="17sp" android:textColor="@color/widget_text" android:textStyle="bold"  />
-            <TextView android:id="@+id/widget_item_dose" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textColor="@color/widget_secondary"  />
+        <TextView android:id="@+id/calendar_previous" android:layout_width="40dp" android:layout_height="44dp" android:gravity="center" android:text="‹" android:textSize="30sp" android:textColor="#005B3D" android:contentDescription="Semana anterior" />
+        <TextView android:id="@+id/calendar_next" android:layout_width="40dp" android:layout_height="44dp" android:gravity="center" android:text="›" android:textSize="30sp" android:textColor="#005B3D" android:contentDescription="Semana seguinte" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/calendar_day_0" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_0" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_1" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_1" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_2" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_2" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_3" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_3" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_4" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_4" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_5" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_5" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/calendar_day_6" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:background="@android:color/transparent">
+            <TextView android:id="@+id/calendar_weekday_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#52645D" />
+            <TextView android:id="@+id/calendar_number_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="#12332A" />
+            <ImageView android:id="@+id/calendar_dot_6" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginTop="3dp" android:background="@drawable/widget_calendar_dot" />
         </LinearLayout>
     </LinearLayout>
-    <TextView android:id="@+id/widget_more" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="13sp" android:textColor="@color/widget_secondary" android:visibility="gone" />
-    <TextView android:id="@+id/widget_empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="16sp" android:textColor="@color/widget_text" android:text="Sem tomas próximas" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:layout_marginBottom="6dp" android:background="#E5EAE7" />
+    <TextView android:id="@+id/calendar_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textStyle="bold" android:textColor="#12332A" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/calendar_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="#52645D" android:maxLines="2" android:ellipsize="end" />
 </LinearLayout>

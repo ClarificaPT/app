@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import com.example.clarifica.core.ui.theme.Spacing
 import com.example.clarifica.core.ui.theme.CornerRadius
 import com.example.clarifica.core.ui.theme.AppTextSize
+import com.example.clarifica.core.ui.theme.AppLineHeight
 import com.example.clarifica.core.ui.theme.BorderCard
 import com.example.clarifica.core.ui.theme.SurfaceColor
 import android.content.Intent
@@ -257,6 +258,7 @@ fun MainPageLayout(
                                 text = title,
                                 modifier = if (inlineAction) Modifier.weight(1f) else Modifier,
                                 fontSize = AppTextSize.hero,
+                                lineHeight = AppLineHeight.hero,
                                 fontWeight = FontWeight.Bold,
                                 color = GreenPrimary
                             )

@@ -4,15 +4,13 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
-import android.content.res.Configuration
-import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import android.os.SystemClock
-import android.os.Bundle
 import com.example.clarifica.MainActivity
 import com.example.clarifica.R
+import com.example.clarifica.features.procedures.data.ProcedureChecklistInstance
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -24,145 +22,142 @@ class MedicationScheduleWidgetProvider : AppWidgetProvider() {
         appWidgetIds.forEach { updateWidget(context, manager, it) }
     }
 
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, widgetId: Int, newOptions: Bundle) {
-        updateWidget(context, manager, widgetId, newOptions)
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, widgetId: Int, newOptions: android.os.Bundle) {
+        updateWidget(context, manager, widgetId)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        val editor = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE).edit()
+        appWidgetIds.forEach { editor.remove(it.toString()) }
+        editor.apply()
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_SELECT_DAY) {
+            super.onReceive(context, intent)
+            return
+        }
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val manager = AppWidgetManager.getInstance(context)
+        if (widgetId !in manager.getAppWidgetIds(ComponentName(context, javaClass))) return
+        val selected = intent.getLongExtra(EXTRA_DAY, 0L)
+        if (selected <= 0L) return
+        context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE).edit().putLong(widgetId.toString(), startOfDay(selected)).apply()
+        updateWidget(context, manager, widgetId)
     }
 
     companion object {
+        private const val ACTION_SELECT_DAY = "com.example.clarifica.WIDGET_SELECT_DAY"
+        private const val EXTRA_DAY = "calendar_day"
+        private const val WIDGET_PREFS = "medication_calendar_widget"
+        private const val PROCEDURE_DATES = "procedure_dates"
+        private val locale = Locale.forLanguageTag("pt-PT")
+        private val dayIds = intArrayOf(R.id.calendar_day_0, R.id.calendar_day_1, R.id.calendar_day_2, R.id.calendar_day_3, R.id.calendar_day_4, R.id.calendar_day_5, R.id.calendar_day_6)
+        private val weekdayIds = intArrayOf(R.id.calendar_weekday_0, R.id.calendar_weekday_1, R.id.calendar_weekday_2, R.id.calendar_weekday_3, R.id.calendar_weekday_4, R.id.calendar_weekday_5, R.id.calendar_weekday_6)
+        private val numberIds = intArrayOf(R.id.calendar_number_0, R.id.calendar_number_1, R.id.calendar_number_2, R.id.calendar_number_3, R.id.calendar_number_4, R.id.calendar_number_5, R.id.calendar_number_6)
+        private val dotIds = intArrayOf(R.id.calendar_dot_0, R.id.calendar_dot_1, R.id.calendar_dot_2, R.id.calendar_dot_3, R.id.calendar_dot_4, R.id.calendar_dot_5, R.id.calendar_dot_6)
+
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, MedicationScheduleWidgetProvider::class.java)
-            manager.getAppWidgetIds(component).forEach { updateWidget(context, manager, it) }
+            manager.getAppWidgetIds(ComponentName(context, MedicationScheduleWidgetProvider::class.java)).forEach { updateWidget(context, manager, it) }
         }
 
-        private fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int, options: Bundle = manager.getAppWidgetOptions(widgetId)) {
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
-            val compact = width in 1..219
-            val layout = if (compact) R.layout.widget_medication_schedule_compact else R.layout.widget_medication_schedule
-            val doses = findNextDayDoses(context)
-            val next = doses.firstOrNull()
-            val dark = widgetUsesDarkTheme(context)
-            val views = RemoteViews(context.packageName, layout).apply {
-                setInt(R.id.widget_root, "setBackgroundResource", if (dark) R.drawable.widget_medication_background_dark else R.drawable.widget_medication_background_light)
-                setTextColor(R.id.widget_title, widgetColor(context, dark, WidgetTone.ACCENT))
-                setTextColor(R.id.widget_empty, widgetColor(context, dark, WidgetTone.TEXT))
-                setViewVisibility(R.id.widget_content, if (next == null) android.view.View.GONE else android.view.View.VISIBLE)
-                setViewVisibility(R.id.widget_empty, if (next == null) android.view.View.VISIBLE else android.view.View.GONE)
-                if (next != null) {
-                    setTextColor(R.id.widget_item_time, widgetColor(context, dark, WidgetTone.ACCENT))
-                    setTextColor(R.id.widget_item_medication, widgetColor(context, dark, WidgetTone.TEXT))
-                    setTextColor(R.id.widget_item_dose, widgetColor(context, dark, WidgetTone.SECONDARY))
-                    setTextColor(R.id.widget_countdown, widgetColor(context, dark, WidgetTone.SECONDARY))
-                    setTextViewText(R.id.widget_item_time, next.time)
-                    setTextViewText(R.id.widget_item_medication, next.name)
-                    setTextViewText(R.id.widget_item_dose, next.dose)
-                    val remaining = (next.triggerAtMillis - System.currentTimeMillis()).coerceAtLeast(0L)
-                    setChronometerCountDown(R.id.widget_countdown, true)
-                    setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + remaining, "Faltam %s", remaining > 0)
-                }
-                val showMore = !compact && height >= 190 && doses.size > 1
-                setViewVisibility(R.id.widget_more, if (showMore) android.view.View.VISIBLE else android.view.View.GONE)
-                if (showMore) {
-                    setTextColor(R.id.widget_more, widgetColor(context, dark, WidgetTone.SECONDARY))
-                    setTextViewText(R.id.widget_more, doses.drop(1).take(2).joinToString("  ·  ") { "${it.time}  ${it.name}" })
-                }
-                val openApp = PendingIntent.getActivity(
-                    context, widgetId,
-                    Intent(context, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    },
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                setOnClickPendingIntent(R.id.widget_root, openApp)
+        fun syncProcedures(context: Context, procedures: List<ProcedureChecklistInstance>) {
+            val dates = JSONArray().apply {
+                procedures.asSequence().map { it.procedureDateMillis }.filter { it > 0L }.forEach { put(it) }
             }
+            context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE).edit().putString(PROCEDURE_DATES, dates.toString()).apply()
+            refresh(context)
+        }
+
+        private fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            val today = startOfDay(System.currentTimeMillis())
+            val preferences = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
+            val selected = startOfDay(preferences.getLong(widgetId.toString(), today))
+            val weekStart = shiftDay(selected, -((calendarAt(selected).get(Calendar.DAY_OF_WEEK) + 5) % 7))
+            val schedules = readSchedules(context)
+            val procedureDates = readProcedureDates(preferences.getString(PROCEDURE_DATES, null))
+            val views = RemoteViews(context.packageName, R.layout.widget_medication_schedule)
+            views.setTextViewText(R.id.calendar_month, format("MMMM yyyy", selected).replaceFirstChar { it.uppercase(locale) })
+
+            dayIds.forEachIndexed { index, dayViewId ->
+                val day = shiftDay(weekStart, index)
+                val isSelected = day == selected
+                val doseCount = dosesOnDay(schedules, day).size
+                val procedureCount = procedureDates.count { startOfDay(it) == day }
+                val weekdayViewId = weekdayIds[index]
+                val numberViewId = numberIds[index]
+                val dotViewId = dotIds[index]
+                views.setTextViewText(weekdayViewId, format("EEE", day).first().uppercaseChar().toString())
+                views.setTextViewText(numberViewId, format("d", day))
+                views.setTextColor(weekdayViewId, if (isSelected) 0xFFFFFFFF.toInt() else 0xFF52645D.toInt())
+                views.setTextColor(numberViewId, if (isSelected) 0xFFFFFFFF.toInt() else 0xFF12332A.toInt())
+                views.setInt(dayViewId, "setBackgroundResource", if (isSelected) R.drawable.widget_calendar_day_selected else android.R.color.transparent)
+                val hasEvents = doseCount > 0 || procedureCount > 0
+                views.setViewVisibility(dotViewId, if (hasEvents) android.view.View.VISIBLE else android.view.View.INVISIBLE)
+                views.setInt(dotViewId, "setBackgroundResource", if (isSelected) R.drawable.widget_calendar_dot_selected else R.drawable.widget_calendar_dot)
+                views.setContentDescription(dayViewId, "${format("EEEE, d 'de' MMMM", day)}. $doseCount tomas e $procedureCount procedimentos${if (isSelected) ". Dia selecionado" else ""}")
+                views.setOnClickPendingIntent(dayViewId, selectDayIntent(context, widgetId, index, day))
+            }
+            views.setOnClickPendingIntent(R.id.calendar_previous, selectDayIntent(context, widgetId, 7, shiftDay(selected, -7)))
+            views.setOnClickPendingIntent(R.id.calendar_next, selectDayIntent(context, widgetId, 8, shiftDay(selected, 7)))
+
+            val doses = dosesOnDay(schedules, selected)
+            val procedures = procedureDates.count { startOfDay(it) == selected }
+            val dateLabel = if (selected == today) "Hoje" else format("d 'de' MMMM", selected).replaceFirstChar { it.uppercase(locale) }
+            views.setTextViewText(R.id.calendar_summary, dateLabel)
+            views.setTextViewText(R.id.calendar_details, "${doses.size} ${if (doses.size == 1) "toma" else "tomas"} · $procedures ${if (procedures == 1) "procedimento" else "procedimentos"}")
+            val openApp = PendingIntent.getActivity(context, widgetId, Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            views.setOnClickPendingIntent(R.id.widget_root, openApp)
             manager.updateAppWidget(widgetId, views)
         }
+
+        private fun selectDayIntent(context: Context, widgetId: Int, position: Int, day: Long): PendingIntent {
+            val intent = Intent(context, MedicationScheduleWidgetProvider::class.java).apply {
+                action = ACTION_SELECT_DAY
+                data = android.net.Uri.parse("clarifica-widget://calendar/$widgetId/$position")
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+                putExtra(EXTRA_DAY, day)
+            }
+            return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
     }
 }
 
-private data class WidgetDose(
-    val name: String,
-    val time: String,
-    val dose: String,
-    val triggerAtMillis: Long
-)
+private fun readSchedules(context: Context): List<JSONObject> = context.getSharedPreferences(MedicationReminderScheduler.PREFERENCES, Context.MODE_PRIVATE)
+    .all.values.mapNotNull { raw -> (raw as? String)?.let { runCatching { JSONObject(it) }.getOrNull() } }
 
-/** Returns upcoming doses on the nearest calendar day that still has a scheduled dose. */
-private fun findNextDayDoses(context: Context): List<WidgetDose> {
-    val now = System.currentTimeMillis()
-    val today = Calendar.getInstance().apply { timeInMillis = now }
-    val preferences = context.getSharedPreferences(MedicationReminderScheduler.PREFERENCES, Context.MODE_PRIVATE)
-    val cachedSchedules = preferences.all.mapNotNull { (_, raw) ->
-        val json = (raw as? String)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return@mapNotNull null
-        val name = json.optString("displayName").ifBlank { json.optString("name", "Medicamento") }
-        val schedules = json.optJSONArray("scheduleDays") ?: return@mapNotNull null
-        name to schedules
-    }
+private fun readProcedureDates(raw: String?): List<Long> = runCatching {
+    val values = JSONArray(raw ?: "[]")
+    (0 until values.length()).mapNotNull { values.optLong(it).takeIf { time -> time > 0L } }
+}.getOrDefault(emptyList())
 
-    for (offset in 0..7) {
-        val date = (today.clone() as Calendar).apply {
-            add(Calendar.DAY_OF_YEAR, offset)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val isoDay = ((date.get(Calendar.DAY_OF_WEEK) + 5) % 7) + 1
-        val dosesForDay = cachedSchedules.flatMap { (name, schedules) ->
-            buildList {
-                for (dayIndex in 0 until schedules.length()) {
-                    val day = schedules.optJSONObject(dayIndex) ?: continue
-                    val dayOfWeek = day.optInt("dayOfWeek", 0)
-                    if (dayOfWeek != 0 && dayOfWeek != isoDay) continue
-                    val doses = day.optJSONArray("doses") ?: continue
-                    for (doseIndex in 0 until doses.length()) {
-                        val dose = doses.optJSONObject(doseIndex) ?: continue
-                        val time = dose.optString("time")
-                        val parts = time.split(":")
-                        if (parts.size != 2) continue
-                        val hour = parts[0].toIntOrNull() ?: continue
-                        val minute = parts[1].toIntOrNull() ?: continue
-                        val trigger = (date.clone() as Calendar).apply {
-                            set(Calendar.HOUR_OF_DAY, hour)
-                            set(Calendar.MINUTE, minute)
-                        }.timeInMillis
-                        if (trigger <= now) continue
-                        add(
-                            WidgetDose(
-                                name = name,
-                                time = time,
-                                dose = "${dose.optString("amount", "1")} ${dose.optString("unit", "dose")} · ${widgetDayLabel(offset, date.timeInMillis)}",
-                                triggerAtMillis = trigger
-                            )
-                        )
-                    }
+private fun dosesOnDay(schedules: List<JSONObject>, day: Long): List<Pair<String, String>> {
+    val weekday = ((calendarAt(day).get(Calendar.DAY_OF_WEEK) + 5) % 7) + 1
+    return schedules.flatMap { medication ->
+        val name = medication.optString("displayName").ifBlank { medication.optString("name", "Medicamento") }
+        val entries = medication.optJSONArray("scheduleDays") ?: return@flatMap emptyList()
+        buildList {
+            for (dayIndex in 0 until entries.length()) {
+                val dayEntry = entries.optJSONObject(dayIndex) ?: continue
+                val requiredWeekday = if (medication.optBoolean("scheduleEveryDay", true)) 0 else weekday
+                if (dayEntry.optInt("dayOfWeek", 0) != requiredWeekday) continue
+                val doses = dayEntry.optJSONArray("doses") ?: continue
+                for (doseIndex in 0 until doses.length()) {
+                    val dose = doses.optJSONObject(doseIndex) ?: continue
+                    val time = dose.optString("time")
+                    if (time.isNotBlank()) add(time to name)
                 }
             }
-        }.sortedWith(compareBy<WidgetDose> { it.triggerAtMillis }.thenBy { it.name })
-        if (dosesForDay.isNotEmpty()) return dosesForDay
-    }
-    return emptyList()
+        }
+    }.sortedWith(compareBy<Pair<String, String>> { it.first }.thenBy { it.second })
 }
 
-private fun widgetDayLabel(offset: Int, dayMillis: Long): String = when (offset) {
-    0 -> "Hoje"
-    1 -> "Amanhã"
-    else -> SimpleDateFormat("EEEE", Locale("pt", "PT")).format(Date(dayMillis))
-        .replaceFirstChar { it.uppercase(Locale("pt", "PT")) }
-}
-
-private enum class WidgetTone { TEXT, SECONDARY, ACCENT }
-
-private fun widgetUsesDarkTheme(context: Context): Boolean {
-    val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    return context.getSharedPreferences("clarifica_settings", Context.MODE_PRIVATE)
-        .getBoolean("is_dark_theme", systemDark)
-}
-
-private fun widgetColor(context: Context, dark: Boolean, tone: WidgetTone): Int {
-    val resource = when (tone) {
-        WidgetTone.TEXT -> if (dark) R.color.widget_dark_text else R.color.widget_light_text
-        WidgetTone.SECONDARY -> if (dark) R.color.widget_dark_secondary else R.color.widget_light_secondary
-        WidgetTone.ACCENT -> if (dark) R.color.widget_dark_accent else R.color.widget_light_accent
-    }
-    return ContextCompat.getColor(context, resource)
-}
+private fun calendarAt(time: Long): Calendar = Calendar.getInstance().apply { timeInMillis = time }
+private fun startOfDay(time: Long): Long = calendarAt(time).apply {
+    set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+private fun shiftDay(time: Long, days: Int): Long = calendarAt(time).apply { add(Calendar.DAY_OF_YEAR, days) }.timeInMillis
+private fun format(pattern: String, time: Long): String = SimpleDateFormat(pattern, Locale.forLanguageTag("pt-PT")).format(Date(time))
