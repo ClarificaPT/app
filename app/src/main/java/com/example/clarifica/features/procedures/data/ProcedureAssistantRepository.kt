@@ -1,7 +1,9 @@
 package com.example.clarifica.features.procedures.data
 
+import com.example.clarifica.BuildConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -16,6 +18,9 @@ class ProcedureAssistantRepository @Inject constructor(
     @param:Named("GroqHttpClient") private val httpClient: HttpClient
 ) {
     suspend fun ask(procedure: Procedure, question: String): String {
+        val apiKey = BuildConfig.GROQ_API_KEY
+        check(apiKey.isNotBlank()) { "Configura GROQ_API_KEY no ficheiro local.properties para testar o assistente." }
+
         val context = buildString {
             appendLine("Nome: ${procedure.title.take(200)}")
             appendLine("Resumo: ${procedure.summary.take(1500)}")
@@ -42,13 +47,17 @@ class ProcedureAssistantRepository @Inject constructor(
                 ProcedureChatMessage("user", "Dados do procedimento:\n$context\nPergunta: ${question.take(1000)}")
             ),
             temperature = 0.2,
+            maxCompletionTokens = 300,
             reasoningEffort = "none"
         )
         val response = httpClient.post("https://api.groq.com/openai/v1/chat/completions") {
+            bearerAuth(apiKey)
             contentType(ContentType.Application.Json)
             setBody(request)
         }
-        check(response.status.isSuccess()) { "Não foi possível obter resposta." }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException("A Groq devolveu HTTP ${response.status.value}.")
+        }
         return response.body<ProcedureChatResponse>().choices.firstOrNull()?.message?.content?.trim()
             ?.takeIf(String::isNotBlank) ?: error("Resposta vazia.")
     }
@@ -59,6 +68,7 @@ private data class ProcedureChatRequest(
     val model: String,
     val messages: List<ProcedureChatMessage>,
     val temperature: Double,
+    @SerialName("max_completion_tokens") val maxCompletionTokens: Int,
     @SerialName("reasoning_effort") val reasoningEffort: String
 )
 
